@@ -46,14 +46,15 @@ export default async function CoursesPage({ params, searchParams }: Props) {
     listCourses(locale),
     listDepartures('course'),
   ])
-  const ctx: BookCtx = { locale, contact: bookingContact(site), shopPct: site?.depositPct ?? 30, departures }
+  const ctx: BookCtx = { locale, contact: bookingContact(site), departures }
   const level = (LEVELS as readonly string[]).includes(one(sp.level)) ? one(sp.level) : ''
   const month = /^\d{4}-\d{2}$/.test(one(sp.month)) ? one(sp.month) : ''
   const levels = LEVELS.filter((l) => courses.some((c) => courseLevel(c) === l))
   const shown = courses.filter(
     (c) =>
       (!level || courseLevel(c) === level) &&
-      (!month || departuresFor(departures, 'course', c.id).some((d) => monthKey(d.startDate) === month)),
+      (!month ||
+        departuresFor(departures, 'course', c.id).some((d) => monthKey(d.startDate) === month)),
   )
   const href = (l: string) => `/${locale}/courses${l ? `?level=${l}` : ''}`
 
@@ -64,11 +65,20 @@ export default async function CoursesPage({ params, searchParams }: Props) {
         <div className="w">
           {levels.length > 1 && (
             <nav className="chips c" aria-label={t.courses.filterLevel} style={{ marginTop: 0 }}>
-              <Link href={href('')} aria-current={!level && !month ? 'true' : undefined} scroll={false}>
+              <Link
+                href={href('')}
+                aria-current={!level && !month ? 'true' : undefined}
+                scroll={false}
+              >
                 {t.common.all}
               </Link>
               {levels.map((l) => (
-                <Link key={l} href={href(l)} aria-current={level === l ? 'true' : undefined} scroll={false}>
+                <Link
+                  key={l}
+                  href={href(l)}
+                  aria-current={level === l ? 'true' : undefined}
+                  scroll={false}
+                >
                   {t.courses.level[l]}
                 </Link>
               ))}

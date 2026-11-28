@@ -39,13 +39,11 @@ import { socialsOf } from '@/site/components/Footer'
 import {
   cleanContact,
   dateRange,
-  depositOf,
   featuredCourse,
   localHref,
   money,
   monthKey,
   monthLabel,
-  tripDepositPct,
 } from '@/site/format'
 import { getDict } from '@/site/i18n'
 import { absUrl, jsonLd, pageMeta } from '@/site/seo'
@@ -83,8 +81,7 @@ export default async function HomePage({ params }: Props) {
     listFaqs(locale, true),
     listProducts(locale),
   ])
-  const shopPct = site?.depositPct ?? 30
-  const ctx: BookCtx = { locale, contact: bookingContact(site), shopPct, departures }
+  const ctx: BookCtx = { locale, contact: bookingContact(site), departures }
   const s = site?.settings
   const siteName = s?.siteName || 'Dive Potato Scuba Diving'
 
@@ -96,7 +93,9 @@ export default async function HomePage({ params }: Props) {
       title: sl.title,
       subtitle: sl.subtitle,
       button: sl.buttonLabel && href ? { label: sl.buttonLabel, href } : null,
-      image: img?.url ? { url: img.url, alt: img.alt ?? '', width: img.width, height: img.height } : null,
+      image: img?.url
+        ? { url: img.url, alt: img.alt ?? '', width: img.width, height: img.height }
+        : null,
     }
   })
   if (slides.length === 0) {
@@ -105,7 +104,9 @@ export default async function HomePage({ params }: Props) {
       title: s?.hero?.title || siteName,
       subtitle: s?.hero?.subtitle,
       button: { label: t.home.allTrips, href: `/${locale}/trips` },
-      image: bg?.url ? { url: bg.url, alt: bg.alt ?? '', width: bg.width, height: bg.height } : null,
+      image: bg?.url
+        ? { url: bg.url, alt: bg.alt ?? '', width: bg.width, height: bg.height }
+        : null,
     })
   }
 
@@ -121,12 +122,20 @@ export default async function HomePage({ params }: Props) {
 
   const tripById = new Map(trips.map((tr) => [tr.id, tr]))
   const tripDeps = departures.flatMap((d) => {
-    const tr = d.kind === 'trip' ? tripById.get(typeof d.trip === 'object' ? d.trip?.id ?? 0 : d.trip ?? 0) : null
+    const tr =
+      d.kind === 'trip'
+        ? tripById.get(typeof d.trip === 'object' ? (d.trip?.id ?? 0) : (d.trip ?? 0))
+        : null
     return tr && tr.type !== 'overseas' ? [{ dep: d, trip: tr }] : []
   })
   const monthCounts = new Map<string, number>()
-  for (const { dep } of tripDeps) monthCounts.set(monthKey(dep.startDate), (monthCounts.get(monthKey(dep.startDate)) ?? 0) + 1)
-  const months = [...monthCounts].map(([key, count]) => ({ key, count, label: monthLabel(locale, key) }))
+  for (const { dep } of tripDeps)
+    monthCounts.set(monthKey(dep.startDate), (monthCounts.get(monthKey(dep.startDate)) ?? 0) + 1)
+  const months = [...monthCounts].map(([key, count]) => ({
+    key,
+    count,
+    label: monthLabel(locale, key),
+  }))
   const overseas = trips.filter((tr) => tr.type === 'overseas')
 
   // Gallery: photos from trips, courses and dive sites, each once
@@ -143,7 +152,6 @@ export default async function HomePage({ params }: Props) {
 
   // Trip photos the course grid can borrow for courses that have none
   const spare = gallery.filter((g) => !courses.some((co) => firstImage(co.gallery)?.id === g.id))
-  const owPct = shopPct
   const quickMonths = [...new Set(departures.map((d) => monthKey(d.startDate)))]
     .sort()
     .slice(0, 8)
@@ -158,11 +166,15 @@ export default async function HomePage({ params }: Props) {
     name: siteName,
     url: absUrl(`/${locale}`),
     description: s?.hero?.subtitle || undefined,
-    image: mediaOf(s?.hero?.background)?.url ? absUrl(mediaOf(s?.hero?.background)!.url!) : undefined,
+    image: mediaOf(s?.hero?.background)?.url
+      ? absUrl(mediaOf(s?.hero?.background)!.url!)
+      : undefined,
     logo: absUrl(mediaOf(s?.logo)?.url ?? '/site/logo.webp'),
     telephone: phone || undefined,
     email: c?.email || undefined,
-    address: c?.address ? { '@type': 'PostalAddress', streetAddress: c.address, addressCountry: 'TH' } : undefined,
+    address: c?.address
+      ? { '@type': 'PostalAddress', streetAddress: c.address, addressCountry: 'TH' }
+      : undefined,
     openingHours: undefined,
     sameAs: socialsOf(c).map((x) => x.url),
     priceRange: '฿฿',
@@ -184,7 +196,10 @@ export default async function HomePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd)} />}
 
-      <HeroCarousel slides={slides} labels={{ region: t.hero.slides, slide: t.hero.slide, of: t.hero.of }} />
+      <HeroCarousel
+        slides={slides}
+        labels={{ region: t.hero.slides, slide: t.hero.slide, of: t.hero.of }}
+      />
 
       <section className="qb" aria-label={t.quick.label}>
         <div className="w">
@@ -204,11 +219,16 @@ export default async function HomePage({ params }: Props) {
             months={quickMonths}
             people={[1, 2, 3, 4, 5, 6].map((n) => t.quick.person(n))}
           />
-          <p className="qnote">{t.quick.note(shopPct)}</p>
+          <p className="qnote">{t.quick.note}</p>
         </div>
       </section>
 
-      <Statement siteName={siteName} title={s?.hero?.title} lede={s?.hero?.subtitle} stats={about?.stats ?? []} />
+      <Statement
+        siteName={siteName}
+        title={s?.hero?.title}
+        lede={s?.hero?.subtitle}
+        stats={about?.stats ?? []}
+      />
 
       {showCourses && ow && (
         <section className="sec gry" id="courses">
@@ -216,7 +236,7 @@ export default async function HomePage({ params }: Props) {
             <div className="intro">
               <span className="eb">{t.home.coursesEb}</span>
               <h2 className="h2 dsp">{t.home.coursesH}</h2>
-              <p className="lede">{t.home.coursesLede(shopPct)}</p>
+              <p className="lede">{t.home.coursesLede}</p>
             </div>
             <div className="cg">
               <FeaturedCourse ctx={ctx} course={ow} />
@@ -224,7 +244,12 @@ export default async function HomePage({ params }: Props) {
                 <CourseTile key={co.id} ctx={ctx} course={co} fallback={spare[i]} />
               ))}
               {rest.length > 0 ? (
-                <MoreCourses ctx={ctx} title={t.home.moreCourses} courses={rest} photo={firstImage(rest[0].gallery)} />
+                <MoreCourses
+                  ctx={ctx}
+                  title={t.home.moreCourses}
+                  courses={rest}
+                  photo={firstImage(rest[0].gallery)}
+                />
               ) : tiles.length === 3 ? (
                 <MoreCourses
                   ctx={ctx}
@@ -296,9 +321,17 @@ export default async function HomePage({ params }: Props) {
               {galleryCells(gallery).map(({ m, tall, hideMobile }) => (
                 <figure
                   key={m.id}
-                  className={[tall ? 't' : '', hideMobile ? 'hm' : ''].filter(Boolean).join(' ') || undefined}
+                  className={
+                    [tall ? 't' : '', hideMobile ? 'hm' : ''].filter(Boolean).join(' ') || undefined
+                  }
                 >
-                  <Image src={m.url!} alt={m.alt ?? ''} fill sizes="(max-width: 700px) 50vw, 400px" style={{ objectFit: 'cover' }} />
+                  <Image
+                    src={m.url!}
+                    alt={m.alt ?? ''}
+                    fill
+                    sizes="(max-width: 700px) 50vw, 400px"
+                    style={{ objectFit: 'cover' }}
+                  />
                 </figure>
               ))}
             </div>
@@ -341,7 +374,13 @@ export default async function HomePage({ params }: Props) {
             <div className="ab">
               <div className="ph">
                 {mediaOf(about.image) && (
-                  <Image src={mediaOf(about.image)!.url!} alt={mediaOf(about.image)!.alt ?? ''} fill sizes="(max-width: 860px) 100vw, 640px" style={{ objectFit: 'cover' }} />
+                  <Image
+                    src={mediaOf(about.image)!.url!}
+                    alt={mediaOf(about.image)!.alt ?? ''}
+                    fill
+                    sizes="(max-width: 860px) 100vw, 640px"
+                    style={{ objectFit: 'cover' }}
+                  />
                 )}
               </div>
               <div>
@@ -413,7 +452,7 @@ export default async function HomePage({ params }: Props) {
         <MobileBar>
           <span>
             <b>{ow.title}</b>
-            {money(ow.price)} · {t.common.deposit} {money(depositOf(ow.price, owPct))}
+            {money(ow.price)} {t.common.perPerson}
           </span>
           <BookCourse ctx={ctx} course={ow} className="pill y" label={t.home.mbarBook} />
         </MobileBar>
@@ -441,7 +480,10 @@ function Statement({
         {title && <h2 className="h2 dsp">{title}</h2>}
         {lede && <p className="lede">{lede}</p>}
         {stats.length > 0 && (
-          <div className="stats" style={{ '--n': Math.min(stats.length, 4) } as React.CSSProperties}>
+          <div
+            className="stats"
+            style={{ '--n': Math.min(stats.length, 4) } as React.CSSProperties}
+          >
             {stats.map((st, i) => (
               <div key={st.id ?? i}>
                 <b>{st.value}</b>
@@ -459,9 +501,11 @@ function Expedition({ ctx, trip }: { ctx: BookCtx; trip: Trip }) {
   const { locale } = ctx
   const t = getDict(locale)
   const imgs = (trip.gallery ?? []).map(mediaOf).filter((m): m is Media => Boolean(m?.url))
-  const pct = tripDepositPct(trip, ctx.shopPct)
   const next = departuresFor(ctx.departures, 'trip', trip.id)[0]
-  const kicker = [t.trips.type.overseas, next ? dateRange(locale, next.startDate, next.endDate) : null]
+  const kicker = [
+    t.trips.type.overseas,
+    next ? dateRange(locale, next.startDate, next.endDate) : null,
+  ]
     .filter(Boolean)
     .join(' · ')
   return (
@@ -469,7 +513,13 @@ function Expedition({ ctx, trip }: { ctx: BookCtx; trip: Trip }) {
       <div className={`bgp${imgs.length > 1 ? ' duo' : ''}`}>
         {imgs.slice(0, imgs.length > 1 ? 2 : 1).map((m) => (
           <span key={m.id} style={{ position: 'relative', display: 'block', height: '100%' }}>
-            <Image src={m.url!} alt={m.alt ?? ''} fill sizes={imgs.length > 1 ? '(max-width: 700px) 100vw, 50vw' : '100vw'} style={{ objectFit: 'cover' }} />
+            <Image
+              src={m.url!}
+              alt={m.alt ?? ''}
+              fill
+              sizes={imgs.length > 1 ? '(max-width: 700px) 100vw, 50vw' : '100vw'}
+              style={{ objectFit: 'cover' }}
+            />
           </span>
         ))}
       </div>
@@ -481,7 +531,7 @@ function Expedition({ ctx, trip }: { ctx: BookCtx; trip: Trip }) {
       </div>
       <div className="pp">
         <p>
-          {t.common.from} {money(trip.price)} · {t.common.depositPct(pct)} {money(depositOf(trip.price, pct))}
+          {t.common.from} {money(trip.price)} {t.common.perPerson}
         </p>
         <div>
           <BookTrip ctx={ctx} trip={trip} className="pill wh" />
@@ -501,7 +551,10 @@ function galleryCells(photos: Media[], target = 12) {
   let cells = 0
   for (const m of photos) {
     if (cells >= target) break
-    const tall = (m.height ?? 0) > (m.width ?? 0) && target - cells >= 2 && out.filter((x) => x.tall).length < 3
+    const tall =
+      (m.height ?? 0) > (m.width ?? 0) &&
+      target - cells >= 2 &&
+      out.filter((x) => x.tall).length < 3
     out.push({ m, tall, hideMobile: false })
     cells += tall ? 2 : 1
   }

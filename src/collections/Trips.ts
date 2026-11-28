@@ -79,22 +79,7 @@ export const Trips: CollectionConfig = {
     },
     {
       type: 'row',
-      fields: [
-        priceField('price', { th: 'ราคาต่อคน (บาท)', en: 'Price per person (THB)' }),
-        {
-          name: 'depositPct',
-          label: { th: 'มัดจำ % (ถ้าต่างจากค่าเริ่มต้น)', en: 'Deposit % (override)' },
-          type: 'number',
-          min: 0,
-          max: 100,
-          admin: {
-            description: {
-              th: 'เว้นว่างเพื่อใช้ค่าในตั้งค่าการจอง',
-              en: 'Leave empty to use the value in Booking settings',
-            },
-          },
-        },
-      ],
+      fields: [priceField('price', { th: 'ราคาต่อคน (บาท)', en: 'Price per person (THB)' })],
     },
     {
       name: 'summary',

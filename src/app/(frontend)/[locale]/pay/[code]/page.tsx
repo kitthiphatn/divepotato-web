@@ -27,9 +27,9 @@ type Props = {
 // Private to whoever holds the link
 export const metadata: Metadata = { robots: { index: false, follow: false } }
 
-const PAID = ['deposit_paid', 'paid', 'completed']
+const PAID = ['paid', 'completed']
 
-// /<locale>/pay/<booking code>?t=<token>: deposit for a booking on hold. Pending card/QR payments
+// /<locale>/pay/<booking code>?t=<token>: full payment for a booking on hold. Pending card/QR payments
 // are checked with the provider and stale holds expired before anything is shown, so the page
 // is right after a 3-D Secure return or a reload. Shop order codes (DP-ORD-…) get the order view.
 export default async function PayPage({ params, searchParams }: Props) {
@@ -49,7 +49,13 @@ export default async function PayPage({ params, searchParams }: Props) {
   await expireStaleHolds(payload, depId)
 
   const [b, payments, site, cfg] = await Promise.all([
-    payload.findByID({ collection: 'bookings', id: found.id, depth: 2, locale, overrideAccess: true }),
+    payload.findByID({
+      collection: 'bookings',
+      id: found.id,
+      depth: 2,
+      locale,
+      overrideAccess: true,
+    }),
     payload.find({
       collection: 'payments',
       where: { booking: { equals: found.id } },
@@ -112,10 +118,6 @@ export default async function PayPage({ params, searchParams }: Props) {
               <dt>{p.people}</dt>
               <dd className="num">{pax}</dd>
             </div>
-            <div>
-              <dt>{p.total}</dt>
-              <dd className="num">{money(b.total)}</dd>
-            </div>
             {state === 'paid' ? (
               <div className="due">
                 <dt>{p.paid}</dt>
@@ -124,13 +126,9 @@ export default async function PayPage({ params, searchParams }: Props) {
             ) : (
               <div className="due">
                 <dt>{p.dueNow}</dt>
-                <dd className="num">{money(b.deposit)}</dd>
+                <dd className="num">{money(b.total)}</dd>
               </div>
             )}
-            <div>
-              <dt>{p.later}</dt>
-              <dd className="num">{money(Math.max(0, (b.total ?? 0) - Math.max(paid, b.deposit ?? 0)))}</dd>
-            </div>
           </dl>
         </aside>
 
@@ -144,19 +142,24 @@ export default async function PayPage({ params, searchParams }: Props) {
                 provider={cfg.provider}
                 publicKey={cfg.publicKey}
                 methods={cfg.methods}
-                amount={b.deposit ?? 0}
+                amount={b.total ?? 0}
                 holdExpiresAt={b.holdExpiresAt ?? null}
                 bank={cfg.bank}
                 lastFailed={last?.status === 'failed' && last.provider !== 'slip'}
                 labels={p}
               />
             ) : (
-              <Note title={p.method} text={p.noMethods} lineUrl={contact.lineUrl} lineLabel={p.askLine} />
+              <Note
+                title={p.method}
+                text={p.noMethods}
+                lineUrl={contact.lineUrl}
+                lineLabel={p.askLine}
+              />
             )
           ) : state === 'paid' ? (
             <div className="paydone" role="status">
               <Check />
-              <h2>{b.status === 'deposit_paid' ? p.paidT : p.fullT}</h2>
+              <h2>{p.fullT}</h2>
               <p>{p.paidP}</p>
               <p className="ref">
                 {p.code} <b className="num">{b.code}</b>
@@ -164,11 +167,15 @@ export default async function PayPage({ params, searchParams }: Props) {
               <h3>{p.next}</h3>
               <ol className="steps">
                 <li>{p.next1}</li>
-                {b.status === 'deposit_paid' && <li>{p.next2}</li>}
               </ol>
               <div className="alt">
                 {contact.lineUrl && (
-                  <a className="pill y" href={contact.lineUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    className="pill y"
+                    href={contact.lineUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {p.askLine}
                   </a>
                 )}
@@ -187,7 +194,12 @@ export default async function PayPage({ params, searchParams }: Props) {
               </p>
               <div className="alt">
                 {contact.lineUrl && (
-                  <a className="pill y" href={contact.lineUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    className="pill y"
+                    href={contact.lineUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {p.askLine}
                   </a>
                 )}
@@ -205,14 +217,24 @@ export default async function PayPage({ params, searchParams }: Props) {
                   {p.again}
                 </Link>
                 {contact.lineUrl && (
-                  <a className="pill o" href={contact.lineUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    className="pill o"
+                    href={contact.lineUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {p.askLine}
                   </a>
                 )}
               </div>
             </div>
           ) : (
-            <Note title={p.closedT} text={p.closedP} lineUrl={contact.lineUrl} lineLabel={p.askLine} />
+            <Note
+              title={p.closedT}
+              text={p.closedP}
+              lineUrl={contact.lineUrl}
+              lineLabel={p.askLine}
+            />
           )}
         </div>
       </div>

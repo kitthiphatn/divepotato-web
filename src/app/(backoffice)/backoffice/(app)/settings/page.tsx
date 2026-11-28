@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { allRoles, PERM_INFO } from '@/access/permissions'
-import { BALANCE_DAYS } from '@/backoffice/data'
 import { isProvider, keyStatus, webhookUrls } from '@/lib/payments/config'
 import { PAY_METHODS } from '@/lib/payments/types'
 import { lexicalToText } from '@/backoffice/richtext'
@@ -64,13 +63,11 @@ export default async function SettingsPage() {
       </div>
       <SettingsForm
         lang={s.lang}
-        balanceDays={BALANCE_DAYS}
         staff={staff}
         roleOptions={roleOptions}
         payKeys={keyStatus()}
         webhooks={webhookUrls()}
         value={{
-          depositPct: th.depositPct ?? 30,
           holdMinutes: th.holdMinutes ?? 15,
           cancellation: {
             th: lexicalToText(th.cancellationPolicy),

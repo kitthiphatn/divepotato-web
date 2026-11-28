@@ -12,21 +12,12 @@ export const BookingSettings: GlobalConfig = {
   label: { th: 'ตั้งค่าการจองและชำระเงิน', en: 'Booking settings' },
   admin: { group: GROUPS.bookings },
   access: { read: adminOnly, update: adminOnly },
-  // The deposit % and cancellation policy show on the public trip and course pages
+  // The cancellation policy shows on the public trip and course pages
   hooks: { afterChange: [revalidateSite] },
   fields: [
     {
       type: 'row',
       fields: [
-        {
-          name: 'depositPct',
-          label: { th: 'มัดจำ (%)', en: 'Deposit (%)' },
-          type: 'number',
-          required: true,
-          defaultValue: 30,
-          min: 0,
-          max: 100,
-        },
         {
           name: 'holdMinutes',
           label: { th: 'จองที่นั่งไว้ชั่วคราว (นาที)', en: 'Seat hold (minutes)' },
@@ -74,7 +65,10 @@ export const BookingSettings: GlobalConfig = {
           options: [
             { label: { th: 'บัตรเครดิต/เดบิต', en: 'Credit/debit card' }, value: 'card' },
             { label: { th: 'QR พร้อมเพย์', en: 'PromptPay QR' }, value: 'promptpay' },
-            { label: { th: 'โอนเงินแล้วแนบสลิป', en: 'Bank transfer with slip' }, value: 'transfer' },
+            {
+              label: { th: 'โอนเงินแล้วแนบสลิป', en: 'Bank transfer with slip' },
+              value: 'transfer',
+            },
           ],
         },
         {
@@ -82,7 +76,11 @@ export const BookingSettings: GlobalConfig = {
           fields: [
             { name: 'bankName', label: { th: 'ธนาคาร', en: 'Bank' }, type: 'text' },
             { name: 'accountName', label: { th: 'ชื่อบัญชี', en: 'Account name' }, type: 'text' },
-            { name: 'accountNumber', label: { th: 'เลขที่บัญชี', en: 'Account number' }, type: 'text' },
+            {
+              name: 'accountNumber',
+              label: { th: 'เลขที่บัญชี', en: 'Account number' },
+              type: 'text',
+            },
           ],
         },
       ],

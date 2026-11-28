@@ -37,7 +37,8 @@ export const Payments: CollectionConfig = {
             errors: [
               {
                 path: 'booking',
-                message: 'เลือกการจองหรือคำสั่งซื้ออย่างใดอย่างหนึ่ง (Choose one booking or one order)',
+                message:
+                  'เลือกการจองหรือคำสั่งซื้ออย่างใดอย่างหนึ่ง (Choose one booking or one order)',
               },
             ],
           })
@@ -109,10 +110,8 @@ export const Payments: CollectionConfig = {
           label: { th: 'ประเภท', en: 'Kind' },
           type: 'select',
           required: true,
-          defaultValue: 'deposit',
+          defaultValue: 'full',
           options: [
-            { label: { th: 'มัดจำ', en: 'Deposit' }, value: 'deposit' },
-            { label: { th: 'ยอดคงเหลือ', en: 'Balance' }, value: 'balance' },
             { label: { th: 'ชำระเต็มจำนวน', en: 'Full payment' }, value: 'full' },
             { label: { th: 'คืนเงิน', en: 'Refund' }, value: 'refund' },
           ],

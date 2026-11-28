@@ -10,7 +10,6 @@ export type BookingOffering = {
   title: string
   subtitle?: string | null
   price: number
-  depositPct: number
   departures: { id: number; label: string; left: number; leftLabel: string }[]
 }
 
@@ -29,7 +28,6 @@ export type BookingLabels = {
   notePh: string
   price: string
   total: string
-  deposit: string
   submit: string
   sending: string
   fine: string
@@ -48,7 +46,7 @@ export type BookingContact = { lineUrl: string | null; phoneHref: string | null 
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`
 
 // "จอง" button: opens the booking sheet. The server action holds the seats and the sheet then
-// sends the customer to the pay page for the deposit.
+// sends the customer to the pay page to pay in full.
 export function BookButton({
   offering,
   labels,
@@ -122,7 +120,6 @@ function BookingSheet({
   const max = Math.min(20, offering.departures.find((d) => d.id === dep)?.left ?? 1)
   const people = Math.min(pax, Math.max(1, max))
   const total = offering.price * people
-  const deposit = Math.round((total * offering.depositPct) / 100)
 
   useEffect(() => {
     closeBtn.current?.focus()
@@ -162,7 +159,13 @@ function BookingSheet({
       >
         <div className="shh">
           <span className="k">{t.kicker}</span>
-          <button ref={closeBtn} className="shx" type="button" onClick={onClose} aria-label={t.close}>
+          <button
+            ref={closeBtn}
+            className="shx"
+            type="button"
+            onClick={onClose}
+            aria-label={t.close}
+          >
             ×
           </button>
         </div>
@@ -172,7 +175,15 @@ function BookingSheet({
         {done ? (
           <div className="okk" role="status">
             <div className="ck2">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                aria-hidden="true"
+              >
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>
             </div>
@@ -185,7 +196,12 @@ function BookingSheet({
             <p>{t.doneP}</p>
             <div className="alt">
               {contact.lineUrl && (
-                <a className="pill o sm" href={contact.lineUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="pill o sm"
+                  href={contact.lineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {t.askLine}
                 </a>
               )}
@@ -199,7 +215,12 @@ function BookingSheet({
             <p>{t.noOpen}</p>
             <div className="alt">
               {contact.lineUrl && (
-                <a className="pill y" href={contact.lineUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="pill y"
+                  href={contact.lineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {t.askLine}
                 </a>
               )}
@@ -247,11 +268,21 @@ function BookingSheet({
             <div className="ppl">
               <span>{t.people}</span>
               <div className="stepper">
-                <button type="button" aria-label={t.minus} disabled={people <= 1} onClick={() => setPax(Math.max(1, people - 1))}>
+                <button
+                  type="button"
+                  aria-label={t.minus}
+                  disabled={people <= 1}
+                  onClick={() => setPax(Math.max(1, people - 1))}
+                >
                   −
                 </button>
                 <output aria-live="polite">{people}</output>
-                <button type="button" aria-label={t.plus} disabled={people >= max} onClick={() => setPax(Math.min(max, people + 1))}>
+                <button
+                  type="button"
+                  aria-label={t.plus}
+                  disabled={people >= max}
+                  onClick={() => setPax(Math.min(max, people + 1))}
+                >
                   +
                 </button>
               </div>
@@ -259,25 +290,64 @@ function BookingSheet({
 
             <label className="fld">
               <span>{t.name}</span>
-              <input className="inp" name="name" required minLength={2} maxLength={100} autoComplete="name" aria-invalid={bad('name')} />
+              <input
+                className="inp"
+                name="name"
+                required
+                minLength={2}
+                maxLength={100}
+                autoComplete="name"
+                aria-invalid={bad('name')}
+              />
             </label>
             <div className="f2">
               <label className="fld">
                 <span>{t.phone}</span>
-                <input className="inp" name="phone" type="tel" required inputMode="tel" maxLength={30} pattern="\+?[0-9][0-9 ()\-]{6,18}[0-9]" autoComplete="tel" aria-invalid={bad('phone')} />
+                <input
+                  className="inp"
+                  name="phone"
+                  type="tel"
+                  required
+                  inputMode="tel"
+                  maxLength={30}
+                  pattern="\+?[0-9][0-9 ()\-]{6,18}[0-9]"
+                  autoComplete="tel"
+                  aria-invalid={bad('phone')}
+                />
               </label>
               <label className="fld">
                 <span>{t.line}</span>
-                <input className="inp" name="lineId" maxLength={41} autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-invalid={bad('lineId')} />
+                <input
+                  className="inp"
+                  name="lineId"
+                  maxLength={41}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-invalid={bad('lineId')}
+                />
               </label>
             </div>
             <label className="fld">
               <span>{t.email}</span>
-              <input className="inp" name="email" type="email" maxLength={120} autoComplete="email" aria-invalid={bad('email')} />
+              <input
+                className="inp"
+                name="email"
+                type="email"
+                maxLength={120}
+                autoComplete="email"
+                aria-invalid={bad('email')}
+              />
             </label>
             <label className="fld">
               <span>{t.note}</span>
-              <textarea className="inp" name="note" maxLength={1000} rows={3} placeholder={t.notePh} />
+              <textarea
+                className="inp"
+                name="note"
+                maxLength={1000}
+                rows={3}
+                placeholder={t.notePh}
+              />
             </label>
 
             <dl className="sum">
@@ -285,13 +355,9 @@ function BookingSheet({
                 <dt>{t.price}</dt>
                 <dd className="num">{baht(offering.price)}</dd>
               </div>
-              <div>
+              <div className="due">
                 <dt>{t.total}</dt>
                 <dd className="num">{baht(total)}</dd>
-              </div>
-              <div>
-                <dt>{t.deposit}</dt>
-                <dd className="num">{baht(deposit)}</dd>
               </div>
             </dl>
 

@@ -69,7 +69,6 @@ export const getSite = cache(async (locale: Locale) =>
       announcement,
       popup,
       cookie,
-      depositPct: booking.depositPct ?? 30,
       cancellationPolicy: booking.cancellationPolicy ?? null,
     }
   }),
@@ -185,9 +184,7 @@ export const listPosts = cache(
       payload.find({
         collection: 'posts',
         locale,
-        where: category
-          ? { and: [livePosts(), { category: { equals: category } }] }
-          : livePosts(),
+        where: category ? { and: [livePosts(), { category: { equals: category } }] } : livePosts(),
         sort: '-publishedAt',
         limit,
         page,
@@ -302,23 +299,44 @@ export const getProduct = cache(async (locale: Locale, slug: string) =>
 // ---------- sitemap ----------
 
 export const sitemapEntries = async () =>
-  safe({ trips: [], courses: [], posts: [], products: [] } as Record<
-    'trips' | 'courses' | 'posts' | 'products',
-    { slug: string; updatedAt: string }[]
-  >, async (payload) => {
-    const pick = { slug: true, updatedAt: true } as const
-    const [trips, courses, posts, products] = await Promise.all([
-      payload.find({ collection: 'trips', where: published, select: pick, pagination: false, ...publicRead }),
-      payload.find({ collection: 'courses', where: published, select: pick, pagination: false, ...publicRead }),
-      payload.find({ collection: 'posts', where: livePosts(), select: pick, pagination: false, ...publicRead }),
-      payload.find({ collection: 'products', select: pick, pagination: false }),
-    ])
-    const rows = (docs: { slug?: string | null; updatedAt?: string | null }[]) =>
-      docs.flatMap((d) => (d.slug ? [{ slug: d.slug, updatedAt: d.updatedAt ?? '' }] : []))
-    return {
-      trips: rows(trips.docs),
-      courses: rows(courses.docs),
-      posts: rows(posts.docs),
-      products: rows(products.docs),
-    }
-  })
+  safe(
+    { trips: [], courses: [], posts: [], products: [] } as Record<
+      'trips' | 'courses' | 'posts' | 'products',
+      { slug: string; updatedAt: string }[]
+    >,
+    async (payload) => {
+      const pick = { slug: true, updatedAt: true } as const
+      const [trips, courses, posts, products] = await Promise.all([
+        payload.find({
+          collection: 'trips',
+          where: published,
+          select: pick,
+          pagination: false,
+          ...publicRead,
+        }),
+        payload.find({
+          collection: 'courses',
+          where: published,
+          select: pick,
+          pagination: false,
+          ...publicRead,
+        }),
+        payload.find({
+          collection: 'posts',
+          where: livePosts(),
+          select: pick,
+          pagination: false,
+          ...publicRead,
+        }),
+        payload.find({ collection: 'products', select: pick, pagination: false }),
+      ])
+      const rows = (docs: { slug?: string | null; updatedAt?: string | null }[]) =>
+        docs.flatMap((d) => (d.slug ? [{ slug: d.slug, updatedAt: d.updatedAt ?? '' }] : []))
+      return {
+        trips: rows(trips.docs),
+        courses: rows(courses.docs),
+        posts: rows(posts.docs),
+        products: rows(products.docs),
+      }
+    },
+  )

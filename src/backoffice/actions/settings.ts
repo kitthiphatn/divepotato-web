@@ -1,6 +1,6 @@
 'use server'
 
-// Booking settings (deposit, seat hold, cancellation policy, payment provider and methods, bank
+// Booking settings (seat hold, cancellation policy, payment provider and methods, bank
 // account for transfers, shop delivery rules, LINE settings stored for later) and staff roles. Admin only, saved through the Local API as the signed-in admin.
 import { revalidatePath } from 'next/cache'
 
@@ -21,7 +21,6 @@ import { textToLexical } from '../richtext'
 import { actionUser, errorMessage, isSession, type ActionResult, type Session } from '../server'
 
 export type SettingsInput = {
-  depositPct: number
   holdMinutes: number
   cancellation: { th: string; en: string }
   cancellationDirty: { th: boolean; en: boolean }
@@ -45,10 +44,7 @@ export async function saveSettingsAction(v: SettingsInput): Promise<ActionResult
   const s = await actionUser('admin')
   if (!isSession(s)) return s
   const { L } = s
-  const depositPct = Math.round(Number(v.depositPct))
   const holdMinutes = Math.round(Number(v.holdMinutes))
-  if (!(depositPct >= 0 && depositPct <= 100))
-    return { ok: false, message: L('มัดจำต้องอยู่ระหว่าง 0-100%', 'Deposit must be 0-100%') }
   if (!(holdMinutes >= 1 && holdMinutes <= 1440))
     return {
       ok: false,
@@ -77,7 +73,6 @@ export async function saveSettingsAction(v: SettingsInput): Promise<ActionResult
       locale: 'th',
       depth: 0,
       data: {
-        depositPct,
         holdMinutes,
         ...policy('th'),
         paymentProvider: v.paymentProvider,

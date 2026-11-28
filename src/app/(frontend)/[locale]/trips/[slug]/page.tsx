@@ -18,7 +18,7 @@ import { bookingContact } from '@/site/booking'
 import { BookTrip, type BookCtx } from '@/site/components/cards'
 import { MobileBar } from '@/site/components/MobileBar'
 import { Schedule } from '@/site/components/Schedule'
-import { dateRange, departureDays, depositOf, money, tripDays, tripDepositPct } from '@/site/format'
+import { dateRange, departureDays, money, tripDays } from '@/site/format'
 import { getDict } from '@/site/i18n'
 import { RichText } from '@/site/RichText'
 import { absUrl, jsonLd, pageMeta } from '@/site/seo'
@@ -48,12 +48,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TripPage({ params }: Props) {
   const { locale, slug } = await params
   if (!isLocale(locale)) notFound()
-  const [trip, site, all] = await Promise.all([getTrip(locale, slug), getSite(locale), listDepartures('trip')])
+  const [trip, site, all] = await Promise.all([
+    getTrip(locale, slug),
+    getSite(locale),
+    listDepartures('trip'),
+  ])
   if (!trip) notFound()
   const t = getDict(locale)
-  const shopPct = site?.depositPct ?? 30
-  const ctx: BookCtx = { locale, contact: bookingContact(site), shopPct, departures: all }
-  const pct = tripDepositPct(trip, shopPct)
+  const ctx: BookCtx = { locale, contact: bookingContact(site), departures: all }
   const deps = departuresFor(all, 'trip', trip.id)
   const next = deps.find((d) => seatsLeft(d) > 0)
   const days = tripDays(trip)
@@ -84,7 +86,16 @@ export default async function TripPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       <section className="hero phero short">
         <div className="bgp">
-          {hero && <Image src={hero.url!} alt={hero.alt ?? ''} fill priority sizes="100vw" style={{ objectFit: 'cover' }} />}
+          {hero && (
+            <Image
+              src={hero.url!}
+              alt={hero.alt ?? ''}
+              fill
+              priority
+              sizes="100vw"
+              style={{ objectFit: 'cover' }}
+            />
+          )}
         </div>
         <div className="scr" />
         <div className="stx">
@@ -117,12 +128,7 @@ export default async function TripPage({ params }: Props) {
           </div>
           <div>
             <dt>{t.trips.pricePer}</dt>
-            <dd className="num">
-              {money(trip.price)}
-              <small>
-                {t.common.depositPct(pct)} · {money(depositOf(trip.price, pct))}
-              </small>
-            </dd>
+            <dd className="num">{money(trip.price)}</dd>
           </div>
         </dl>
       </div>
@@ -145,7 +151,12 @@ export default async function TripPage({ params }: Props) {
                 <div className="sch-empty">
                   <span>{t.trips.noDepartures}</span>
                   {lineUrl && (
-                    <a className="pill y sm" href={lineUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      className="pill y sm"
+                      href={lineUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {t.common.askLine}
                     </a>
                   )}
@@ -209,7 +220,15 @@ export default async function TripPage({ params }: Props) {
                     return (
                       <div className="site" key={s.id}>
                         <div className="ph">
-                          {img && <Image src={img.url!} alt={img.alt ?? ''} fill sizes="(max-width: 700px) 50vw, 260px" style={{ objectFit: 'cover' }} />}
+                          {img && (
+                            <Image
+                              src={img.url!}
+                              alt={img.alt ?? ''}
+                              fill
+                              sizes="(max-width: 700px) 50vw, 260px"
+                              style={{ objectFit: 'cover' }}
+                            />
+                          )}
                         </div>
                         <h3>{s.name}</h3>
                         {s.region && <p className="r">{s.region}</p>}
@@ -227,7 +246,13 @@ export default async function TripPage({ params }: Props) {
                 <div className="gl2" style={{ marginTop: 20 }}>
                   {gallery.map((m) => (
                     <figure key={m.id}>
-                      <Image src={m.url!} alt={m.alt ?? ''} fill sizes="(max-width: 700px) 50vw, 260px" style={{ objectFit: 'cover' }} />
+                      <Image
+                        src={m.url!}
+                        alt={m.alt ?? ''}
+                        fill
+                        sizes="(max-width: 700px) 50vw, 260px"
+                        style={{ objectFit: 'cover' }}
+                      />
                     </figure>
                   ))}
                 </div>
@@ -247,16 +272,21 @@ export default async function TripPage({ params }: Props) {
               <div className="pr">
                 <span className="fr">{t.trips.pricePer}</span>
                 <b className="num">{money(trip.price)}</b>
-                <span className="dp">
-                  {t.common.depositPct(pct)} · {money(depositOf(trip.price, pct))}
-                </span>
+                <span className="dp">{t.common.perPerson}</span>
               </div>
               {next && (
                 <p className="sub">
-                  {t.trips.nextDate}: {dateRange(locale, next.startDate, next.endDate)} · {t.common.seatsLeft(seatsLeft(next))}
+                  {t.trips.nextDate}: {dateRange(locale, next.startDate, next.endDate)} ·{' '}
+                  {t.common.seatsLeft(seatsLeft(next))}
                 </p>
               )}
-              <BookTrip ctx={ctx} trip={trip} className="pill y" departureId={next?.id} label={t.common.book} />
+              <BookTrip
+                ctx={ctx}
+                trip={trip}
+                className="pill y"
+                departureId={next?.id}
+                label={t.common.book}
+              />
               {lineUrl && (
                 <div className="alt">
                   <a className="pill o" href={lineUrl} target="_blank" rel="noopener noreferrer">
@@ -273,9 +303,15 @@ export default async function TripPage({ params }: Props) {
       <MobileBar>
         <span>
           <b>{trip.title}</b>
-          {money(trip.price)} · {t.common.deposit} {money(depositOf(trip.price, pct))}
+          {money(trip.price)} {t.common.perPerson}
         </span>
-        <BookTrip ctx={ctx} trip={trip} className="pill y" departureId={next?.id} label={t.home.mbarBook} />
+        <BookTrip
+          ctx={ctx}
+          trip={trip}
+          className="pill y"
+          departureId={next?.id}
+          label={t.home.mbarBook}
+        />
       </MobileBar>
     </>
   )

@@ -3,33 +3,22 @@ import { departuresFor, seatsLeft, type Site } from '@/lib/content'
 import type { Course, Departure, Trip } from '@/payload-types'
 
 import type { BookingContact, BookingLabels, BookingOffering } from './components/BookingRequest'
-import { cleanContact, dateRange, telHref, tripDepositPct } from './format'
+import { cleanContact, dateRange, telHref } from './format'
 import { getDict } from './i18n'
 
 // Serializable props for the booking-request sheet of one trip or course
-export function tripOffering(
-  locale: Locale,
-  trip: Trip,
-  all: Departure[],
-  shopPct: number,
-): BookingOffering {
+export function tripOffering(locale: Locale, trip: Trip, all: Departure[]): BookingOffering {
   const t = getDict(locale)
   return {
     kind: 'trip',
     title: trip.title,
     subtitle: t.trips.type[trip.type] ?? null,
     price: trip.price ?? 0,
-    depositPct: tripDepositPct(trip, shopPct),
     departures: departuresFor(all, 'trip', trip.id).map((d) => depRow(locale, d)),
   }
 }
 
-export function courseOffering(
-  locale: Locale,
-  course: Course,
-  all: Departure[],
-  shopPct: number,
-): BookingOffering {
+export function courseOffering(locale: Locale, course: Course, all: Departure[]): BookingOffering {
   const t = getDict(locale)
   return {
     kind: 'course',
@@ -38,7 +27,6 @@ export function courseOffering(
       .filter(Boolean)
       .join(' · '),
     price: course.price ?? 0,
-    depositPct: shopPct,
     departures: departuresFor(all, 'course', course.id).map((d) => depRow(locale, d)),
   }
 }
@@ -53,7 +41,7 @@ function depRow(locale: Locale, d: Departure) {
   }
 }
 
-export function bookingLabels(locale: Locale, kind: 'trip' | 'course', pct: number): BookingLabels {
+export function bookingLabels(locale: Locale, kind: 'trip' | 'course'): BookingLabels {
   const t = getDict(locale)
   const b = t.booking
   return {
@@ -71,7 +59,6 @@ export function bookingLabels(locale: Locale, kind: 'trip' | 'course', pct: numb
     notePh: b.notePh,
     price: b.price,
     total: b.total,
-    deposit: b.deposit(pct),
     submit: b.submit,
     sending: b.sending,
     fine: b.fine,

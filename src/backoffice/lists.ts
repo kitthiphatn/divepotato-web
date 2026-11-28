@@ -20,7 +20,6 @@ import type { CsvCell } from './csv'
 const BOOKING_ORDER: Record<string, number> = {
   pending_review: 0,
   hold: 1,
-  deposit_paid: 2,
   paid: 3,
   completed: 4,
   cancelled: 5,
@@ -31,7 +30,6 @@ const BOOKING_ORDER: Record<string, number> = {
 export const BOOKING_CHIPS = [
   ['review', 'pending_review'],
   ['hold', 'hold'],
-  ['deposit', 'deposit_paid'],
   ['paid', 'paid'],
   ['done', 'completed'],
   ['cancelled', 'cancelled'],
@@ -110,9 +108,8 @@ export function bookingCsv(list: BookingVM[], lang: Lang): CsvCell[][] {
     L('อีเมล', 'Email'),
     L('จำนวนคน', 'People'),
     L('ยอดรวม', 'Total'),
-    L('มัดจำ', 'Deposit'),
     L('ชำระแล้ว', 'Paid'),
-    L('ค้างชำระ', 'Balance due'),
+    L('ค้างชำระ', 'Amount due'),
     L('วิธีชำระเงิน', 'Payment method'),
   ]
   const rows = list.map((b) => [
@@ -127,7 +124,6 @@ export function bookingCsv(list: BookingVM[], lang: Lang): CsvCell[][] {
     b.customer?.email ?? '',
     b.participants.length,
     b.total,
-    b.deposit,
     paidOf(b),
     dueOf(b),
     payMethods(b.payments, lang),
@@ -237,7 +233,7 @@ export function orderCsv(list: OrderVM[], lang: Lang): CsvCell[][] {
     L('ค่าส่ง', 'Shipping'),
     L('ยอดรวม', 'Total'),
     L('ชำระแล้ว', 'Paid'),
-    L('ค้างชำระ', 'Balance due'),
+    L('ค้างชำระ', 'Amount due'),
     L('วิธีชำระเงิน', 'Payment method'),
   ]
   const rows = list.map((o) => [

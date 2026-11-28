@@ -18,7 +18,6 @@ type Pair = readonly [string, string]
 export const STATUS_LABEL: Record<string, Pair> = {
   hold: ['จองไว้ชั่วคราว', 'On hold'],
   pending_review: ['รอตรวจสลิป', 'Slip to review'],
-  deposit_paid: ['จ่ายมัดจำแล้ว', 'Deposit paid'],
   paid: ['จ่ายครบแล้ว', 'Fully paid'],
   completed: ['เสร็จสิ้น', 'Completed'],
   cancelled: ['ยกเลิกแล้ว', 'Cancelled'],
@@ -28,18 +27,16 @@ export const STATUS_LABEL: Record<string, Pair> = {
 export const STATUS_CLASS: Record<string, string> = {
   hold: 'st-hold',
   pending_review: 'st-review',
-  deposit_paid: 'st-deposit',
   paid: 'st-paid',
   completed: 'st-done',
   cancelled: 'st-cancelled',
   refunded: 'st-cancelled',
   expired: 'st-hold',
 }
-// Stepper: hold → slip review → deposit → paid → completed
+// Stepper: hold → slip review → paid → completed
 export const STEPS: readonly (readonly [string, string, string])[] = [
   ['hold', 'จองไว้', 'Hold'],
   ['pending_review', 'รอตรวจสลิป', 'Slip review'],
-  ['deposit_paid', 'มัดจำแล้ว', 'Deposit paid'],
   ['paid', 'จ่ายครบ', 'Fully paid'],
   ['completed', 'เสร็จสิ้น', 'Completed'],
 ]
@@ -98,8 +95,6 @@ export const PAY_STATUS_CLASS: Record<string, string> = {
   rejected: 'st-cancelled',
 }
 export const KIND_LABEL: Record<string, Pair> = {
-  deposit: ['มัดจำ', 'Deposit'],
-  balance: ['ยอดคงเหลือ', 'Balance'],
   full: ['ชำระเต็มจำนวน', 'Full payment'],
   refund: ['คืนเงิน', 'Refund'],
 }

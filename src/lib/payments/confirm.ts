@@ -16,7 +16,10 @@ import type { Charge, ProviderId } from './types'
 type Event = { event: string; note?: string }
 
 // The booking's or order's timeline plus new events (their hooks add status changes themselves)
-export function withEvents(b: Pick<Booking, 'timeline'> | Pick<Order, 'timeline'>, events: Event[]) {
+export function withEvents(
+  b: Pick<Booking, 'timeline'> | Pick<Order, 'timeline'>,
+  events: Event[],
+) {
   const at = new Date().toISOString()
   return [
     ...(b.timeline ?? []).map((t) => ({
@@ -117,12 +120,22 @@ type Target = { kind: 'booking'; doc: Booking } | { kind: 'order'; doc: Order }
 async function targetOf(payload: BasePayload, p: Payment): Promise<Target | null> {
   const orderId = relId(p.order)
   if (orderId) {
-    const doc = await payload.findByID({ collection: 'orders', id: orderId, depth: 0, overrideAccess: true })
+    const doc = await payload.findByID({
+      collection: 'orders',
+      id: orderId,
+      depth: 0,
+      overrideAccess: true,
+    })
     return { kind: 'order', doc }
   }
   const bookingId = relId(p.booking)
   if (!bookingId) return null
-  const doc = await payload.findByID({ collection: 'bookings', id: bookingId, depth: 0, overrideAccess: true })
+  const doc = await payload.findByID({
+    collection: 'bookings',
+    id: bookingId,
+    depth: 0,
+    overrideAccess: true,
+  })
   return { kind: 'booking', doc }
 }
 
@@ -158,12 +171,14 @@ async function applyPaid(payload: BasePayload, b: Booking, p: Payment) {
     { event: 'payment received', note: `${label(p)} · ${formatTHB(p.amount)} · ${p.ref}` },
   ]
   let status: Booking['status'] = b.status
+  // Bookings are paid in full; less than the total keeps the booking where it is for staff to check
+  if (!full)
+    events.push({ event: 'amount short', note: `${formatTHB(paid)} / ${formatTHB(b.total)}` })
 
   if (b.status === 'hold' || b.status === 'pending_review') {
-    status = full ? 'paid' : 'deposit_paid'
-  } else if (b.status === 'deposit_paid' || b.status === 'paid') {
+    if (full) status = 'paid'
+  } else if (b.status === 'paid') {
     // e.g. the customer paid a second QR after the first one went through
-    status = full ? 'paid' : 'deposit_paid'
     events.push({ event: 'check duplicate payment', note: formatTHB(paid) })
   } else if (b.status === 'expired') {
     // Paid after the hold ran out: keep the booking if its seats are still free
@@ -177,7 +192,7 @@ async function applyPaid(payload: BasePayload, b: Booking, p: Payment) {
     const { booked, held } = await countSeats(payload, depId)
     const pax = b.participants?.length ?? 0
     if (dep.status !== 'closed' && (dep.capacity ?? 0) - booked - held >= pax) {
-      status = full ? 'paid' : 'deposit_paid'
+      if (full) status = 'paid'
       events.push({ event: 'paid after hold expired' })
     } else {
       events.push({ event: 'refund needed', note: 'paid after the hold expired; no seats left' })
@@ -222,7 +237,9 @@ async function applyOrderPaid(payload: BasePayload, o: Order, p: Payment) {
     return withStockLock(async () => {
       const ids = (o.items ?? []).map((it) => relId(it.variant)).filter((x): x is number => !!x)
       const left = await availableStock(payload, ids, o.id)
-      const ok = full && (o.items ?? []).every((it) => (left.get(relId(it.variant) ?? 0) ?? 0) >= (it.qty ?? 0))
+      const ok =
+        full &&
+        (o.items ?? []).every((it) => (left.get(relId(it.variant) ?? 0) ?? 0) >= (it.qty ?? 0))
       events.push(
         ok
           ? { event: 'paid after hold expired' }
@@ -252,7 +269,8 @@ export async function reconcilePending(
   payload: BasePayload,
   of: { booking: number } | { order: number },
 ) {
-  const owner: Where = 'order' in of ? { order: { equals: of.order } } : { booking: { equals: of.booking } }
+  const owner: Where =
+    'order' in of ? { order: { equals: of.order } } : { booking: { equals: of.booking } }
   const { docs } = await payload.find({
     collection: 'payments',
     where: {
@@ -301,7 +319,7 @@ export async function reconcileRef(payload: BasePayload, provider: ProviderId, r
         ...(order ? { order: id } : { booking: id }),
         provider,
         method: charge.method,
-        kind: order ? 'full' : 'deposit',
+        kind: 'full',
         amount: charge.amount,
         status: 'pending',
         ref: charge.id,

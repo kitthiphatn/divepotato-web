@@ -19,10 +19,18 @@ import { Check, Note } from './parts'
 
 const PAID = ['paid', 'packed']
 
-// Pay view for a shop order (DP-ORD-…): the full amount, with the same three methods as booking
-// deposits. Like the booking view, pending card/QR payments are checked and stale orders expired
+// Pay view for a shop order (DP-ORD-…): the full amount, with the same three methods as
+// bookings. Like the booking view, pending card/QR payments are checked and stale orders expired
 // before anything is shown.
-export async function OrderPay({ locale, code, token }: { locale: Locale; code: string; token: string }) {
+export async function OrderPay({
+  locale,
+  code,
+  token,
+}: {
+  locale: Locale
+  code: string
+  token: string
+}) {
   const t = getDict(locale)
   const p = t.pay
   const o = t.order
@@ -91,7 +99,9 @@ export async function OrderPay({ locale, code, token }: { locale: Locale; code: 
                 <span>
                   <b>{it.title}</b>
                   <small>
-                    {[it.size && !isOneSize(it.size) && it.size, `× ${it.qty}`].filter(Boolean).join(' · ')}
+                    {[it.size && !isOneSize(it.size) && it.size, `× ${it.qty}`]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </small>
                 </span>
                 <span className="num">{money(it.lineTotal)}</span>
@@ -116,7 +126,9 @@ export async function OrderPay({ locale, code, token }: { locale: Locale; code: 
             {ship && (
               <div>
                 <dt>{t.checkout.shipping}</dt>
-                <dd className="num">{order.shippingFee ? money(order.shippingFee) : t.checkout.free}</dd>
+                <dd className="num">
+                  {order.shippingFee ? money(order.shippingFee) : t.checkout.free}
+                </dd>
               </div>
             )}
             <div className="due">
@@ -148,13 +160,22 @@ export async function OrderPay({ locale, code, token }: { locale: Locale; code: 
                 labels={{ ...p, holdLeft: o.holdLeft }}
               />
             ) : (
-              <Note title={p.method} text={p.noMethods} lineUrl={contact.lineUrl} lineLabel={p.askLine} />
+              <Note
+                title={p.method}
+                text={p.noMethods}
+                lineUrl={contact.lineUrl}
+                lineLabel={p.askLine}
+              />
             )
           ) : state === 'paid' || state === 'done' ? (
             <div className="paydone" role="status">
               <Check />
               <h2>
-                {order.status === 'shipped' ? o.shippedT : order.status === 'picked_up' ? o.pickedT : o.paidT}
+                {order.status === 'shipped'
+                  ? o.shippedT
+                  : order.status === 'picked_up'
+                    ? o.pickedT
+                    : o.paidT}
               </h2>
               <p>{o.paidP}</p>
               <p className="ref">
@@ -207,7 +228,12 @@ export async function OrderPay({ locale, code, token }: { locale: Locale; code: 
               </div>
             </div>
           ) : (
-            <Note title={o.closedT} text={p.closedP} lineUrl={contact.lineUrl} lineLabel={p.askLine} />
+            <Note
+              title={o.closedT}
+              text={p.closedP}
+              lineUrl={contact.lineUrl}
+              lineLabel={p.askLine}
+            />
           )}
         </div>
       </div>

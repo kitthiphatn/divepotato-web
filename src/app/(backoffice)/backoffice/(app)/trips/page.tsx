@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { bookingDefaults, mediaUrl } from '@/backoffice/data'
+import { mediaUrl } from '@/backoffice/data'
 import { fd, money, todayYmd, ymd } from '@/backoffice/format'
 import { CAT_LABEL, pair } from '@/backoffice/i18n'
 import { Icon } from '@/backoffice/icons'
@@ -23,7 +23,6 @@ type Card = {
   place: string
   days: number
   price: number
-  depositPct: number
   published: boolean
   photo: string | null
   next: string | null
@@ -40,13 +39,13 @@ export default async function TripsPage({
   const cat = (CATS as readonly string[]).includes(sp.cat ?? '') ? sp.cat! : 'all'
   const today = todayYmd()
   const opts = { draft: true, pagination: false as const, depth: 1, locale: lang, ...s.as }
-  const [trips, courses, defaults] = await Promise.all([
+  const [trips, courses] = await Promise.all([
     s.payload.find({ collection: 'trips', sort: 'title', ...opts }),
     s.payload.find({ collection: 'courses', sort: 'price', ...opts }),
-    bookingDefaults(s),
   ])
   // Next departure per trip/course, for roles that can also read departures
-  const seesDepartures = s.can('bookings.view') || s.can('departures.edit') || s.can('departures.create')
+  const seesDepartures =
+    s.can('bookings.view') || s.can('departures.edit') || s.can('departures.create')
   const next = new Map<string, string>()
   if (seesDepartures) {
     const deps = await s.payload.find({
@@ -72,7 +71,6 @@ export default async function TripsPage({
       place: c.padiCode ? `PADI ${c.padiCode}` : 'PADI',
       days: c.days ?? 1,
       price: c.price,
-      depositPct: defaults.depositPct,
       published: c._status === 'published',
       photo: mediaUrl((c.gallery ?? [])[0] as Media),
       next: next.get(`course-${c.id}`) ?? null,
@@ -87,7 +85,6 @@ export default async function TripsPage({
         place: site?.region ?? pair(lang, CAT_LABEL[t.type]),
         days: Math.max(1, t.itinerary?.length ?? 1),
         price: t.price,
-        depositPct: t.depositPct ?? defaults.depositPct,
         published: t._status === 'published',
         photo: mediaUrl((t.gallery ?? [])[0] as Media),
         next: next.get(`trip-${t.id}`) ?? null,
@@ -173,9 +170,7 @@ export default async function TripsPage({
                 <span>
                   <small>{L('เริ่มต้น', 'From')}</small>
                   <b className="num">{money(t.price)}</b>
-                  <small>
-                    {L('มัดจำ', 'Deposit')} {t.depositPct}%
-                  </small>
+                  <small>{L('ต่อคน', 'per person')}</small>
                 </span>
                 {seesDepartures && (
                   <span className="nx">

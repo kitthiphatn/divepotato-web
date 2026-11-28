@@ -175,7 +175,6 @@ export const TRIPS: {
   slug: string
   type: 'daytrip' | 'liveaboard' | 'overseas'
   price: number
-  depositPct?: number
   level: 'none' | 'ow' | 'aow'
   title: L
   summary: L
@@ -299,7 +298,6 @@ export const TRIPS: {
     slug: 'palau-overseas',
     type: 'overseas',
     price: 89000,
-    depositPct: 50,
     level: 'aow',
     title: { th: 'ทริปดำน้ำปาเลา 6 วัน', en: 'Palau Dive Expedition 6 Days' },
     summary: {
@@ -335,7 +333,6 @@ export const TRIPS: {
     slug: 'galapagos-liveaboard',
     type: 'overseas',
     price: 289000,
-    depositPct: 50,
     level: 'aow',
     title: { th: 'ทริปค้างเรือกาลาปากอส 8 วัน', en: 'Galapagos Liveaboard 8 Days' },
     summary: {
@@ -366,7 +363,6 @@ export const TRIPS: {
     slug: 'whale-watching-tonga',
     type: 'overseas',
     price: 159000,
-    depositPct: 50,
     level: 'none',
     title: { th: 'ว่ายน้ำกับวาฬหลังค่อม ตองกา', en: 'Swim with Humpback Whales, Tonga' },
     summary: {
@@ -629,14 +625,7 @@ export const DEPARTURES: {
 ]
 
 export type FinalStatus =
-  | 'hold'
-  | 'pending_review'
-  | 'deposit_paid'
-  | 'paid'
-  | 'cancelled'
-  | 'refunded'
-  | 'completed'
-  | 'expired'
+  'hold' | 'pending_review' | 'paid' | 'cancelled' | 'refunded' | 'completed' | 'expired'
 
 export const BOOKINGS: {
   departure: string
@@ -644,7 +633,7 @@ export const BOOKINGS: {
   people: number
   status: FinalStatus
   source: 'website' | 'line' | 'phone' | 'walk_in' | 'agent'
-  depositVia?: 'omise' | 'slip' | 'transfer'
+  payVia?: 'omise' | 'slip' | 'transfer'
 }[] = [
   {
     departure: 'tao-today',
@@ -652,24 +641,24 @@ export const BOOKINGS: {
     people: 2,
     status: 'paid',
     source: 'website',
-    depositVia: 'omise',
+    payVia: 'omise',
   },
   {
     departure: 'tao-today',
     customer: 1,
     people: 3,
-    status: 'deposit_paid',
+    status: 'paid',
     source: 'line',
-    depositVia: 'slip',
+    payVia: 'slip',
   },
   { departure: 'tao-today', customer: 8, people: 2, status: 'pending_review', source: 'website' },
   {
     departure: 'ow-1',
     customer: 9,
     people: 2,
-    status: 'deposit_paid',
+    status: 'paid',
     source: 'website',
-    depositVia: 'omise',
+    payVia: 'omise',
   },
   { departure: 'ow-1', customer: 2, people: 1, status: 'pending_review', source: 'line' },
   {
@@ -678,23 +667,23 @@ export const BOOKINGS: {
     people: 4,
     status: 'paid',
     source: 'phone',
-    depositVia: 'transfer',
+    payVia: 'transfer',
   },
   {
     departure: 'similan-1',
     customer: 10,
     people: 3,
-    status: 'deposit_paid',
+    status: 'paid',
     source: 'website',
-    depositVia: 'omise',
+    payVia: 'omise',
   },
   {
     departure: 'similan-1',
     customer: 4,
     people: 3,
-    status: 'deposit_paid',
+    status: 'paid',
     source: 'line',
-    depositVia: 'slip',
+    payVia: 'slip',
   },
   { departure: 'similan-1', customer: 11, people: 1, status: 'hold', source: 'website' },
   { departure: 'tao-2', customer: 5, people: 2, status: 'pending_review', source: 'line' },
@@ -704,7 +693,7 @@ export const BOOKINGS: {
     people: 2,
     status: 'paid',
     source: 'walk_in',
-    depositVia: 'transfer',
+    payVia: 'transfer',
   },
   {
     departure: 'lipe-1',
@@ -712,7 +701,7 @@ export const BOOKINGS: {
     people: 2,
     status: 'cancelled',
     source: 'website',
-    depositVia: 'omise',
+    payVia: 'omise',
   },
   {
     departure: 'lipe-1',
@@ -720,7 +709,7 @@ export const BOOKINGS: {
     people: 2,
     status: 'refunded',
     source: 'website',
-    depositVia: 'omise',
+    payVia: 'omise',
   },
   { departure: 'similan-2', customer: 14, people: 2, status: 'expired', source: 'website' },
   {
@@ -729,32 +718,32 @@ export const BOOKINGS: {
     people: 4,
     status: 'paid',
     source: 'line',
-    depositVia: 'slip',
+    payVia: 'slip',
   },
   {
     departure: 'palau-1',
     customer: 0,
     people: 6,
-    status: 'deposit_paid',
+    status: 'paid',
     source: 'agent',
-    depositVia: 'transfer',
+    payVia: 'transfer',
   },
   {
     departure: 'palau-1',
     customer: 9,
     people: 2,
-    status: 'deposit_paid',
+    status: 'paid',
     source: 'website',
-    depositVia: 'omise',
+    payVia: 'omise',
   },
   { departure: 'tao-3', customer: 1, people: 1, status: 'pending_review', source: 'website' },
   {
     departure: 'galapagos-1',
     customer: 11,
     people: 2,
-    status: 'deposit_paid',
+    status: 'paid',
     source: 'phone',
-    depositVia: 'transfer',
+    payVia: 'transfer',
   },
   {
     departure: 'past-similan',
@@ -762,7 +751,7 @@ export const BOOKINGS: {
     people: 3,
     status: 'completed',
     source: 'line',
-    depositVia: 'slip',
+    payVia: 'slip',
   },
   {
     departure: 'past-similan',
@@ -770,7 +759,7 @@ export const BOOKINGS: {
     people: 2,
     status: 'completed',
     source: 'website',
-    depositVia: 'omise',
+    payVia: 'omise',
   },
 ]
 
@@ -779,11 +768,10 @@ export const STATUS_PATH: Record<FinalStatus, FinalStatus[]> = {
   hold: ['hold'],
   expired: ['hold', 'expired'],
   pending_review: ['hold', 'pending_review'],
-  deposit_paid: ['hold', 'pending_review', 'deposit_paid'],
-  paid: ['hold', 'pending_review', 'deposit_paid', 'paid'],
-  completed: ['hold', 'pending_review', 'deposit_paid', 'paid', 'completed'],
-  cancelled: ['hold', 'pending_review', 'deposit_paid', 'cancelled'],
-  refunded: ['hold', 'pending_review', 'deposit_paid', 'cancelled', 'refunded'],
+  paid: ['hold', 'pending_review', 'paid'],
+  completed: ['hold', 'pending_review', 'paid', 'completed'],
+  cancelled: ['hold', 'pending_review', 'paid', 'cancelled'],
+  refunded: ['hold', 'pending_review', 'paid', 'cancelled', 'refunded'],
 }
 
 export const RENTAL_ITEMS: { key: string; name: L; pricePerDay: number; stock: number }[] = [
@@ -952,10 +940,10 @@ export const FAQS: {
   {
     category: 'booking',
     order: 1,
-    q: { th: 'ต้องจ่ายมัดจำเท่าไร', en: 'How much is the deposit?' },
+    q: { th: 'ต้องชำระเงินตอนไหน', en: 'When do I pay?' },
     a: {
-      th: 'มัดจำ 30% ของราคา (ทริปต่างประเทศ 50%) ส่วนที่เหลือชำระก่อนวันเดินทาง',
-      en: '30% of the price (50% for overseas trips); the balance is due before departure.',
+      th: 'ชำระเต็มจำนวนตอนจองผ่านเว็บไซต์ ด้วยบัตร พร้อมเพย์ หรือโอนเงิน เมื่อชำระแล้วที่นั่งเป็นของคุณทันที',
+      en: 'Pay in full when you book on the website, by card, PromptPay or bank transfer. Your seat is confirmed once paid.',
     },
   },
   {
@@ -984,8 +972,8 @@ export const FAQS: {
     order: 4,
     q: { th: 'ยกเลิกทริปได้ไหม', en: 'Can I cancel?' },
     a: {
-      th: 'ได้ตามนโยบายการยกเลิก ยกเลิกก่อน 30 วันคืนมัดจำเต็มจำนวน',
-      en: 'Yes, under our cancellation policy: cancel 30+ days ahead for a full deposit refund.',
+      th: 'ได้ตามนโยบายการยกเลิก ยกเลิกก่อนเดินทาง 30 วันขึ้นไปคืนเงินเต็มจำนวน',
+      en: 'Yes, under our cancellation policy: cancel 30+ days ahead for a full refund.',
     },
   },
 ]

@@ -4,13 +4,21 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { isLocale } from '@/i18n/config'
-import { departuresFor, firstImage, getCourse, getSite, listDepartures, mediaOf, seatsLeft } from '@/lib/content'
+import {
+  departuresFor,
+  firstImage,
+  getCourse,
+  getSite,
+  listDepartures,
+  mediaOf,
+  seatsLeft,
+} from '@/lib/content'
 import type { Media } from '@/payload-types'
 import { bookingContact } from '@/site/booking'
 import { BookCourse, type BookCtx } from '@/site/components/cards'
 import { MobileBar } from '@/site/components/MobileBar'
 import { Schedule } from '@/site/components/Schedule'
-import { courseLevel, dateRange, depositOf, money } from '@/site/format'
+import { courseLevel, dateRange, money } from '@/site/format'
 import { getDict } from '@/site/i18n'
 import { RichText } from '@/site/RichText'
 import { absUrl, jsonLd, pageMeta } from '@/site/seo'
@@ -40,11 +48,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CoursePage({ params }: Props) {
   const { locale, slug } = await params
   if (!isLocale(locale)) notFound()
-  const [course, site, all] = await Promise.all([getCourse(locale, slug), getSite(locale), listDepartures('course')])
+  const [course, site, all] = await Promise.all([
+    getCourse(locale, slug),
+    getSite(locale),
+    listDepartures('course'),
+  ])
   if (!course) notFound()
   const t = getDict(locale)
-  const pct = site?.depositPct ?? 30
-  const ctx: BookCtx = { locale, contact: bookingContact(site), shopPct: pct, departures: all }
+  const ctx: BookCtx = { locale, contact: bookingContact(site), departures: all }
   const deps = departuresFor(all, 'course', course.id)
   const next = deps.find((d) => seatsLeft(d) > 0)
   const gallery = (course.gallery ?? []).map(mediaOf).filter((m): m is Media => Boolean(m?.url))
@@ -81,7 +92,16 @@ export default async function CoursePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(ld)} />
       <section className="hero phero short">
         <div className="bgp">
-          {hero && <Image src={hero.url!} alt={hero.alt ?? ''} fill priority sizes="100vw" style={{ objectFit: 'cover' }} />}
+          {hero && (
+            <Image
+              src={hero.url!}
+              alt={hero.alt ?? ''}
+              fill
+              priority
+              sizes="100vw"
+              style={{ objectFit: 'cover' }}
+            />
+          )}
         </div>
         <div className="scr" />
         <div className="stx">
@@ -114,12 +134,7 @@ export default async function CoursePage({ params }: Props) {
           </div>
           <div>
             <dt>{t.trips.pricePer}</dt>
-            <dd className="num">
-              {money(course.price)}
-              <small>
-                {t.common.depositPct(pct)} · {money(depositOf(course.price, pct))}
-              </small>
-            </dd>
+            <dd className="num">{money(course.price)}</dd>
           </div>
         </dl>
       </div>
@@ -142,7 +157,12 @@ export default async function CoursePage({ params }: Props) {
                 <div className="sch-empty">
                   <span>{t.courses.noDepartures}</span>
                   {lineUrl && (
-                    <a className="pill y sm" href={lineUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      className="pill y sm"
+                      href={lineUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {t.common.askLine}
                     </a>
                   )}
@@ -183,7 +203,13 @@ export default async function CoursePage({ params }: Props) {
                 <div className="gl2" style={{ marginTop: 20 }}>
                   {gallery.map((m) => (
                     <figure key={m.id}>
-                      <Image src={m.url!} alt={m.alt ?? ''} fill sizes="(max-width: 700px) 50vw, 260px" style={{ objectFit: 'cover' }} />
+                      <Image
+                        src={m.url!}
+                        alt={m.alt ?? ''}
+                        fill
+                        sizes="(max-width: 700px) 50vw, 260px"
+                        style={{ objectFit: 'cover' }}
+                      />
                     </figure>
                   ))}
                 </div>
@@ -203,13 +229,12 @@ export default async function CoursePage({ params }: Props) {
               <div className="pr">
                 <span className="fr">{t.trips.pricePer}</span>
                 <b className="num">{money(course.price)}</b>
-                <span className="dp">
-                  {t.common.depositPct(pct)} · {money(depositOf(course.price, pct))}
-                </span>
+                <span className="dp">{t.common.perPerson}</span>
               </div>
               {next && (
                 <p className="sub">
-                  {t.courses.nextClass}: {dateRange(locale, next.startDate, next.endDate)} · {t.common.seatsLeft(seatsLeft(next))}
+                  {t.courses.nextClass}: {dateRange(locale, next.startDate, next.endDate)} ·{' '}
+                  {t.common.seatsLeft(seatsLeft(next))}
                 </p>
               )}
               <BookCourse ctx={ctx} course={course} className="pill y" departureId={next?.id} />
@@ -229,9 +254,15 @@ export default async function CoursePage({ params }: Props) {
       <MobileBar>
         <span>
           <b>{course.title}</b>
-          {money(course.price)} · {t.common.deposit} {money(depositOf(course.price, pct))}
+          {money(course.price)} {t.common.perPerson}
         </span>
-        <BookCourse ctx={ctx} course={course} className="pill y" departureId={next?.id} label={t.home.mbarBook} />
+        <BookCourse
+          ctx={ctx}
+          course={course}
+          className="pill y"
+          departureId={next?.id}
+          label={t.home.mbarBook}
+        />
       </MobileBar>
     </>
   )

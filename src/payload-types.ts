@@ -189,7 +189,7 @@ export interface Booking {
    * Automatic, e.g. DP-2611-0001
    */
   code?: string | null;
-  status: 'hold' | 'pending_review' | 'deposit_paid' | 'paid' | 'cancelled' | 'refunded' | 'completed' | 'expired';
+  status: 'hold' | 'pending_review' | 'paid' | 'cancelled' | 'refunded' | 'completed' | 'expired';
   holdExpiresAt?: string | null;
   payToken?: string | null;
   source?: ('website' | 'line' | 'phone' | 'walk_in' | 'agent') | null;
@@ -212,14 +212,6 @@ export interface Booking {
    * Calculated automatically
    */
   total?: number | null;
-  /**
-   * Calculated automatically
-   */
-  deposit?: number | null;
-  /**
-   * Calculated automatically
-   */
-  balance?: number | null;
   timeline?:
     | {
         at: string;
@@ -250,7 +242,7 @@ export interface Departure {
   capacity: number;
   seatsHeld?: number | null;
   /**
-   * Counted from bookings that are deposit paid, paid or completed
+   * Counted from bookings that are paid or completed
    */
   seatsBooked?: number | null;
   boat?: string | null;
@@ -273,10 +265,6 @@ export interface Trip {
   type: 'daytrip' | 'liveaboard' | 'overseas';
   levelRequired?: ('none' | 'ow' | 'aow' | 'rescue' | 'dm') | null;
   price: number;
-  /**
-   * Leave empty to use the value in Booking settings
-   */
-  depositPct?: number | null;
   summary?: string | null;
   description?: {
     root: {
@@ -486,7 +474,7 @@ export interface Payment {
   order?: (number | null) | Order;
   provider: 'omise' | 'stripe' | 'demo' | 'slip' | 'cash' | 'transfer';
   method?: ('card' | 'promptpay' | 'transfer' | 'cash') | null;
-  kind: 'deposit' | 'balance' | 'full' | 'refund';
+  kind: 'full' | 'refund';
   amount: number;
   status: 'pending' | 'succeeded' | 'failed' | 'rejected';
   /**
@@ -841,8 +829,6 @@ export interface BookingsSelect<T extends boolean = true> {
         id?: T;
       };
   total?: T;
-  deposit?: T;
-  balance?: T;
   timeline?:
     | T
     | {
@@ -920,7 +906,6 @@ export interface TripsSelect<T extends boolean = true> {
   type?: T;
   levelRequired?: T;
   price?: T;
-  depositPct?: T;
   summary?: T;
   description?: T;
   itinerary?:
@@ -1231,7 +1216,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface BookingSetting {
   id: number;
-  depositPct: number;
   holdMinutes: number;
   cancellationPolicy?: {
     root: {
@@ -1475,7 +1459,6 @@ export interface RoleSetting {
  * via the `definition` "booking-settings_select".
  */
 export interface BookingSettingsSelect<T extends boolean = true> {
-  depositPct?: T;
   holdMinutes?: T;
   cancellationPolicy?: T;
   paymentProvider?: T;

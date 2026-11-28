@@ -51,7 +51,6 @@ export default async function TripsPage({ params, searchParams }: Props) {
   const ctx: BookCtx = {
     locale,
     contact: bookingContact(site),
-    shopPct: site?.depositPct ?? 30,
     departures,
   }
 
@@ -60,7 +59,8 @@ export default async function TripsPage({ params, searchParams }: Props) {
   const pax = Math.max(1, Math.min(20, Number(one(sp.pax)) || 1))
 
   const byId = new Map(trips.map((tr) => [tr.id, tr]))
-  const tripOf = (id: unknown) => byId.get(typeof id === 'object' && id ? (id as Trip).id : (id as number))
+  const tripOf = (id: unknown) =>
+    byId.get(typeof id === 'object' && id ? (id as Trip).id : (id as number))
   const rows = departures.flatMap((dep) => {
     const trip = tripOf(dep.trip)
     return trip ? [{ dep, trip }] : []
@@ -94,22 +94,40 @@ export default async function TripsPage({ params, searchParams }: Props) {
         <div className="w">
           <div className="flt">
             <nav className="chips c" aria-label={t.trips.filterType}>
-              <Link href={href({ type: '' })} aria-current={!type ? 'true' : undefined} scroll={false}>
+              <Link
+                href={href({ type: '' })}
+                aria-current={!type ? 'true' : undefined}
+                scroll={false}
+              >
                 {t.common.all}
               </Link>
               {TYPES.map((ty) => (
-                <Link key={ty} href={href({ type: ty })} aria-current={type === ty ? 'true' : undefined} scroll={false}>
+                <Link
+                  key={ty}
+                  href={href({ type: ty })}
+                  aria-current={type === ty ? 'true' : undefined}
+                  scroll={false}
+                >
                   {t.trips.type[ty]}
                 </Link>
               ))}
             </nav>
             {months.length > 0 && (
               <nav className="chips c" aria-label={t.trips.filterMonth}>
-                <Link href={href({ month: '' })} aria-current={!month ? 'true' : undefined} scroll={false}>
+                <Link
+                  href={href({ month: '' })}
+                  aria-current={!month ? 'true' : undefined}
+                  scroll={false}
+                >
                   {t.trips.anyMonth}
                 </Link>
                 {months.map((m) => (
-                  <Link key={m} href={href({ month: m })} aria-current={month === m ? 'true' : undefined} scroll={false}>
+                  <Link
+                    key={m}
+                    href={href({ month: m })}
+                    aria-current={month === m ? 'true' : undefined}
+                    scroll={false}
+                  >
                     {monthLabel(locale, m)}
                   </Link>
                 ))}

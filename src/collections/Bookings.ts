@@ -10,7 +10,6 @@ import { LEVEL_OPTIONS } from './Trips'
 export const BOOKING_STATUSES = [
   'hold',
   'pending_review',
-  'deposit_paid',
   'paid',
   'cancelled',
   'refunded',
@@ -83,7 +82,6 @@ export const Bookings: CollectionConfig = {
       options: [
         { label: { th: 'กันที่นั่งไว้ (รอชำระ)', en: 'Hold' }, value: 'hold' },
         { label: { th: 'รอตรวจสลิป', en: 'Pending review' }, value: 'pending_review' },
-        { label: { th: 'ชำระมัดจำแล้ว', en: 'Deposit paid' }, value: 'deposit_paid' },
         { label: { th: 'ชำระครบแล้ว', en: 'Paid' }, value: 'paid' },
         { label: { th: 'ยกเลิก', en: 'Cancelled' }, value: 'cancelled' },
         { label: { th: 'คืนเงินแล้ว', en: 'Refunded' }, value: 'refunded' },
@@ -207,11 +205,7 @@ export const Bookings: CollectionConfig = {
     },
     {
       type: 'row',
-      fields: [
-        money('total', { th: 'ยอดรวม (บาท)', en: 'Total (THB)' }),
-        money('deposit', { th: 'มัดจำ (บาท)', en: 'Deposit (THB)' }),
-        money('balance', { th: 'ยอดคงเหลือ (บาท)', en: 'Balance (THB)' }),
-      ],
+      fields: [money('total', { th: 'ยอดรวม (บาท)', en: 'Total (THB)' })],
     },
     {
       name: 'timeline',

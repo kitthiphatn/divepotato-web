@@ -121,13 +121,25 @@ export function Shell({ nav, counts, user, lang, theme, children }: Props) {
           {group(1, 'ขายและเนื้อหา', 'Sell & content')}
           <div className="foot">
             <nav className="nav">{nav.filter((n) => n.group === 2).map((n) => item(n))}</nav>
-            <button className="me" type="button" onClick={() => setMenu(true)}>
-              <span className="av y">{initials(user.name)}</span>
-              <span>
-                <b>{user.name}</b>
-                <small>{L(role[0], role[1])}</small>
-              </span>
-            </button>
+            <div className="merow">
+              <button className="me" type="button" onClick={() => setMenu(true)}>
+                <span className="av y">{initials(user.name)}</span>
+                <span>
+                  <b>{user.name}</b>
+                  <small>{L(role[0], role[1])}</small>
+                </span>
+              </button>
+              <form action={logoutAction}>
+                <button
+                  className="ibtn out"
+                  type="submit"
+                  aria-label={L('ออกจากระบบ', 'Log out')}
+                  title={L('ออกจากระบบ', 'Log out')}
+                >
+                  <Icon name="logout" />
+                </button>
+              </form>
+            </div>
           </div>
         </aside>
         <div className="main">

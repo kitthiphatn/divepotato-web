@@ -26,10 +26,6 @@ export const relId = (v: Rel<{ id: number }>) => (v && typeof v === 'object' ? v
 
 export const mediaUrl = (m: Rel<Media>) => obj(m)?.url ?? null
 
-// Days before departure that the balance is due. Booking settings have no field for it yet, so
-// Today and the booking panel use this shop rule for display only.
-export const BALANCE_DAYS = 7
-
 // Money, payments and contact details are for roles that manage bookings
 export const canBookings = (s: Session) => s.can('bookings.manage')
 
@@ -136,8 +132,6 @@ export type BookingVM = {
   departure: DepartureVM | null
   participants: ParticipantVM[]
   total: number
-  deposit: number
-  balance: number
   payments: PaymentVM[]
   timeline: { at: string; event: string; note: string; by: string }[]
 }
@@ -268,8 +262,6 @@ export async function findBookings(s: Session, where?: Where, limit = 1000): Pro
         healthNotes: p.healthNotes ?? '',
       })),
       total: b.total ?? 0,
-      deposit: b.deposit ?? 0,
-      balance: b.balance ?? 0,
       payments: payments.get(b.id) ?? [],
       timeline: (b.timeline ?? []).map((t) => ({
         at: t.at,
@@ -305,17 +297,17 @@ export async function bookableDepartures(s: Session, today: string) {
   return deps
 }
 
-// Deposit % and hold minutes for labels such as "seats are held for 15 min". Booking settings
-// are admin-only, so these two plain numbers are read on the server for every role (display only;
+// Hold minutes for labels such as "seats are held for 15 min". Booking settings
+// are admin-only, so this plain number are read on the server for every role (display only;
 // the booking hook applies the real values when saving).
 export async function bookingDefaults(s: Session) {
   const g = await s.payload.findGlobal({
     slug: 'booking-settings',
     depth: 0,
-    select: { depositPct: true, holdMinutes: true },
+    select: { holdMinutes: true },
     overrideAccess: true,
   })
-  return { depositPct: g.depositPct ?? 30, holdMinutes: g.holdMinutes ?? 15 }
+  return { holdMinutes: g.holdMinutes ?? 15 }
 }
 
 // Per-customer figures for the customer list and profile. The customer record has no cert or
@@ -366,7 +358,14 @@ export type OrderVM = {
   createdAt: string
   holdExpiresAt: string | null
   customer: { id: number; name: string; phone: string; email: string } | null
-  items: { title: string; size: string; sku: string; unitPrice: number; qty: number; lineTotal: number }[]
+  items: {
+    title: string
+    size: string
+    sku: string
+    unitPrice: number
+    qty: number
+    lineTotal: number
+  }[]
   delivery: 'pickup' | 'ship'
   address: string
   trackingNo: string

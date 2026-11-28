@@ -11,15 +11,7 @@ import {
 } from '@/lib/content'
 import type { Course, Departure, Media, Post, Trip } from '@/payload-types'
 import { bookingLabels, courseOffering, tripOffering } from '@/site/booking'
-import {
-  dateRange,
-  depositOf,
-  money,
-  monthKey,
-  readingMinutes,
-  tripDays,
-  tripDepositPct,
-} from '@/site/format'
+import { dateRange, money, monthKey, readingMinutes, tripDays } from '@/site/format'
 import { getDict } from '@/site/i18n'
 import { GearIcon } from '@/site/icons'
 import { plainText } from '@/site/RichText'
@@ -30,7 +22,6 @@ import { BookButton, type BookingContact } from './BookingRequest'
 export type BookCtx = {
   locale: Locale
   contact: BookingContact
-  shopPct: number
   departures: Departure[]
 }
 
@@ -54,11 +45,11 @@ export function BookTrip({
   departureId?: number
   label?: string
 }) {
-  const offering = tripOffering(ctx.locale, trip, ctx.departures, ctx.shopPct)
+  const offering = tripOffering(ctx.locale, trip, ctx.departures)
   return (
     <BookButton
       offering={offering}
-      labels={bookingLabels(ctx.locale, 'trip', offering.depositPct)}
+      labels={bookingLabels(ctx.locale, 'trip')}
       contact={ctx.contact}
       locale={ctx.locale}
       className={className}
@@ -82,11 +73,11 @@ export function BookCourse({
   departureId?: number
   label?: string
 }) {
-  const offering = courseOffering(ctx.locale, course, ctx.departures, ctx.shopPct)
+  const offering = courseOffering(ctx.locale, course, ctx.departures)
   return (
     <BookButton
       offering={offering}
-      labels={bookingLabels(ctx.locale, 'course', offering.depositPct)}
+      labels={bookingLabels(ctx.locale, 'course')}
       contact={ctx.contact}
       locale={ctx.locale}
       className={className}
@@ -97,15 +88,13 @@ export function BookCourse({
   )
 }
 
-function Price({ locale, price, pct }: { locale: Locale; price: number; pct: number }) {
+function Price({ locale, price }: { locale: Locale; price: number }) {
   const t = getDict(locale).common
   return (
     <div className="pr">
       <span className="fr">{t.from}</span>
       <b className="num">{money(price)}</b>
-      <span className="dp">
-        {t.depositPct(pct)} · {money(depositOf(price, pct))}
-      </span>
+      <span className="dp">{t.perPerson}</span>
     </div>
   )
 }
@@ -117,14 +106,24 @@ function courseFacts(locale: Locale, c: Course, next: Departure | undefined) {
       {c.days ? <span>{t.common.days(c.days)}</span> : null}
       {c.padiCode ? <span>PADI {c.padiCode}</span> : null}
       <span>
-        {next ? `${t.courses.nextClass} ${dateRange(locale, next.startDate, next.endDate)}` : t.courses.noClass}
+        {next
+          ? `${t.courses.nextClass} ${dateRange(locale, next.startDate, next.endDate)}`
+          : t.courses.noClass}
       </span>
     </div>
   )
 }
 
 // Course tile of the courses grid (home and /courses)
-export function CourseTile({ ctx, course, fallback }: { ctx: BookCtx; course: Course; fallback?: Media | null }) {
+export function CourseTile({
+  ctx,
+  course,
+  fallback,
+}: {
+  ctx: BookCtx
+  course: Course
+  fallback?: Media | null
+}) {
   const { locale } = ctx
   const t = getDict(locale)
   // A course without its own photo borrows a spare one so the grid never shows a blank tile
@@ -135,7 +134,13 @@ export function CourseTile({ ctx, course, fallback }: { ctx: BookCtx; course: Co
     <article className="ct">
       <Link className="ph" href={href} tabIndex={-1} aria-hidden="true">
         {img && (
-          <Image src={img.url!} alt="" fill sizes="(max-width: 700px) 100vw, 400px" style={{ objectFit: 'cover' }} />
+          <Image
+            src={img.url!}
+            alt=""
+            fill
+            sizes="(max-width: 700px) 100vw, 400px"
+            style={{ objectFit: 'cover' }}
+          />
         )}
       </Link>
       <div className="bd">
@@ -144,7 +149,7 @@ export function CourseTile({ ctx, course, fallback }: { ctx: BookCtx; course: Co
         </h3>
         {course.summary && <p className="s">{course.summary}</p>}
         {courseFacts(locale, course, next)}
-        <Price locale={locale} price={course.price} pct={ctx.shopPct} />
+        <Price locale={locale} price={course.price} />
         <div className="act">
           <BookCourse ctx={ctx} course={course} />
           <Link className="more" href={href}>
@@ -167,7 +172,13 @@ export function FeaturedCourse({ ctx, course }: { ctx: BookCtx; course: Course }
     <article className="ct ft">
       <div className="ph">
         {img && (
-          <Image src={img.url!} alt={img.alt ?? ''} fill sizes="(max-width: 700px) 100vw, 800px" style={{ objectFit: 'cover' }} />
+          <Image
+            src={img.url!}
+            alt={img.alt ?? ''}
+            fill
+            sizes="(max-width: 700px) 100vw, 800px"
+            style={{ objectFit: 'cover' }}
+          />
         )}
         <span className="shade" />
       </div>
@@ -179,7 +190,7 @@ export function FeaturedCourse({ ctx, course }: { ctx: BookCtx; course: Course }
         {course.summary && <p className="s">{course.summary}</p>}
         {courseFacts(locale, course, next)}
         <div className="ftrow">
-          <Price locale={locale} price={course.price} pct={ctx.shopPct} />
+          <Price locale={locale} price={course.price} />
           <div className="act">
             <BookCourse ctx={ctx} course={course} className="pill y sm" />
             <Link className="more" href={href}>
@@ -213,7 +224,13 @@ export function MoreCourses({
     <article className="ct">
       <div className="ph">
         {img && (
-          <Image src={img.url!} alt="" fill sizes="(max-width: 700px) 100vw, 400px" style={{ objectFit: 'cover' }} />
+          <Image
+            src={img.url!}
+            alt=""
+            fill
+            sizes="(max-width: 700px) 100vw, 400px"
+            style={{ objectFit: 'cover' }}
+          />
         )}
       </div>
       <div className="bd">
@@ -223,9 +240,7 @@ export function MoreCourses({
             <li key={c.id}>
               <Link href={`/${locale}/courses/${c.slug}`}>
                 {c.title}
-                <small>
-                  {money(c.price)} · {t.common.deposit} {money(depositOf(c.price, ctx.shopPct))}
-                </small>
+                <small>{money(c.price)}</small>
               </Link>
               <Link className="go" href={`/${locale}/courses/${c.slug}`}>
                 {t.common.more}
@@ -251,7 +266,6 @@ export function DepartureCard({ ctx, trip, dep }: { ctx: BookCtx; trip: Trip; de
   const t = getDict(locale)
   const img = firstImage(trip.gallery)
   const left = seatsLeft(dep)
-  const pct = tripDepositPct(trip, ctx.shopPct)
   const href = `/${locale}/trips/${trip.slug}`
   const sites = (trip.diveSites ?? [])
     .flatMap((s) => (typeof s === 'object' && s ? [s.region || s.name] : []))
@@ -259,7 +273,15 @@ export function DepartureCard({ ctx, trip, dep }: { ctx: BookCtx; trip: Trip; de
   return (
     <article className={`tc${left > 0 ? '' : ' full'}`} data-month={monthKey(dep.startDate)}>
       <Link className="ph" href={href} tabIndex={-1}>
-        {img && <Image src={img.url!} alt={img.alt ?? ''} fill sizes="300px" style={{ objectFit: 'cover' }} />}
+        {img && (
+          <Image
+            src={img.url!}
+            alt={img.alt ?? ''}
+            fill
+            sizes="300px"
+            style={{ objectFit: 'cover' }}
+          />
+        )}
         <Seats left={left} locale={locale} />
       </Link>
       <div className="tb">
@@ -275,9 +297,7 @@ export function DepartureCard({ ctx, trip, dep }: { ctx: BookCtx; trip: Trip; de
           <div>
             <span className="fr">{t.common.from}</span>
             <b className="num">{money(trip.price)}</b>
-            <span className="dp">
-              {t.common.depositPct(pct)} {money(depositOf(trip.price, pct))}
-            </span>
+            <span className="dp">{t.common.perPerson}</span>
           </div>
           {left > 0 && <BookTrip ctx={ctx} trip={trip} departureId={dep.id} />}
         </div>
@@ -287,7 +307,15 @@ export function DepartureCard({ ctx, trip, dep }: { ctx: BookCtx; trip: Trip; de
 }
 
 // A trip in the /trips grid, with its next open departure
-export function TripCard({ ctx, trip, month }: { ctx: BookCtx; trip: Trip; month?: string | null }) {
+export function TripCard({
+  ctx,
+  trip,
+  month,
+}: {
+  ctx: BookCtx
+  trip: Trip
+  month?: string | null
+}) {
   const { locale } = ctx
   const t = getDict(locale)
   const img = firstImage(trip.gallery)
@@ -296,13 +324,20 @@ export function TripCard({ ctx, trip, month }: { ctx: BookCtx; trip: Trip; month
   )
   const next = deps.find((d) => seatsLeft(d) > 0) ?? deps[0]
   const left = next ? seatsLeft(next) : null
-  const pct = tripDepositPct(trip, ctx.shopPct)
   const href = `/${locale}/trips/${trip.slug}`
   const days = tripDays(trip)
   return (
     <article className={`tc${left === 0 ? ' full' : ''}`}>
       <Link className="ph" href={href} tabIndex={-1}>
-        {img && <Image src={img.url!} alt={img.alt ?? ''} fill sizes="(max-width: 700px) 100vw, 400px" style={{ objectFit: 'cover' }} />}
+        {img && (
+          <Image
+            src={img.url!}
+            alt={img.alt ?? ''}
+            fill
+            sizes="(max-width: 700px) 100vw, 400px"
+            style={{ objectFit: 'cover' }}
+          />
+        )}
         {left !== null && <Seats left={left} locale={locale} />}
       </Link>
       <div className="tb">
@@ -313,16 +348,16 @@ export function TripCard({ ctx, trip, month }: { ctx: BookCtx; trip: Trip; month
           <Link href={href}>{trip.title}</Link>
         </h3>
         <p className="dt">
-          {next ? `${t.trips.nextDate} ${dateRange(locale, next.startDate, next.endDate)}` : t.trips.noDate}
+          {next
+            ? `${t.trips.nextDate} ${dateRange(locale, next.startDate, next.endDate)}`
+            : t.trips.noDate}
         </p>
         {trip.levelRequired && <p className="rt">{t.trips.level[trip.levelRequired]}</p>}
         <div className="tf">
           <div>
             <span className="fr">{t.common.from}</span>
             <b className="num">{money(trip.price)}</b>
-            <span className="dp">
-              {t.common.depositPct(pct)} {money(depositOf(trip.price, pct))}
-            </span>
+            <span className="dp">{t.common.perPerson}</span>
           </div>
           <BookTrip ctx={ctx} trip={trip} departureId={next?.id} />
         </div>
@@ -331,7 +366,15 @@ export function TripCard({ ctx, trip, month }: { ctx: BookCtx; trip: Trip; month
   )
 }
 
-export function PostCard({ locale, post, priority }: { locale: Locale; post: Post; priority?: boolean }) {
+export function PostCard({
+  locale,
+  post,
+  priority,
+}: {
+  locale: Locale
+  post: Post
+  priority?: boolean
+}) {
   const t = getDict(locale)
   const img = mediaOf(post.cover)
   const mins = readingMinutes(`${post.excerpt ?? ''}\n${plainText(post.content)}`, locale)
@@ -339,7 +382,14 @@ export function PostCard({ locale, post, priority }: { locale: Locale; post: Pos
     <Link className="ac" href={`/${locale}/articles/${post.slug}`}>
       <div className="ph">
         {img && (
-          <Image src={img.url!} alt="" fill sizes="(max-width: 700px) 100vw, 400px" priority={priority} style={{ objectFit: 'cover' }} />
+          <Image
+            src={img.url!}
+            alt=""
+            fill
+            sizes="(max-width: 700px) 100vw, 400px"
+            priority={priority}
+            style={{ objectFit: 'cover' }}
+          />
         )}
       </div>
       <div className="ab2">
@@ -365,7 +415,13 @@ export function ProductCard({ locale, product }: { locale: Locale; product: Prod
     <article className="pd">
       <Link className="pim" href={href} tabIndex={-1} aria-hidden="true">
         {img ? (
-          <Image src={img.url!} alt="" fill sizes="(max-width: 700px) 50vw, 280px" style={{ objectFit: 'cover' }} />
+          <Image
+            src={img.url!}
+            alt=""
+            fill
+            sizes="(max-width: 700px) 50vw, 280px"
+            style={{ objectFit: 'cover' }}
+          />
         ) : (
           <>
             <GearIcon category={product.category} />
@@ -377,7 +433,9 @@ export function ProductCard({ locale, product }: { locale: Locale; product: Prod
         <Link href={href}>{product.title}</Link>
       </h3>
       <p className="c">
-        {[product.brand, product.category ? t.gear.category[product.category] : null].filter(Boolean).join(' · ')}
+        {[product.brand, product.category ? t.gear.category[product.category] : null]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       {product.sizes.length > 0 && (
         <div className="sz" aria-label={t.gear.sizes}>
@@ -390,7 +448,9 @@ export function ProductCard({ locale, product }: { locale: Locale; product: Prod
       )}
       <div className="row">
         <b className="num">
-          {min !== null ? `${prices.some((p) => p !== min) ? `${t.common.from} ` : ''}${money(min)}` : ''}
+          {min !== null
+            ? `${prices.some((p) => p !== min) ? `${t.common.from} ` : ''}${money(min)}`
+            : ''}
         </b>
         {inStock.length === 0 && product.sizes.length > 0 ? (
           <span className="c">{t.gear.outOfStock}</span>

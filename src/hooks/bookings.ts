@@ -10,7 +10,7 @@ import type {
 
 // Statuses that take a seat for good; `hold` only reserves one until it expires, and
 // `pending_review` (a transfer slip waiting for staff) holds it until staff approve or reject
-export const SEAT_STATUSES = ['deposit_paid', 'paid', 'completed'] as const
+export const SEAT_STATUSES = ['paid', 'completed'] as const
 
 type Rel = number | { id: number } | null | undefined
 export const relId = (v: Rel): number | null =>
@@ -36,7 +36,7 @@ async function nextCode(req: PayloadRequest) {
 }
 
 // Code, pay-link token, money, hold expiry and timeline. Totals always come from the departure's trip/course
-// price × participants, with the trip's deposit % or the shop default from Booking settings.
+// price × participants; customers always pay the full total.
 export const prepareBooking: CollectionBeforeChangeHook = async ({
   data,
   operation,
@@ -53,7 +53,8 @@ export const prepareBooking: CollectionBeforeChangeHook = async ({
 
   if (operation === 'create' && !next.code) next.code = await nextCode(req)
   // Unguessable part of the customer's pay link
-  if (operation === 'create' && !next.payToken) next.payToken = randomBytes(18).toString('base64url')
+  if (operation === 'create' && !next.payToken)
+    next.payToken = randomBytes(18).toString('base64url')
 
   const departureId = relId(next.departure ?? originalDoc?.departure)
   const participants = next.participants ?? originalDoc?.participants
@@ -68,19 +69,7 @@ export const prepareBooking: CollectionBeforeChangeHook = async ({
     })
     const offering = departure.kind === 'course' ? departure.course : departure.trip
     const price = offering && typeof offering === 'object' ? (offering.price ?? 0) : 0
-    const tripPct =
-      departure.kind !== 'course' &&
-      offering &&
-      typeof offering === 'object' &&
-      'depositPct' in offering
-        ? offering.depositPct
-        : null
-    const pct = typeof tripPct === 'number' ? tripPct : (settings.depositPct ?? 30)
-    const total = price * countOf(participants)
-    const deposit = Math.round((total * pct) / 100)
-    next.total = total
-    next.deposit = deposit
-    next.balance = total - deposit
+    next.total = price * countOf(participants)
   }
 
   const status = next.status ?? originalDoc?.status

@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import {
-  BALANCE_DAYS,
   canBookings,
   dueOf,
   findBookings,
@@ -67,11 +66,9 @@ export default async function TodayPage() {
 
   const reviews = bookings.filter((b) => b.status === 'pending_review')
   const pendingAmount = (b: BookingVM) =>
-    b.payments.find((p) => p.status === 'pending')?.amount ?? b.deposit
-  const balDue = (b: BookingVM) => (b.departure ? addDays(b.departure.start, -BALANCE_DAYS) : today)
-  const dueList = bookings.filter(
-    (b) => b.status === 'deposit_paid' && balDue(b) <= addDays(today, 7) && dueOf(b) > 0,
-  )
+    b.payments.find((p) => p.status === 'pending')?.amount ?? b.total
+  // Seats on hold: booked online or at the shop, not paid yet
+  const dueList = bookings.filter((b) => b.status === 'hold' && dueOf(b) > 0)
   const dueSum = dueList.reduce((sum, b) => sum + dueOf(b), 0)
   const newB = bookings.filter((b) => {
     const d = diffDays(b.created, today)
@@ -79,7 +76,6 @@ export default async function TodayPage() {
   })
   const month = today.slice(0, 7)
   let revenue = 0
-  let deposits = 0
   let payCount = 0
   for (const b of bookings)
     for (const p of b.payments) {
@@ -87,7 +83,6 @@ export default async function TodayPage() {
       payCount++
       if (p.kind === 'refund') revenue -= p.amount
       else revenue += p.amount
-      if (p.kind === 'deposit') deposits += p.amount
     }
 
   // To-do list, built from what needs a person right now
@@ -103,28 +98,9 @@ export default async function TodayPage() {
           `ตรวจสลิป ${b.code} · ${b.customer?.name ?? ''}`,
           `Review slip ${b.code} · ${b.customer?.name ?? ''}`,
         ),
-        sub: `${depName(b.departure)} · ${L('มัดจำ ', 'deposit ')}${money(pendingAmount(b))}`,
+        sub: `${depName(b.departure)} · ${money(pendingAmount(b))}`,
         action: { label: L('ตรวจ', 'Review'), href: openB(b) },
       })
-    for (const b of dueList) {
-      const late = diffDays(balDue(b), today)
-      todos.push({
-        key: `d${b.id}`,
-        icon: 'wallet',
-        title: L(
-          `ทวงยอดคงเหลือ ${b.customer?.name ?? ''} (${b.participants.length} คน)`,
-          `Chase balance · ${b.customer?.name ?? ''} (${b.participants.length} pax)`,
-        ),
-        sub:
-          (late > 0
-            ? L(`เลยกำหนด ${late} วัน`, `${late} days overdue`)
-            : late === 0
-              ? L('ครบกำหนดวันนี้', 'Due today')
-              : L(`ครบกำหนดใน ${-late} วัน`, `Due in ${-late} days`)) +
-          ` · ${L('คงเหลือ ', 'balance ')}${money(dueOf(b))}`,
-        action: { label: L('รับชำระ', 'Collect'), href: openB(b) },
-      })
-    }
   }
   for (const d of deps) {
     const missing = (byDep.get(d.id) ?? []).reduce(
@@ -152,7 +128,7 @@ export default async function TodayPage() {
         icon: 'clock',
         title:
           left === null
-            ? L('ที่นั่งจองไว้รอชำระมัดจำ', 'Seats on hold, waiting for deposit')
+            ? L('ที่นั่งจองไว้รอชำระเงิน', 'Seats on hold, waiting for payment')
             : left > 0
               ? L(`ที่นั่งจองไว้จะหมดเวลาใน ${left} นาที`, `Seat hold expires in ${left} minutes`)
               : L('ที่นั่งจองไว้หมดเวลาแล้ว', 'Seat hold has expired'),
@@ -182,7 +158,10 @@ export default async function TodayPage() {
           o.status === 'pending_review'
             ? L(`ตรวจสลิปคำสั่งซื้อ ${o.code} · ${who}`, `Review order slip ${o.code} · ${who}`)
             : o.status === 'paid'
-              ? L(`คำสั่งซื้อใหม่ รอแพ็ก ${o.code} · ${who}`, `New order to pack ${o.code} · ${who}`)
+              ? L(
+                  `คำสั่งซื้อใหม่ รอแพ็ก ${o.code} · ${who}`,
+                  `New order to pack ${o.code} · ${who}`,
+                )
               : ship
                 ? L(`แพ็กแล้ว รอส่งไปรษณีย์ ${o.code}`, `Packed, to post ${o.code}`)
                 : L(`แพ็กแล้ว รอลูกค้ามารับ ${o.code}`, `Packed, waiting for pickup ${o.code}`),
@@ -352,14 +331,14 @@ export default async function TodayPage() {
                 <span className="ic">
                   <Icon name="wallet" />
                 </span>
-                {L('ยอดค้างชำระ 7 วัน', 'Balances due, 7 days')}
+                {L('รอชำระเงิน', 'Awaiting payment')}
               </div>
               <div className="mid num">{money(dueSum)}</div>
               <p className="muted small">
                 {L(`${dueList.length} การจอง`, `From ${dueList.length} bookings`)}
               </p>
               <div className="foot">
-                <Link className="link" href={`${BO}/bookings?status=deposit`}>
+                <Link className="link" href={`${BO}/bookings?status=hold`}>
                   {L('ดูรายการ', 'View')}
                   <Icon name="chev" />
                 </Link>
@@ -442,20 +421,6 @@ export default async function TodayPage() {
               )}
             </div>
             <div className="mid num">{money(revenue)}</div>
-            <p className="muted small">
-              {L('มัดจำ ', 'Deposits ')}
-              {money(deposits)}
-            </p>
-            <div
-              className="meter"
-              title={revenue > 0 ? `${Math.round((deposits / revenue) * 100)}%` : ''}
-            >
-              <i
-                style={{
-                  width: `${revenue > 0 ? Math.min(100, Math.round((deposits / revenue) * 100)) : 0}%`,
-                }}
-              />
-            </div>
             <p className="muted small" style={{ marginTop: 6 }}>
               {L(
                 `จาก ${payCount} รายการชำระเงินที่ยืนยันแล้ว`,

@@ -651,6 +651,25 @@ select.inp {
 .me:hover {
   background: var(--hov);
 }
+/* Name + door icon: the door logs out in one tap */
+.merow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.merow .me {
+  margin-top: 0;
+  flex: 1;
+  min-width: 0;
+}
+.merow .ibtn.out {
+  flex: none;
+  color: var(--mu);
+}
+.merow .ibtn.out:hover {
+  color: var(--red);
+}
 .av {
   width: 36px;
   height: 36px;
@@ -3173,8 +3192,12 @@ select.inp {
   display: grid;
   gap: 2px;
 }
-.snav a {
+.snav a,
+.snav button {
   min-height: 40px;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -3182,9 +3205,24 @@ select.inp {
   font-size: 14px;
   color: var(--mu);
 }
-.snav a:hover {
+.snav a:hover,
+.snav button:hover {
   background: var(--card);
   color: var(--ink);
+}
+.snav button.on {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--y);
+}
+.snav hr {
+  border: 0;
+  border-top: 1px solid var(--ln);
+  margin: 8px 0;
+}
+.sets [hidden] {
+  display: none !important;
 }
 .sets {
   display: grid;
@@ -3406,7 +3444,32 @@ select.inp {
   .set {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Categories become a scrolling chip row on small screens */
   .snav {
+    position: static;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -4px;
+    padding: 0 4px 4px;
+  }
+  .snav a,
+  .snav button {
+    width: auto;
+    flex: none;
+    white-space: nowrap;
+    min-height: 38px;
+    border: 1px solid var(--ln);
+    border-radius: 999px;
+  }
+  .snav button.on {
+    box-shadow: none;
+    background: var(--inv);
+    color: var(--invtx);
+    border-color: var(--inv);
+  }
+  .snav hr {
     display: none;
   }
 }
@@ -3454,6 +3517,9 @@ select.inp {
   }
   .me {
     justify-content: center;
+  }
+  .merow {
+    flex-direction: column;
   }
   .edit {
     grid-template-columns: minmax(0, 1fr);
@@ -5590,6 +5656,8 @@ label.cc:has(input:focus-visible) {
   overflow: hidden;
 }
 .rgwrap {
+  /* Positioned, so the hidden .sr labels in the cells can't push the page sideways */
+  position: relative;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -5659,6 +5727,7 @@ label.cc:has(input:focus-visible) {
 }
 .rgrid thead .rc .rn {
   display: block;
+  white-space: nowrap;
 }
 .rgrid thead .rc small {
   display: block;

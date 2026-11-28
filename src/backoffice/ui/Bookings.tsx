@@ -19,7 +19,7 @@ import {
   type DepartureVM,
   type PaymentVM,
 } from '../data'
-import { addDays, diffDays, fd, fdy, frange, initials, money, shopTime, ymd } from '../format'
+import { diffDays, fd, frange, initials, money, shopTime, ymd } from '../format'
 import {
   CERT_LABEL,
   KIND_LABEL,
@@ -33,13 +33,7 @@ import {
   type Lang,
 } from '../i18n'
 import { Icon } from '../icons'
-import {
-  BOOKING_CHIPS,
-  bookingChipMatch,
-  bookingTotals,
-  filterBookings,
-  listQuery,
-} from '../lists'
+import { BOOKING_CHIPS, bookingChipMatch, bookingTotals, filterBookings, listQuery } from '../lists'
 import { BO } from '../nav'
 import type { ActionResult } from '../server'
 import { ListSummary, StatusPill } from './bits'
@@ -167,11 +161,7 @@ export function SlipCheck({ p, L }: { p: PaymentVM; L: Tr }) {
       ) : (
         <span className="pill st-cancelled">
           {L('สลิปซ้ำ ใช้แล้วกับ ', 'Duplicate slip, used on ')}
-          {p.dupOf ? (
-            <Link href={p.dupOf.href}>{p.dupOf.code}</Link>
-          ) : (
-            '-'
-          )}
+          {p.dupOf ? <Link href={p.dupOf.href}>{p.dupOf.code}</Link> : '-'}
         </span>
       )}
       {p.slipRef && (
@@ -202,7 +192,8 @@ export const payIcon = (p: PaymentVM) =>
 
 // "Omise · PromptPay QR", "Transfer slip", with a DEMO badge for simulated payments
 export function PayVia({ p, lang }: { p: PaymentVM; lang: Lang }) {
-  const method = p.method && p.provider !== 'slip' && p.provider !== 'cash' ? METHOD_LABEL[p.method] : null
+  const method =
+    p.method && p.provider !== 'slip' && p.provider !== 'cash' ? METHOD_LABEL[p.method] : null
   return (
     <>
       {p.provider === 'demo' && <span className="pill nodot demo">DEMO</span>}{' '}
@@ -220,8 +211,6 @@ export type BookingsProps = {
   departures: DepartureVM[]
   customers: CustomerOption[]
   holdMinutes: number
-  depositPct: number
-  balanceDays: number
   today: string
   initial: {
     open: number | null
@@ -278,7 +267,8 @@ export function BookingsClient(props: BookingsProps) {
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: bookings.length }
-    for (const [k] of BOOKING_CHIPS) c[k] = bookings.filter((b) => bookingChipMatch(k, b.status)).length
+    for (const [k] of BOOKING_CHIPS)
+      c[k] = bookings.filter((b) => bookingChipMatch(k, b.status)).length
     return c
   }, [bookings])
 
@@ -396,7 +386,6 @@ export function BookingsClient(props: BookingsProps) {
           L={L}
           lang={lang}
           today={today}
-          balanceDays={props.balanceDays}
           pending={pending}
           onClose={() => setModal(null)}
           onSave={(v) => act(() => recordPaymentAction({ bookingId: open.id, ...v }))}
@@ -451,8 +440,6 @@ function Drawer({
   b,
   lang,
   L,
-  today,
-  balanceDays,
   minute,
   menu,
   setMenu,
@@ -481,9 +468,7 @@ function Drawer({
   // Only a transfer slip waits for staff; a pending card/QR attempt is listed with the payments
   const pendingPay = b.payments.find((p) => p.status === 'pending' && p.provider === 'slip') ?? null
   const shown = b.payments.filter((p) => p !== pendingPay)
-  const balDue = d ? addDays(d.start, -balanceDays) : null
   const healthIn = b.participants.filter((p) => p.healthOk).length
-  const pct = (p: PaymentVM) => (b.total ? Math.round((p.amount / b.total) * 100) : 0)
   const holdLeft =
     b.status === 'hold' && b.holdExpiresAt && minute !== null
       ? Math.floor(Date.parse(b.holdExpiresAt) / 60000) - minute
@@ -494,23 +479,17 @@ function Drawer({
       ? { label: L('อนุมัติสลิป', 'Approve slip'), icon: 'check', onClick: onApprove }
       : b.status === 'hold' || b.status === 'expired'
         ? {
-            label: L('บันทึกการรับมัดจำ', 'Record deposit'),
+            label: L('บันทึกการรับชำระ', 'Record payment'),
             icon: 'wallet',
             onClick: () => onModal('pay'),
           }
-        : b.status === 'deposit_paid'
+        : b.status === 'paid'
           ? {
-              label: L('รับชำระส่วนที่เหลือ', 'Collect balance'),
-              icon: 'wallet',
-              onClick: () => onModal('pay'),
+              label: L('ปิดงาน · เดินทางเสร็จแล้ว', 'Mark trip completed'),
+              icon: 'check',
+              onClick: onComplete,
             }
-          : b.status === 'paid'
-            ? {
-                label: L('ปิดงาน · เดินทางเสร็จแล้ว', 'Mark trip completed'),
-                icon: 'check',
-                onClick: onComplete,
-              }
-            : null
+          : null
 
   return (
     <>
@@ -556,8 +535,8 @@ function Drawer({
             <Icon name="clock" />
             <span>
               {L(
-                'หมดเวลากันที่นั่งแล้ว รับมัดจำเพื่อยืนยันอีกครั้งได้ถ้ายังมีที่ว่าง',
-                'The hold ran out. Record a deposit to confirm again if seats are free.',
+                'หมดเวลากันที่นั่งแล้ว รับชำระเพื่อยืนยันอีกครั้งได้ถ้ายังมีที่ว่าง',
+                'The hold ran out. Record a payment to confirm again if seats are free.',
               )}
             </span>
           </div>
@@ -604,30 +583,18 @@ function Drawer({
                 </p>
                 <SlipCheck p={pendingPay} L={L} />
                 <ul className="checks">
-                  <li
-                    className={
-                      pendingPay.kind !== 'deposit' || pendingPay.amount === b.deposit ? '' : 'warn'
-                    }
-                  >
-                    <Icon
-                      name={
-                        pendingPay.kind !== 'deposit' || pendingPay.amount === b.deposit
-                          ? 'check'
-                          : 'alert'
-                      }
-                    />
+                  <li className={pendingPay.amount >= due ? '' : 'warn'}>
+                    <Icon name={pendingPay.amount >= due ? 'check' : 'alert'} />
                     <span>
-                      {pendingPay.kind !== 'deposit'
-                        ? L(`ยอดคงเหลือที่ต้องชำระ ${money(due)}`, `Balance due ${money(due)}`)
-                        : pendingPay.amount === b.deposit
-                          ? L(
-                              `ยอดตรงกับมัดจำ ${pct(pendingPay)}%`,
-                              `Amount matches the ${pct(pendingPay)}% deposit`,
-                            )
-                          : L(
-                              `ยอดไม่ตรงกับมัดจำ ${money(b.deposit)}`,
-                              `Amount differs from the ${money(b.deposit)} deposit`,
-                            )}
+                      {pendingPay.amount >= due
+                        ? L(
+                            `ยอดตรงกับยอดชำระ ${money(due)}`,
+                            `Amount matches the ${money(due)} due`,
+                          )
+                        : L(
+                            `ยอดไม่ครบ ต้องชำระ ${money(due)}`,
+                            `Amount short of the ${money(due)} due`,
+                          )}
                     </span>
                   </li>
                   <li className={pendingPay.ref ? '' : 'warn'}>
@@ -682,15 +649,6 @@ function Drawer({
               <b className={due > 0 ? 'due' : ''}>{money(due)}</b>
             </div>
           </div>
-          {due > 0 && b.status === 'deposit_paid' && balDue && (
-            <p className="small muted" style={{ marginTop: 8 }}>
-              {L('ครบกำหนดชำระ ', 'Balance due ')}
-              {fdy(balDue, lang)}{' '}
-              {balDue < today && (
-                <b style={{ color: 'var(--red)' }}>· {L('เลยกำหนดแล้ว', 'overdue')}</b>
-              )}
-            </p>
-          )}
           <div style={{ marginTop: 6 }}>
             {shown.length === 0 && (
               <p className="muted small" style={{ padding: '8px 0' }}>
@@ -711,11 +669,7 @@ function Drawer({
                   )}
                 </span>
                 <span className="tx">
-                  <b>
-                    {p.kind === 'deposit'
-                      ? L(`มัดจำ ${pct(p)}%`, `${pct(p)}% deposit`)
-                      : pair(lang, KIND_LABEL[p.kind], p.kind)}
-                  </b>
+                  <b>{pair(lang, KIND_LABEL[p.kind], p.kind)}</b>
                   <span>
                     {fd(ymd(p.at), lang)} · <PayVia p={p} lang={lang} />
                     {p.ref ? ` · ${p.ref}` : ''}
@@ -866,7 +820,7 @@ function Drawer({
           {b.status === 'hold' && (
             <button type="button" disabled>
               <Icon name="link" />
-              {L('ส่งลิงก์ชำระมัดจำ', 'Send deposit link')}
+              {L('ส่งลิงก์ชำระเงิน', 'Send payment link')}
               <Soon L={L} />
             </button>
           )}
@@ -895,8 +849,6 @@ function PayModal({
   b,
   L,
   lang,
-  today,
-  balanceDays,
   pending,
   onClose,
   onSave,
@@ -905,40 +857,28 @@ function PayModal({
   L: Tr
   lang: Lang
   today: string
-  balanceDays: number
   pending: boolean
   onClose: () => void
-  onSave: (v: {
-    kind: 'deposit' | 'balance'
-    provider: string
-    amount: number
-    ref: string
-  }) => void
+  onSave: (v: { provider: string; amount: number; ref: string }) => void
 }) {
-  const isDeposit = b.status === 'hold' || b.status === 'expired'
-  const due = isDeposit ? b.deposit : dueOf(b)
+  const due = dueOf(b)
   const [provider, setProvider] = useState('cash')
   const [amount, setAmount] = useState(String(due))
   const [ref, setRef] = useState('')
-  const dueDate = b.departure ? addDays(b.departure.start, -balanceDays) : today
   return (
     <Modal onClose={onClose} label={L('รับชำระเงิน', 'Record payment')}>
-      <h3>
-        {isDeposit
-          ? L('บันทึกการรับมัดจำ', 'Record deposit')
-          : L('รับชำระส่วนที่เหลือ', 'Collect balance')}
-      </h3>
+      <h3>{L('บันทึกการรับชำระ (เต็มจำนวน)', 'Record payment (in full)')}</h3>
       <p className="s">
         {b.customer?.name} · {b.code}
       </p>
       <div className="money num" style={{ marginTop: 18, gridTemplateColumns: '1fr 1fr' }}>
         <div>
-          <span>{isDeposit ? L('มัดจำ', 'Deposit') : L('คงเหลือ', 'Due')}</span>
+          <span>{L('ยอดที่ต้องชำระ', 'Amount due')}</span>
           <b className="due">{money(due)}</b>
         </div>
         <div>
-          <span>{isDeposit ? L('ยอดรวม', 'Total') : L('ครบกำหนด', 'Due date')}</span>
-          <b>{isDeposit ? money(b.total) : fd(dueDate, lang)}</b>
+          <span>{L('ยอดรวม', 'Total')}</span>
+          <b>{money(b.total)}</b>
         </div>
       </div>
       <label className="field">
@@ -971,10 +911,9 @@ function PayModal({
         <button
           className="btn y"
           type="button"
-          disabled={pending || !Number(amount)}
+          disabled={pending || Number(amount) < due}
           onClick={() =>
             onSave({
-              kind: isDeposit ? 'deposit' : 'balance',
               provider,
               amount: Number(amount),
               ref,
@@ -1171,8 +1110,8 @@ function NewBookingModal({
       <h3>{L('เพิ่มการจอง', 'Add booking')}</h3>
       <p className="s">
         {L(
-          `ระบบจะจองที่นั่งไว้ให้ ${holdMinutes} นาทีระหว่างรอชำระมัดจำ`,
-          `Seats are held for ${holdMinutes} min while waiting for the deposit`,
+          `ระบบจะจองที่นั่งไว้ให้ ${holdMinutes} นาทีระหว่างรอชำระเงิน`,
+          `Seats are held for ${holdMinutes} min while waiting for payment`,
         )}
       </p>
       <label className="field">

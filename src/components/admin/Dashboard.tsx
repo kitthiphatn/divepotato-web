@@ -14,7 +14,7 @@ const T = {
     noneReview: 'ไม่มีสลิปรอตรวจ',
     full: 'รอบที่จองเกิน 80%',
     noneFull: 'ยังไม่มีรอบที่ใกล้เต็ม',
-    deposits: 'ยอดมัดจำที่ได้รับเดือนนี้',
+    deposits: 'ยอดชำระที่ได้รับเดือนนี้',
     seats: 'ที่นั่ง',
     manifest: 'ใบรายชื่อ',
     calendar: 'ดูปฏิทินรอบออกเดินทาง',
@@ -28,7 +28,7 @@ const T = {
     noneReview: 'No slips waiting',
     full: 'Departures over 80% full',
     noneFull: 'No departures are nearly full yet',
-    deposits: 'Deposits received this month',
+    deposits: 'Payments received this month',
     seats: 'seats',
     manifest: 'Manifest',
     calendar: 'Open the departures calendar',
@@ -88,7 +88,7 @@ export async function Dashboard({ payload, user, i18n }: ServerProps) {
           collection: 'payments',
           where: {
             and: [
-              { kind: { equals: 'deposit' } },
+              { kind: { equals: 'full' } },
               { status: { equals: 'succeeded' } },
               { createdAt: { greater_than_equal: dayStart(`${today.slice(0, 7)}-01`) } },
             ],
@@ -148,7 +148,7 @@ export async function Dashboard({ payload, user, i18n }: ServerProps) {
                   <span className="dp-muted">
                     {typeof b.customer === 'object' ? (b.customer as Customer).name : ''}
                   </span>
-                  <span>{formatTHB(b.deposit)}</span>
+                  <span>{formatTHB(b.total)}</span>
                 </li>
               ))}
             </ul>

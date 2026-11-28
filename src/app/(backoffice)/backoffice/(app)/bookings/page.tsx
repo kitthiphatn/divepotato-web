@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import {
-  BALANCE_DAYS,
   bookableDepartures,
   bookingDefaults,
   customerOptions,
@@ -14,7 +13,7 @@ import { BookingsClient } from '@/backoffice/ui/Bookings'
 
 export const metadata: Metadata = { title: 'การจอง · Bookings' }
 
-const CHIP_KEYS = ['all', 'review', 'hold', 'deposit', 'paid', 'done', 'cancelled', 'expired']
+const CHIP_KEYS = ['all', 'review', 'hold', 'paid', 'done', 'cancelled', 'expired']
 
 export default async function BookingsPage({
   searchParams,
@@ -44,8 +43,6 @@ export default async function BookingsPage({
       departures={departures}
       customers={customers}
       holdMinutes={defaults.holdMinutes}
-      depositPct={defaults.depositPct}
-      balanceDays={BALANCE_DAYS}
       today={today}
       initial={{
         open: open && bookings.some((b) => b.id === open) ? open : null,

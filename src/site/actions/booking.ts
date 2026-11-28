@@ -23,7 +23,7 @@ const LINE_ID = /^@?[A-Za-z0-9._-]{2,40}$/
 
 // Booking from a trip or course page. Records the customer and a booking on `hold`, which keeps
 // its seats for the minutes set in Booking settings, and returns the pay link (/pay/<code>?t=…)
-// where the customer pays the deposit by card, PromptPay QR or bank transfer. A hold nobody pays
+// where the customer pays the full amount by card, PromptPay QR or bank transfer. A hold nobody pays
 // is marked expired the next time someone books, opens a pay page or staff open the bookings
 // list, which gives the seats back.
 export async function requestBooking(

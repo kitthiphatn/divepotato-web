@@ -19,7 +19,6 @@ const LEVELS: Record<string, string> = {
 const STATUS: Record<string, { th: string; en: string }> = {
   hold: { th: 'กันที่นั่ง', en: 'Hold' },
   pending_review: { th: 'รอตรวจสลิป', en: 'Pending review' },
-  deposit_paid: { th: 'มัดจำแล้ว', en: 'Deposit paid' },
   paid: { th: 'ชำระครบ', en: 'Paid' },
   completed: { th: 'จบทริป', en: 'Completed' },
 }

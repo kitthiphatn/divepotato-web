@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import type { OfferingInput } from '@/backoffice/actions/catalog'
-import { bookingDefaults, mediaLibrary } from '@/backoffice/data'
+import { mediaLibrary } from '@/backoffice/data'
 import { lexicalToBlocks } from '@/backoffice/blocks'
 import { requireUser } from '@/backoffice/server'
 import { TripEditor } from '@/backoffice/ui/TripEditor'
@@ -25,7 +25,7 @@ export default async function TripEditPage({
   if (id !== 'new' && !/^\d+$/.test(id)) notFound()
   const collection = kind === 'trip' ? 'trips' : 'courses'
 
-  const [library, defaults] = await Promise.all([mediaLibrary(s), bookingDefaults(s)])
+  const library = await mediaLibrary(s)
 
   let value: OfferingInput = {
     kind,
@@ -39,7 +39,6 @@ export default async function TripEditPage({
     price: 0,
     type: 'daytrip',
     levelRequired: 'ow',
-    depositPct: null,
     itinerary: kind === 'trip' ? [{ title: { th: '', en: '' }, text: { th: '', en: '' } }] : [],
     days: 1,
     padiCode: '',
@@ -79,7 +78,6 @@ export default async function TripEditPage({
     if ('type' in th) {
       value.type = th.type
       value.levelRequired = th.levelRequired ?? 'ow'
-      value.depositPct = th.depositPct ?? null
       value.itinerary = (th.itinerary ?? []).map((r) => ({
         id: r.id,
         title: { th: r.title ?? '', en: enRows.get(r.id)?.title ?? '' },
@@ -92,12 +90,5 @@ export default async function TripEditPage({
     }
   }
 
-  return (
-    <TripEditor
-      lang={s.lang}
-      value={value}
-      library={library}
-      defaultDeposit={defaults.depositPct}
-    />
-  )
+  return <TripEditor lang={s.lang} value={value} library={library} />
 }

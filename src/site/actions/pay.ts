@@ -1,6 +1,6 @@
 'use server'
 
-// Pay page actions, for a booking's deposit or a shop order's full amount. Every call carries the
+// Pay page actions: a booking or a shop order, always paid in full. Every call carries the
 // booking/order code and the pay-link token; the booking must still be on hold, the order still
 // waiting for payment. Card and QR results are always read back from the provider (see
 // lib/payments/confirm), never taken from the browser.
@@ -40,12 +40,11 @@ type Link = { locale: string; code: string; token: string }
 const relId = (v: number | { id: number } | null | undefined) =>
   v && typeof v === 'object' ? v.id : (v ?? null)
 
-// What the link pays for: a booking's deposit or a shop order's total
+// What the link pays for: a booking's or a shop order's total
 type Payable = {
   owner: { booking: number } | { order: number }
   code: string
   amount: number
-  kind: 'deposit' | 'full'
   customer: number
   booking?: Booking
   order?: Order
@@ -56,8 +55,7 @@ const payableOf = (b: Booking | null, o: Order | null): Payable | null =>
     ? {
         owner: { booking: b.id },
         code: b.code!,
-        amount: b.deposit ?? 0,
-        kind: 'deposit',
+        amount: b.total ?? 0,
         customer: relId(b.customer)!,
         booking: b,
       }
@@ -66,7 +64,6 @@ const payableOf = (b: Booking | null, o: Order | null): Payable | null =>
           owner: { order: o.id },
           code: o.code!,
           amount: o.total ?? 0,
-          kind: 'full',
           customer: relId(o.customer)!,
           order: o,
         }
@@ -84,7 +81,9 @@ const belongs = (p: Payment, x: Payable) =>
 
 // The booking (still on hold) or order (still waiting for payment) behind the link, inside its
 // hold time
-async function open(link: Link): Promise<
+async function open(
+  link: Link,
+): Promise<
   | { ok: true; payload: BasePayload; x: Payable; cfg: PayConfig; locale: Locale }
   | { ok: false; error: string }
 > {
@@ -115,13 +114,15 @@ const fail = (locale: string, err: unknown, what: string) => {
   return { ok: false as const, error: getDict(isLocale(locale) ? locale : 'th').pay.error }
 }
 
-const description = (x: Payable) =>
-  `Dive Potato ${x.code} ${x.kind === 'full' ? 'shop order' : 'deposit'}`
+const description = (x: Payable) => `Dive Potato ${x.code} ${x.order ? 'shop order' : 'booking'}`
 
 // A new pending payment record for the booking/order
-const newPayment = (x: Payable, data: Omit<Payment, 'id' | 'updatedAt' | 'createdAt' | 'kind' | 'amount'>) => ({
+const newPayment = (
+  x: Payable,
+  data: Omit<Payment, 'id' | 'updatedAt' | 'createdAt' | 'kind' | 'amount'>,
+) => ({
   ...x.owner,
-  kind: x.kind,
+  kind: 'full' as const,
   amount: x.amount,
   ...data,
 })
@@ -141,7 +142,12 @@ export async function payCardAction(input: Link & { cardToken?: string }): Promi
     })
     const p = await payload.create({
       collection: 'payments',
-      data: newPayment(x, { provider: cfg.provider, method: 'card', status: 'pending', ref: charge.id }),
+      data: newPayment(x, {
+        provider: cfg.provider,
+        method: 'card',
+        status: 'pending',
+        ref: charge.id,
+      }),
       overrideAccess: true,
     })
     if (charge.clientSecret && cfg.provider === 'stripe')
@@ -170,7 +176,11 @@ export async function payQrAction(input: Link): Promise<PayResult> {
         depth: 0,
         overrideAccess: true,
       })) as Customer
-      const site = await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
+      const site = await payload.findGlobal({
+        slug: 'site-settings',
+        depth: 0,
+        overrideAccess: true,
+      })
       email = c.email || site.contact?.email || undefined
     }
     const charge = await adapterFor(cfg.provider).promptpay({
@@ -181,7 +191,12 @@ export async function payQrAction(input: Link): Promise<PayResult> {
     })
     const p = await payload.create({
       collection: 'payments',
-      data: newPayment(x, { provider: cfg.provider, method: 'promptpay', status: 'pending', ref: charge.id }),
+      data: newPayment(x, {
+        provider: cfg.provider,
+        method: 'promptpay',
+        status: 'pending',
+        ref: charge.id,
+      }),
       overrideAccess: true,
     })
     const status = await reconcilePayment(payload, p.id, charge)
@@ -206,7 +221,12 @@ export async function checkPaymentAction(input: Link & { paymentId: number }): P
     const x = await fromLink(payload, String(input.code), String(input.token))
     if (!x) return { ok: false, error: getDict(locale).pay.error }
     const p = await payload
-      .findByID({ collection: 'payments', id: Number(input.paymentId), depth: 0, overrideAccess: true })
+      .findByID({
+        collection: 'payments',
+        id: Number(input.paymentId),
+        depth: 0,
+        overrideAccess: true,
+      })
       .catch(() => null)
     if (!p || !belongs(p, x)) return { ok: false, error: getDict(locale).pay.error }
     const status = await reconcilePayment(payload, p.id)
@@ -223,7 +243,12 @@ export async function simulateDemoAction(input: Link & { paymentId: number }): P
   const x = await fromLink(payload, String(input.code), String(input.token))
   const p = x
     ? await payload
-        .findByID({ collection: 'payments', id: Number(input.paymentId), depth: 0, overrideAccess: true })
+        .findByID({
+          collection: 'payments',
+          id: Number(input.paymentId),
+          depth: 0,
+          overrideAccess: true,
+        })
         .catch(() => null)
     : null
   if (!x || !p || !belongs(p, x) || p.provider !== 'demo' || !p.ref)
@@ -248,7 +273,10 @@ function sniff(b: Buffer): string | null {
     return 'image/png'
   if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP')
     return 'image/webp'
-  if (b.toString('ascii', 4, 8) === 'ftyp' && /^(heic|heix|hevc|mif1|msf1)/.test(b.toString('ascii', 8, 12)))
+  if (
+    b.toString('ascii', 4, 8) === 'ftyp' &&
+    /^(heic|heix|hevc|mif1|msf1)/.test(b.toString('ascii', 8, 12))
+  )
     return 'image/heic'
   return null
 }
@@ -295,7 +323,9 @@ export async function uploadSlipAction(form: FormData): Promise<PayResult> {
       }),
       overrideAccess: true,
     })
-    const events = [{ event: 'slip uploaded', note: check.slipCheck === 'ok' ? undefined : check.slipCheck }]
+    const events = [
+      { event: 'slip uploaded', note: check.slipCheck === 'ok' ? undefined : check.slipCheck },
+    ]
     if (x.order)
       await payload.update({
         collection: 'orders',

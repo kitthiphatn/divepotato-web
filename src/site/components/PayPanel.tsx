@@ -3,7 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { startTransition, useEffect, useId, useRef, useState } from 'react'
 
-import { DEMO_TOKEN_DECLINED, DEMO_TOKEN_OK, type PayMethod, type ProviderId } from '@/lib/payments/types'
+import {
+  DEMO_TOKEN_DECLINED,
+  DEMO_TOKEN_OK,
+  type PayMethod,
+  type ProviderId,
+} from '@/lib/payments/types'
 import {
   checkPaymentAction,
   payCardAction,
@@ -81,7 +86,7 @@ type Props = {
   provider: ProviderId
   publicKey: string
   methods: PayMethod[]
-  // Due now: a booking's deposit or a shop order's total
+  // Due now: the booking's or shop order's total
   amount: number
   holdExpiresAt: string | null
   bank: { bankName: string; accountName: string; accountNumber: string }
@@ -138,7 +143,12 @@ export function PayPanel(props: Props) {
           </button>
         ))}
       </div>
-      <div className="ppane" role="tabpanel" id={`${id}-p-${tab}`} aria-labelledby={`${id}-t-${tab}`}>
+      <div
+        className="ppane"
+        role="tabpanel"
+        id={`${id}-p-${tab}`}
+        aria-labelledby={`${id}-t-${tab}`}
+      >
         {tab === 'card' && <CardForm {...shared} />}
         {tab === 'promptpay' && <QrPay {...shared} />}
         {tab === 'transfer' && <Transfer {...shared} />}
@@ -191,7 +201,8 @@ function settle(r: PayResult, s: Shared) {
   if (!r.ok) return s.setErr(r.error)
   if (r.redirect) return window.location.assign(r.redirect)
   if (r.status === 'succeeded') return s.onPaid()
-  if (r.status === 'failed') return s.setErr(`${t.failed}${r.message ? ` (${r.message})` : ''}. ${t.retry}`)
+  if (r.status === 'failed')
+    return s.setErr(`${t.failed}${r.message ? ` (${r.message})` : ''}. ${t.retry}`)
 }
 
 function CardForm(s: Shared) {
@@ -232,8 +243,11 @@ function CardForm(s: Shared) {
       const year = 2000 + Number(yy)
       const now = new Date()
       const future =
-        month >= 1 && month <= 12 && (year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1))
-      if (digits.length < 12 || !future || !/^\d{3,4}$/.test(cvc)) return reject(new Error(t.cardInvalid))
+        month >= 1 &&
+        month <= 12 &&
+        (year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1))
+      if (digits.length < 12 || !future || !/^\d{3,4}$/.test(cvc))
+        return reject(new Error(t.cardInvalid))
       if (provider === 'demo') {
         if (digits === '4242424242424242') return resolve(DEMO_TOKEN_OK)
         if (digits === '4000000000000002') return resolve(DEMO_TOKEN_DECLINED)
@@ -251,7 +265,10 @@ function CardForm(s: Shared) {
           expiration_year: String(year),
           security_code: cvc,
         },
-        (status, res) => (status === 200 && res.id ? resolve(res.id) : reject(new Error(res.message || t.cardInvalid))),
+        (status, res) =>
+          status === 200 && res.id
+            ? resolve(res.id)
+            : reject(new Error(res.message || t.cardInvalid)),
       )
     })
 
@@ -290,7 +307,12 @@ function CardForm(s: Shared) {
       {/* No `name` attributes: these fields are never posted to our server */}
       <label className="fld">
         <span>{t.cardName}</span>
-        <input className="inp" autoComplete="cc-name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input
+          className="inp"
+          autoComplete="cc-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
       </label>
       {provider === 'stripe' ? (
         <div className="fld">
@@ -341,7 +363,11 @@ function CardForm(s: Shared) {
           </div>
         </>
       )}
-      <button className="pill y full" type="submit" disabled={busy || (provider !== 'demo' && !loaded)}>
+      <button
+        className="pill y full"
+        type="submit"
+        disabled={busy || (provider !== 'demo' && !loaded)}
+      >
         {busy ? t.paying : fill(t.payBtn, { amount: baht(s.amount) })}
       </button>
       {provider !== 'demo' && (
@@ -354,7 +380,9 @@ function CardForm(s: Shared) {
 function QrPay(s: Shared) {
   const t = s.labels
   const [busy, setBusy] = useState(false)
-  const [qr, setQr] = useState<{ paymentId: number; image?: string; expiresAt?: string } | null>(null)
+  const [qr, setQr] = useState<{ paymentId: number; image?: string; expiresAt?: string } | null>(
+    null,
+  )
   const { link, setErr, onPaid } = s
   const key = `${link.locale}|${link.code}|${link.token}`
 
@@ -364,7 +392,9 @@ function QrPay(s: Shared) {
     let stop = false
     const iv = window.setInterval(async () => {
       const [locale, code, token] = key.split('|')
-      const r = await checkPaymentAction({ locale, code, token, paymentId: qr.paymentId }).catch(() => null)
+      const r = await checkPaymentAction({ locale, code, token, paymentId: qr.paymentId }).catch(
+        () => null,
+      )
       if (stop || !r) return
       if (r.ok && r.status === 'succeeded') onPaid()
       else if (r.ok && r.status === 'failed') {
@@ -448,20 +478,43 @@ function DemoQr({ label }: { label: string }) {
   const n = 25
   const cells: [number, number][] = []
   let seed = 7
-  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280)
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280
   const finder = (x: number, y: number) =>
-    [[0, 0], [n - 7, 0], [0, n - 7]].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7)
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!finder(x, y) && rnd() > 0.52) cells.push([x, y])
+    [
+      [0, 0],
+      [n - 7, 0],
+      [0, n - 7],
+    ].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7)
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) if (!finder(x, y) && rnd() > 0.52) cells.push([x, y])
   return (
     <figure className="demoqr">
-      <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} width="260" height="260" role="img" aria-label={label}>
+      <svg
+        viewBox={`-2 -2 ${n + 4} ${n + 4}`}
+        width="260"
+        height="260"
+        role="img"
+        aria-label={label}
+      >
         <rect x="-2" y="-2" width={n + 4} height={n + 4} fill="#fff" />
         {cells.map(([x, y]) => (
           <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#0a0a0a" />
         ))}
-        {[[0, 0], [n - 7, 0], [0, n - 7]].map(([x, y]) => (
+        {[
+          [0, 0],
+          [n - 7, 0],
+          [0, n - 7],
+        ].map(([x, y]) => (
           <g key={`${x}-${y}`}>
-            <rect x={x + 0.5} y={y + 0.5} width="6" height="6" fill="none" stroke="#0a0a0a" strokeWidth="1" />
+            <rect
+              x={x + 0.5}
+              y={y + 0.5}
+              width="6"
+              height="6"
+              fill="none"
+              stroke="#0a0a0a"
+              strokeWidth="1"
+            />
             <rect x={x + 2} y={y + 2} width="3" height="3" fill="#0a0a0a" />
           </g>
         ))}

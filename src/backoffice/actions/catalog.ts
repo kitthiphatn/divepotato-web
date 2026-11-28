@@ -25,7 +25,6 @@ export type OfferingInput = {
   // trips
   type?: 'daytrip' | 'liveaboard' | 'overseas'
   levelRequired?: 'none' | 'ow' | 'aow' | 'rescue' | 'dm'
-  depositPct?: number | null
   itinerary?: { id?: string | null; title: Pair; text: Pair }[]
   // courses
   days?: number
@@ -64,8 +63,6 @@ export async function saveOfferingAction(v: OfferingInput): Promise<ActionResult
         type: v.type ?? 'daytrip',
         levelRequired: v.levelRequired ?? 'ow',
         price,
-        depositPct:
-          v.depositPct === null || v.depositPct === undefined ? null : Number(v.depositPct),
         itinerary: rows.map((r, i) => ({
           ...(r.id ? { id: r.id } : {}),
           day: i + 1,

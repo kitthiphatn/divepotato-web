@@ -20,12 +20,10 @@ export function TripEditor({
   lang,
   value,
   library,
-  defaultDeposit,
 }: {
   lang: Lang
   value: OfferingInput
   library: MediaItem[]
-  defaultDeposit: number
 }) {
   const L = translator(lang)
   const toast = useToast()
@@ -40,9 +38,6 @@ export function TripEditor({
   const byId = media.byId
   const photos = v.gallery.map((id) => byId.get(id)).filter((m): m is MediaItem => Boolean(m))
   const cover = photos[0]
-  const pct =
-    isTrip && v.depositPct !== null && v.depositPct !== undefined ? v.depositPct : defaultDeposit
-  const dep = Math.round((v.price * pct) / 100)
   const days = isTrip ? Math.max(1, rows.length) : (v.days ?? 1)
   const cat = isTrip ? (v.type ?? 'daytrip') : 'course'
   const en = tl === 'en'
@@ -273,10 +268,10 @@ export function TripEditor({
           <section className="card fsec">
             <h3>
               <span className="no">3</span>
-              {L('ราคาและมัดจำ', 'Price & deposit')}
+              {L('ราคา', 'Price')}
             </h3>
             <p className="hint">
-              {L('ระบบคำนวณยอดมัดจำให้อัตโนมัติ', 'The deposit is calculated for you')}
+              {L('ลูกค้าชำระเต็มจำนวนตอนจอง', 'Customers pay the full price when they book')}
             </p>
             <div className="f3">
               <label className="field">
@@ -293,39 +288,6 @@ export function TripEditor({
                   <em>{L('บาท', 'THB')}</em>
                 </div>
               </label>
-              {isTrip && (
-                <label className="field">
-                  <span>{L('มัดจำ', 'Deposit')}</span>
-                  <div className="unit">
-                    <input
-                      className="inp num"
-                      type="number"
-                      min={0}
-                      max={100}
-                      placeholder={String(defaultDeposit)}
-                      value={v.depositPct ?? ''}
-                      onChange={(e) =>
-                        patch({ depositPct: e.target.value === '' ? null : Number(e.target.value) })
-                      }
-                    />
-                    <em>%</em>
-                  </div>
-                </label>
-              )}
-            </div>
-            <div className="calc">
-              <span>
-                {L('มัดจำต่อคน', 'Deposit per person')} <b className="num">{money(dep)}</b>
-                {isTrip && (v.depositPct === null || v.depositPct === undefined) && (
-                  <span className="muted">
-                    {' '}
-                    ({L('ค่าเริ่มต้น', 'shop default')} {defaultDeposit}%)
-                  </span>
-                )}
-              </span>
-              <span>
-                {L('ยอดคงเหลือ', 'Balance')} <b className="num">{money(v.price - dep)}</b>
-              </span>
             </div>
           </section>
 
@@ -473,9 +435,7 @@ export function TripEditor({
                 <span>
                   <small>{en ? 'From' : 'เริ่มต้น'}</small>
                   <b className="num">{money(v.price)}</b>
-                  <small>
-                    {en ? 'Deposit' : 'มัดจำ'} {money(dep)}
-                  </small>
+                  <small>{en ? 'per person' : 'ต่อคน'}</small>
                 </span>
                 <span className="wbtn">{en ? 'Book now' : 'จองเลย'}</span>
               </div>

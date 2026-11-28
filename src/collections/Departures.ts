@@ -152,8 +152,8 @@ export const Departures: CollectionConfig = {
           admin: {
             readOnly: true,
             description: {
-              th: 'นับอัตโนมัติจากการจองที่ชำระมัดจำ/ชำระครบ/จบทริปแล้ว',
-              en: 'Counted from bookings that are deposit paid, paid or completed',
+              th: 'นับอัตโนมัติจากการจองที่ชำระแล้ว/จบทริปแล้ว',
+              en: 'Counted from bookings that are paid or completed',
             },
           },
         },

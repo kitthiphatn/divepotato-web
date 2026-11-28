@@ -13,13 +13,6 @@ export function latLng(value: string | null | undefined): [number, number] | nul
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null
 }
 
-export const depositOf = (price: number | null | undefined, pct: number) =>
-  Math.round(((price ?? 0) * pct) / 100)
-
-// Deposit % used by the booking hooks: a trip's own value, otherwise the shop default
-export const tripDepositPct = (trip: Pick<Trip, 'depositPct'>, shopPct: number) =>
-  typeof trip.depositPct === 'number' ? trip.depositPct : shopPct
-
 const dtf = (locale: Locale, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: SHOP_TZ, ...opts })
 
