@@ -104,10 +104,8 @@ export function SiteInfoForm({
                 ratio="square"
                 media={media}
                 onChange={(id) => setV((o) => ({ ...o, logo: id }))}
-                hint={L(
-                  'ใช้ PNG พื้นใส หรือ SVG สูงอย่างน้อย 80px',
-                  'A transparent PNG or SVG, at least 80px tall',
-                )}
+                size="500 × 200"
+                hint={L('ใช้ PNG พื้นใส หรือ SVG', 'A transparent PNG or SVG')}
               />
               <PhotoField
                 lang={lang}
@@ -116,6 +114,7 @@ export function SiteInfoForm({
                 ratio="square"
                 media={media}
                 onChange={(id) => setV((o) => ({ ...o, favicon: id }))}
+                size="512 × 512"
                 hint={L('รูปสี่เหลี่ยมจัตุรัส', 'A square image')}
               />
             </div>
@@ -240,6 +239,7 @@ export function SiteInfoForm({
               value={v.hero.background}
               media={media}
               onChange={(id) => setV((o) => ({ ...o, hero: { ...o.hero, background: id } }))}
+              size="1920 × 1080"
             />
           </Section>
 

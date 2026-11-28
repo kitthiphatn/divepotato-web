@@ -5725,3 +5725,11 @@ label.cc:has(input:focus-visible) {
     display: none;
   }
 }
+
+/* Red "* recommended size" line under photo slots */
+.sizenote {
+  margin: 6px 0 0;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+}

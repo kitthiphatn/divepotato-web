@@ -9,7 +9,7 @@ import type { MediaItem } from '../data'
 import { translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
 import { BO, WEB_TABS, type WebTab } from '../nav'
-import { MediaPicker, type useLibrary } from './MediaPicker'
+import { MediaPicker, SizeNote, type useLibrary } from './MediaPicker'
 
 export type Loc = 'th' | 'en'
 export type Pair = { th: string; en: string }
@@ -68,6 +68,7 @@ export function PhotoField({
   onChange,
   media,
   hint,
+  size,
   ratio = 'wide',
   pickerTitle,
 }: {
@@ -77,6 +78,8 @@ export function PhotoField({
   onChange: (id: number | null) => void
   media: Library
   hint?: string
+  // Recommended pixel size, e.g. "1920 × 1080": shown in red under the slot and in the picker
+  size?: string
   ratio?: 'wide' | 'square' | 'tall'
   pickerTitle?: string
 }) {
@@ -113,6 +116,7 @@ export function PhotoField({
           ) : null}
         </span>
       </div>
+      <SizeNote lang={lang} size={size} />
       {hint && <p className="hint small">{hint}</p>}
       {open && (
         <MediaPicker
@@ -124,6 +128,7 @@ export function PhotoField({
           onClose={() => setOpen(false)}
           title={pickerTitle ?? label}
           hint={hint}
+          size={size}
         />
       )}
     </div>

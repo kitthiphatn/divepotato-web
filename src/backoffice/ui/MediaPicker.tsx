@@ -34,6 +34,7 @@ export function MediaPicker({
   multiple = false,
   title,
   hint,
+  size,
 }: {
   lang: Lang
   library: MediaItem[]
@@ -44,6 +45,8 @@ export function MediaPicker({
   multiple?: boolean
   title?: string
   hint?: string
+  // Recommended pixel size, shown as a red "* ..." line (e.g. "1920 × 1080")
+  size?: string
 }) {
   const L = translator(lang)
   const [q, setQ] = useState('')
@@ -87,6 +90,7 @@ export function MediaPicker({
             ? L('แตะเพื่อเพิ่มหรือเอาออก', 'Tap to add or remove')
             : L('แตะรูปเพื่อเลือก', 'Tap a photo to use it'))}
       </p>
+      <SizeNote lang={lang} size={size} />
 
       {draft ? (
         <UploadBox lang={lang} up={up} onUpload={upload} />
@@ -270,5 +274,16 @@ export function UploadBox({
         </button>
       </div>
     </div>
+  )
+}
+
+// Red "* recommended size" line under a photo slot, so the shop knows what to upload
+export function SizeNote({ lang, size }: { lang: Lang; size?: string }) {
+  if (!size) return null
+  const L = translator(lang)
+  return (
+    <p className="sizenote">
+      * {L('ขนาดแนะนำ', 'Recommended size')} {size} px
+    </p>
   )
 }

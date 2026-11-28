@@ -15,7 +15,7 @@ import { pair, POST_CAT_LABEL, translator, type Lang, type PostCategory } from '
 import { Icon } from '../icons'
 import { BO } from '../nav'
 import { WebsiteHead } from './fields'
-import { MediaPicker, useLibrary } from './MediaPicker'
+import { MediaPicker, SizeNote, useLibrary } from './MediaPicker'
 import { useToast } from './Toast'
 
 type Loc = 'th' | 'en'
@@ -208,6 +208,7 @@ export function WebsiteEditor({
                   </span>
                 </button>
               </div>
+              <SizeNote lang={lang} size="1920 × 1080" />
               <div className="tabs" role="tablist">
                 <button type="button" aria-pressed={tl === 'th'} onClick={() => setTl('th')}>
                   ภาษาไทย
@@ -452,10 +453,8 @@ export function WebsiteEditor({
           onChange={(ids) => patch({ image: ids[0] ?? null })}
           onClose={() => setPicker(false)}
           title={L('รูปสำหรับสไลด์', 'Slide photo')}
-          hint={L(
-            'แนะนำรูปแนวนอน กว้างอย่างน้อย 1600px',
-            'Use a landscape photo, at least 1600px wide',
-          )}
+          hint={L('ใช้รูปแนวนอน', 'Use a landscape photo')}
+          size="1920 × 1080"
         />
       )}
     </>

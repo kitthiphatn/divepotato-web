@@ -12,7 +12,7 @@ import { pair, POST_CAT_LABEL, POST_CATEGORIES, translator, type Lang } from '..
 import { Icon } from '../icons'
 import { BO } from '../nav'
 import { BlockEditor, BlocksPreview } from './BlockEditor'
-import { MediaPicker, useLibrary } from './MediaPicker'
+import { MediaPicker, SizeNote, useLibrary } from './MediaPicker'
 import { useToast } from './Toast'
 
 type Loc = 'th' | 'en'
@@ -185,6 +185,7 @@ export function ArticleEditor({
                 )}
               </span>
             </div>
+            <SizeNote lang={lang} size="1600 × 900" />
             <div style={{ marginTop: 18 }}>
               <label className="switch">
                 <input
@@ -368,7 +369,8 @@ export function ArticleEditor({
           onChange={(ids) => patch({ cover: ids[0] ?? null })}
           onClose={() => setCoverPicker(false)}
           title={L('รูปปกบทความ', 'Article cover')}
-          hint={L('แนะนำรูปแนวนอน 16:9', 'A landscape 16:9 photo works best')}
+          hint={L('ใช้รูปแนวนอน 16:9', 'A landscape 16:9 photo')}
+          size="1600 × 900"
         />
       )}
     </>
