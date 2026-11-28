@@ -1,14 +1,15 @@
 import type { GlobalConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from '../collections/groups'
 import { revalidateSite } from '../lib/revalidate'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: { th: 'ตั้งค่าเว็บไซต์', en: 'Site settings' },
-  admin: { group: GROUPS.settings, hidden: hiddenFromGuide },
-  access: { read: () => true, update: contentTeam },
+  admin: { group: GROUPS.settings, hidden: hiddenFromNonAdmins },
+  access: { read: () => true, update: allow('website') },
   hooks: { afterChange: [revalidateSite] },
   fields: [
     {

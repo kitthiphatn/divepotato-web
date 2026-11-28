@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { anyUser, contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+import { anyUser, hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from './groups'
 
 export const RentalItems: CollectionConfig = {
@@ -12,10 +13,15 @@ export const RentalItems: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: GROUPS.shop,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['name', 'pricePerDay', 'stock'],
   },
-  access: { read: anyUser, create: contentTeam, update: contentTeam, delete: contentTeam },
+  access: {
+    read: anyUser,
+    create: allow('products'),
+    update: allow('products'),
+    delete: allowAll('products', 'delete'),
+  },
   fields: [
     {
       name: 'name',

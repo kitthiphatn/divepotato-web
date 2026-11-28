@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from './groups'
 import { contentHooks, slugField } from './shared'
 
@@ -14,10 +15,15 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: GROUPS.shop,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['title', 'brand', 'category'],
   },
-  access: { read: () => true, create: contentTeam, update: contentTeam, delete: contentTeam },
+  access: {
+    read: () => true,
+    create: allow('products'),
+    update: allow('products'),
+    delete: allowAll('products', 'delete'),
+  },
   hooks: contentHooks,
   fields: [
     {

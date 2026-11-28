@@ -127,6 +127,7 @@ export interface Config {
     announcement: Announcement;
     popup: Popup;
     'cookie-consent': CookieConsent;
+    'role-settings': RoleSetting;
   };
   globalsSelect: {
     'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
@@ -136,6 +137,7 @@ export interface Config {
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     popup: PopupSelect<false> | PopupSelect<true>;
     'cookie-consent': CookieConsentSelect<false> | CookieConsentSelect<true>;
+    'role-settings': RoleSettingsSelect<false> | RoleSettingsSelect<true>;
   };
   locale: 'th' | 'en';
   widgets: {
@@ -447,9 +449,9 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Admin: everything · Editor: website content, trips, courses · Staff: take bookings, review slips, record payments, look after customers and departures · Guide: view departures and bookings for manifests only
+   * admin (everything), editor, staff, guide or a role you added. Set what each role can do in the backoffice under Settings > Roles & permissions
    */
-  role: 'admin' | 'editor' | 'staff' | 'guide';
+  role: string;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1449,6 +1451,26 @@ export interface CookieConsent {
   createdAt?: string | null;
 }
 /**
+ * Edit in the backoffice under Settings > Roles & permissions (easier tick boxes)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-settings".
+ */
+export interface RoleSetting {
+  id: number;
+  roles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "booking-settings_select".
  */
@@ -1613,6 +1635,16 @@ export interface PopupSelect<T extends boolean = true> {
 export interface CookieConsentSelect<T extends boolean = true> {
   message?: T;
   policyUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-settings_select".
+ */
+export interface RoleSettingsSelect<T extends boolean = true> {
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

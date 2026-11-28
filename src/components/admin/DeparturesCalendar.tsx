@@ -5,7 +5,7 @@ import type { AdminViewServerProps } from 'payload'
 import { addDays, dayStart, shopDay } from '@/lib/dates'
 import { fullness, fullnessBand } from '@/lib/fullness'
 
-import { requireRole, templateProps } from './viewAuth'
+import { requireAdmin, templateProps } from './viewAuth'
 
 const T = {
   th: {
@@ -31,7 +31,7 @@ const BANDS = ['low', 'mid', 'high', 'full', 'closed'] as const
 
 // A month grid of departures (/admin/departures-calendar?month=YYYY-MM), coloured by fullness
 export async function DeparturesCalendar(props: AdminViewServerProps) {
-  const { adminRoute } = requireRole(props, ['admin', 'staff', 'guide'])
+  const { adminRoute } = requireAdmin(props)
   const { payload, i18n } = props.initPageResult.req
   const lang = i18n.language === 'en' ? 'en' : 'th'
   const t = T[lang]

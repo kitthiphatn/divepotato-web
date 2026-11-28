@@ -29,6 +29,7 @@ import { BookingSettings } from './globals/BookingSettings'
 import { CookieConsent } from './globals/CookieConsent'
 import { HomeSections } from './globals/HomeSections'
 import { Popup } from './globals/Popup'
+import { RoleSettings } from './globals/RoleSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { defaultLocale } from './i18n/config'
 import { migrations } from './migrations'
@@ -100,6 +101,7 @@ export default buildConfig({
     Announcement,
     Popup,
     CookieConsent,
+    RoleSettings,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

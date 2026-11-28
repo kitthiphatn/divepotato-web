@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from './groups'
 import { contentHooks, publishedOrStaff, seoField, slugField } from './shared'
 
@@ -15,14 +16,14 @@ export const Posts: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: GROUPS.content,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],
   },
   access: {
     read: publishedOrStaff,
-    create: contentTeam,
-    update: contentTeam,
-    delete: contentTeam,
+    create: allow('website'),
+    update: allow('website'),
+    delete: allow('website'),
   },
   versions: { drafts: true },
   hooks: contentHooks,

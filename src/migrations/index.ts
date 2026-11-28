@@ -5,6 +5,7 @@ import * as migration_20261030_141416_site_map_location from './20261030_141416_
 import * as migration_20261030_172212_online_payments from './20261030_172212_online_payments';
 import * as migration_20261030_173851_slip_check from './20261030_173851_slip_check';
 import * as migration_20261031_005616_shop_orders from './20261031_005616_shop_orders';
+import * as migration_20261128_111032_role_permissions from './20261128_111032_role_permissions';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261031_005616_shop_orders.up,
     down: migration_20261031_005616_shop_orders.down,
-    name: '20261031_005616_shop_orders'
+    name: '20261031_005616_shop_orders',
+  },
+  {
+    up: migration_20261128_111032_role_permissions.up,
+    down: migration_20261128_111032_role_permissions.down,
+    name: '20261128_111032_role_permissions'
   },
 ];

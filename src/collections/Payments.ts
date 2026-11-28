@@ -1,6 +1,7 @@
 import { ValidationError, type CollectionConfig } from 'payload'
 
-import { adminOnly, bookingEditors } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+
 import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { GROUPS } from './groups'
 
@@ -19,10 +20,10 @@ export const Payments: CollectionConfig = {
     defaultColumns: ['booking', 'order', 'kind', 'provider', 'amount', 'status', 'createdAt'],
   },
   access: {
-    read: bookingEditors,
-    create: bookingEditors,
-    update: bookingEditors,
-    delete: adminOnly,
+    read: allow('bookings.manage', 'orders'),
+    create: allow('bookings.manage', 'orders'),
+    update: allow('bookings.manage', 'orders'),
+    delete: allowAll('bookings.manage', 'delete'),
   },
   defaultSort: '-createdAt',
   hooks: {

@@ -7,7 +7,7 @@ import { formatDate } from '@/lib/dates'
 import type { Booking, Customer, RentalItem } from '@/payload-types'
 
 import { PrintButton } from './PrintButton'
-import { requireRole, templateProps } from './viewAuth'
+import { requireAdmin, templateProps } from './viewAuth'
 
 const LEVELS: Record<string, string> = {
   none: '-',
@@ -79,7 +79,7 @@ const T = {
 
 // Printable list of everyone on a departure: /admin/manifest/:departureId
 export async function ManifestView(props: AdminViewServerProps) {
-  const { adminRoute } = requireRole(props, ['admin', 'staff', 'guide'])
+  const { adminRoute } = requireAdmin(props)
   const { payload, i18n } = props.initPageResult.req
   const lang = i18n.language === 'en' ? 'en' : 'th'
   const t = T[lang]

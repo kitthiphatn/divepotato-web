@@ -1,16 +1,16 @@
 import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
-import { roleOf, type Role } from '@/access/roles'
+import { isAdmin } from '@/access/roles'
 
-// Custom admin views are not behind Payload's login check, so each one checks the user itself
-export function requireRole(props: AdminViewServerProps, roles: Role[]) {
+// Custom admin views are not behind Payload's login check, so each one checks the user itself.
+// The Payload panel (/admin) is for admins only; the team works in /backoffice.
+export function requireAdmin(props: AdminViewServerProps) {
   const user = props.initPageResult.req.user
   const adminRoute = props.initPageResult.req.payload.config.routes.admin
   if (!user) redirect(`${adminRoute}/login`)
-  const role = roleOf(user)
-  if (!role || !roles.includes(role)) redirect(`${adminRoute}/unauthorized`)
-  return { user, role, adminRoute }
+  if (!isAdmin(user)) redirect(`${adminRoute}/unauthorized`)
+  return { user, adminRoute }
 }
 
 export function templateProps(props: AdminViewServerProps) {

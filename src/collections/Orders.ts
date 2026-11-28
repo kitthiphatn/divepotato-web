@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly, bookingEditors, hiddenFromGuide } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { prepareOrder } from '../hooks/orders'
 import { GROUPS } from './groups'
@@ -36,15 +37,15 @@ export const Orders: CollectionConfig = {
   admin: {
     useAsTitle: 'code',
     group: GROUPS.shop,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['code', 'customer', 'delivery', 'status', 'total', 'createdAt'],
     listSearchableFields: ['code', 'trackingNo'],
   },
   access: {
-    read: bookingEditors,
-    update: bookingEditors,
-    create: bookingEditors,
-    delete: adminOnly,
+    read: allow('orders'),
+    update: allow('orders'),
+    create: allow('orders'),
+    delete: allowAll('orders', 'delete'),
   },
   defaultSort: '-createdAt',
   hooks: {

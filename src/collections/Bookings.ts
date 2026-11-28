@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly, bookingEditors, bookingReaders, roleOf } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { prepareBooking, syncSeatsAfterChange, syncSeatsAfterDelete } from '../hooks/bookings'
 import { GROUPS } from './groups'
@@ -40,14 +41,14 @@ export const Bookings: CollectionConfig = {
     defaultColumns: ['code', 'departure', 'customer', 'status', 'total', 'createdAt'],
     listSearchableFields: ['code'],
     // Guides only use bookings through the printable manifest
-    hidden: ({ user }) => roleOf(user) === 'guide',
+    hidden: hiddenFromNonAdmins,
   },
   access: {
-    read: bookingReaders,
-    update: bookingEditors,
+    read: allow('bookings.view', 'bookings.manage'),
+    update: allow('bookings.manage'),
     // Staff take bookings by phone, LINE and walk-in from the backoffice
-    create: bookingEditors,
-    delete: adminOnly,
+    create: allow('bookings.manage'),
+    delete: allowAll('bookings.manage', 'delete'),
   },
   defaultSort: '-createdAt',
   hooks: {

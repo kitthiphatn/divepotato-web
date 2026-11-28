@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { revalidateDeleted, revalidateDoc } from '../lib/revalidate'
 import { GROUPS } from './groups'
@@ -32,14 +33,14 @@ export const Trips: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: GROUPS.catalog,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['title', 'type', 'price', '_status'],
   },
   access: {
     read: publishedOrStaff,
-    create: contentTeam,
-    update: contentTeam,
-    delete: contentTeam,
+    create: allow('catalog'),
+    update: allow('catalog'),
+    delete: allow('catalog'),
   },
   versions: { drafts: true },
   hooks: {

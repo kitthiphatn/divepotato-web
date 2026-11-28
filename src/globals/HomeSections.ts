@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from '../collections/groups'
 import { revalidateSite } from '../lib/revalidate'
 
@@ -9,8 +10,8 @@ export const SERVICE_ICONS = ['mask', 'boat', 'certificate', 'shield', 'globe', 
 export const HomeSections: GlobalConfig = {
   slug: 'home-sections',
   label: { th: 'เนื้อหาหน้าแรก', en: 'Homepage sections' },
-  admin: { group: GROUPS.settings, hidden: hiddenFromGuide },
-  access: { read: () => true, update: contentTeam },
+  admin: { group: GROUPS.settings, hidden: hiddenFromNonAdmins },
+  access: { read: () => true, update: allow('website') },
   hooks: { afterChange: [revalidateSite] },
   fields: [
     {

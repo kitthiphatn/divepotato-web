@@ -1,6 +1,6 @@
 import type { ServerProps } from 'payload'
 
-import { roleOf } from '@/access/roles'
+import { isAdmin } from '@/access/roles'
 import { addDays, dayStart, formatDate, formatTHB, shopDay } from '@/lib/dates'
 import { fullness, fullnessBand } from '@/lib/fullness'
 import type { Customer, Departure } from '@/payload-types'
@@ -38,13 +38,13 @@ const T = {
 
 // Shown above the admin dashboard's collection cards. Reads with the local API on the server.
 export async function Dashboard({ payload, user, i18n }: ServerProps) {
-  const role = roleOf(user)
-  if (!role) return null
+  // Only admins open the Payload panel (/admin)
+  if (!isAdmin(user)) return null
   const lang = i18n?.language === 'en' ? 'en' : 'th'
   const t = T[lang]
   const admin = '/admin'
   const today = shopDay(new Date())
-  const canBookings = role === 'admin' || role === 'staff'
+  const canBookings = true
 
   const [todays, upcoming, review, deposits] = await Promise.all([
     payload.find({
@@ -83,7 +83,7 @@ export async function Dashboard({ payload, user, i18n }: ServerProps) {
           locale: lang,
         })
       : null,
-    role === 'admin'
+    canBookings
       ? payload.find({
           collection: 'payments',
           where: {

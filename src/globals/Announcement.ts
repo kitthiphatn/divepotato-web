@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from '../collections/groups'
 import { revalidateSite } from '../lib/revalidate'
 
@@ -9,13 +10,13 @@ export const Announcement: GlobalConfig = {
   label: { th: 'แถบประกาศด่วน', en: 'Announcement bar' },
   admin: {
     group: GROUPS.settings,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     description: {
       th: 'แสดงแถบด้านบนทุกหน้า เช่น งดออกเรือเนื่องจากคลื่นลม หรือโปรโมชั่นคอร์ส',
       en: 'Shown at the top of every page, e.g. trips cancelled due to weather, or a course promotion',
     },
   },
-  access: { read: () => true, update: contentTeam },
+  access: { read: () => true, update: allow('website') },
   hooks: {
     afterChange: [revalidateSite],
   },

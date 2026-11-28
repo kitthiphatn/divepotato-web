@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, TextFieldSingleValidation } from 'payload'
 
+import { allRoles } from '../access/permissions'
 import { adminField, adminOnly, isAdmin } from '../access/roles'
 import { isValidUsername, USERNAME_MAX } from '../lib/username'
 import { GROUPS } from './groups'
@@ -85,20 +86,25 @@ export const Users: CollectionConfig = {
     },
     {
       name: 'role',
-      label: { th: 'สิทธิ์', en: 'Role' },
-      type: 'select',
+      label: { th: 'บทบาท', en: 'Role' },
+      // A role key: admin, a built-in role or one added on /backoffice/settings/roles. What each
+      // role may do is ticked there (the role-settings global).
+      type: 'text',
       required: true,
       defaultValue: 'editor',
-      options: [
-        { label: { th: 'ผู้ดูแลระบบ', en: 'Admin' }, value: 'admin' },
-        { label: { th: 'ผู้แก้ไขเนื้อหา', en: 'Editor' }, value: 'editor' },
-        { label: { th: 'พนักงานหน้าร้าน', en: 'Staff' }, value: 'staff' },
-        { label: { th: 'ไกด์/ครูสอนดำน้ำ', en: 'Guide' }, value: 'guide' },
-      ],
+      index: true,
+      validate: (async (value, { req }) => {
+        if (!value) return req.t('validation:required')
+        const keys = (await allRoles(req.payload)).map((r) => r.key)
+        if (keys.includes(value)) return true
+        return req.i18n?.language === 'en'
+          ? `Unknown role. Use one of: ${keys.join(', ')}`
+          : `ไม่มีบทบาทนี้ ใช้ได้: ${keys.join(', ')}`
+      }) satisfies TextFieldSingleValidation,
       admin: {
         description: {
-          th: 'ผู้ดูแลระบบ: ทุกอย่าง · ผู้แก้ไขเนื้อหา: เนื้อหาเว็บ ทริป คอร์ส · พนักงาน: รับจอง ตรวจสลิป รับชำระเงิน ดูแลลูกค้าและรอบออกเดินทาง · ไกด์: ดูรอบออกเดินทางและการจองเพื่อใช้ใบรายชื่อเท่านั้น',
-          en: 'Admin: everything · Editor: website content, trips, courses · Staff: take bookings, review slips, record payments, look after customers and departures · Guide: view departures and bookings for manifests only',
+          th: 'admin (ผู้ดูแลระบบ ทำได้ทุกอย่าง), editor, staff, guide หรือบทบาทที่เพิ่มเอง กำหนดว่าแต่ละบทบาททำอะไรได้ที่หลังบ้าน > ตั้งค่า > บทบาทและสิทธิ์',
+          en: 'admin (everything), editor, staff, guide or a role you added. Set what each role can do in the backoffice under Settings > Roles & permissions',
         },
       },
       access: {

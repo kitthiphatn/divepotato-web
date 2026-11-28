@@ -1,37 +1,24 @@
 import type { Access, FieldAccess } from 'payload'
 
-// admin: everything · editor: website content · staff: bookings, customers, departures ·
-// guide: read departures and bookings (manifests only)
-export const ROLES = ['admin', 'editor', 'staff', 'guide'] as const
-export type Role = (typeof ROLES)[number]
+// A user's role is a key: `admin` (everything, fixed), a built-in role (editor, staff, guide) or
+// one an admin added on /backoffice/settings/roles. What each non-admin role may do is a set of
+// ticked permissions, see ./permissions.ts.
+export const ADMIN = 'admin'
+export type Role = string
 
 export function roleOf(user: unknown): Role | null {
-  const role = (user as { role?: string } | null | undefined)?.role
-  return (ROLES as readonly string[]).includes(role ?? '') ? (role as Role) : null
+  const role = (user as { role?: unknown } | null | undefined)?.role
+  return typeof role === 'string' && role ? role : null
 }
 
-export const hasRole =
-  (...roles: Role[]) =>
-  (user: unknown): boolean => {
-    const role = roleOf(user)
-    return role !== null && roles.includes(role)
-  }
+export const isAdmin = (user: unknown): boolean => roleOf(user) === ADMIN
 
-const accessFor =
-  (...roles: Role[]): Access =>
-  ({ req: { user } }) =>
-    hasRole(...roles)(user)
-
-export const isAdmin = hasRole('admin')
-
-export const adminOnly = accessFor('admin')
-export const contentTeam = accessFor('admin', 'editor')
-export const bookingReaders = accessFor('admin', 'staff', 'guide')
-export const bookingEditors = accessFor('admin', 'staff')
+export const adminOnly: Access = ({ req: { user } }) => isAdmin(user)
 export const anyUser: Access = ({ req: { user } }) => Boolean(user)
 export const nobody: Access = () => false
 
 export const adminField: FieldAccess = ({ req: { user } }) => isAdmin(user)
 
-// Admin `hidden` for collections a guide has no use for (they work from departures and manifests)
-export const hiddenFromGuide = ({ user }: { user: unknown }) => roleOf(user) === 'guide'
+// Admin `hidden` for collections in the Payload panel (/admin), which only admins can open; the
+// team works in /backoffice
+export const hiddenFromNonAdmins = ({ user }: { user: unknown }) => !isAdmin(user)

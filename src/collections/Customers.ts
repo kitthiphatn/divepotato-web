@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly, bookingEditors } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+
 import { GROUPS } from './groups'
 
 export const Customers: CollectionConfig = {
@@ -16,10 +17,10 @@ export const Customers: CollectionConfig = {
     listSearchableFields: ['name', 'email', 'phone', 'lineId'],
   },
   access: {
-    read: bookingEditors,
-    update: bookingEditors,
-    create: bookingEditors,
-    delete: adminOnly,
+    read: allow('customers', 'bookings.manage'),
+    update: allow('customers', 'bookings.manage'),
+    create: allow('customers', 'bookings.manage'),
+    delete: allowAll('customers', 'delete'),
   },
   fields: [
     { name: 'name', label: { th: 'ชื่อ-นามสกุล', en: 'Name' }, type: 'text', required: true },
