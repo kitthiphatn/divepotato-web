@@ -1,25 +1,43 @@
 import type { Metadata } from 'next'
 
+import { allRoles, PERM_INFO } from '@/access/permissions'
 import { BALANCE_DAYS } from '@/backoffice/data'
 import { isProvider, keyStatus, webhookUrls } from '@/lib/payments/config'
 import { PAY_METHODS } from '@/lib/payments/types'
 import { lexicalToText } from '@/backoffice/richtext'
 import { requireUser } from '@/backoffice/server'
-import { SettingsForm, type StaffRow } from '@/backoffice/ui/Settings'
+import { SettingsForm, type RoleOption, type StaffRow } from '@/backoffice/ui/Settings'
 
 export const metadata: Metadata = { title: 'ตั้งค่า · Settings' }
 
-const ROLE_ORDER = ['admin', 'editor', 'staff', 'guide']
-
 export default async function SettingsPage() {
-  const s = await requireUser(['admin'])
+  const s = await requireUser('admin')
   const { L } = s
   const loc = (locale: 'th' | 'en') => ({ locale, fallbackLocale: false as const, depth: 0 })
-  const [th, en, users] = await Promise.all([
+  const [th, en, users, roles] = await Promise.all([
     s.payload.findGlobal({ slug: 'booking-settings', ...loc('th'), ...s.as }),
     s.payload.findGlobal({ slug: 'booking-settings', ...loc('en'), ...s.as }),
     s.payload.find({ collection: 'users', pagination: false, depth: 0, sort: 'name', ...s.as }),
+    allRoles(s.payload),
   ])
+  const roleOrder = roles.map((r) => r.key)
+  // A short line per role from its ticked permissions, e.g. "Bookings, Customers"
+  const roleOptions: RoleOption[] = roles.map((r) => {
+    if (r.key === 'admin')
+      return {
+        ...r,
+        summary: ['ทำได้ทุกอย่าง รวมถึงการเงินและตั้งค่า', 'Everything, incl. money & settings'],
+      }
+    const names = r.perms.map((p) => PERM_INFO[p])
+    return {
+      key: r.key,
+      th: r.th,
+      en: r.en,
+      summary: names.length
+        ? [names.map((n) => n.th).join(', '), names.map((n) => n.en).join(', ')]
+        : ['ยังไม่ได้ติ๊กสิทธิ์', 'Nothing ticked yet'],
+    }
+  })
   const staff: StaffRow[] = users.docs
     .map((u) => ({
       id: u.id,
@@ -29,7 +47,7 @@ export default async function SettingsPage() {
       role: u.role,
       me: u.id === s.user.id,
     }))
-    .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role))
+    .sort((a, b) => roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role))
 
   return (
     <>
@@ -48,6 +66,7 @@ export default async function SettingsPage() {
         lang={s.lang}
         balanceDays={BALANCE_DAYS}
         staff={staff}
+        roleOptions={roleOptions}
         payKeys={keyStatus()}
         webhooks={webhookUrls()}
         value={{

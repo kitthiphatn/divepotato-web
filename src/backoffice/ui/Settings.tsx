@@ -16,7 +16,7 @@ import type { PayMethod, ProviderId } from '@/lib/payments/types'
 import { normalizeUsername, usernameFromEmail } from '@/lib/username'
 
 import { initials, money } from '../format'
-import { ROLE_LABEL, translator, type Lang } from '../i18n'
+import { translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
 import { BO } from '../nav'
 import { Modal } from './Modal'
@@ -81,6 +81,8 @@ const METHODS: { id: PayMethod; th: string; en: string }[] = [
   { id: 'transfer', th: 'โอนเงินแล้วแนบสลิป (ทีมงานตรวจ)', en: 'Bank transfer with slip (staff check)' },
 ]
 
+export type RoleOption = { key: string; th: string; en: string; summary: [string, string] }
+
 export type StaffRow = {
   id: number
   name: string
@@ -94,6 +96,7 @@ export function SettingsForm({
   lang,
   value,
   staff,
+  roleOptions,
   balanceDays,
   payKeys,
   webhooks,
@@ -101,6 +104,7 @@ export function SettingsForm({
   lang: Lang
   value: SettingsInput
   staff: StaffRow[]
+  roleOptions: RoleOption[]
   balanceDays: number
   payKeys: KeyStatus
   webhooks: { omise: string; stripe: string }
@@ -195,6 +199,7 @@ export function SettingsForm({
         <a href="#set-ship">{L('การจัดส่งสินค้า', 'Shop delivery')}</a>
         <a href="#set-line">{L('การแจ้งเตือน LINE', 'LINE notifications')}</a>
         <a href="#set-staff">{L('ทีมงานและสิทธิ์', 'Staff & roles')}</a>
+        <Link href={`${BO}/settings/roles`}>{L('บทบาทและสิทธิ์', 'Roles & permissions')}</Link>
         <Link href={`${BO}/settings/audit`}>{L('บันทึกการแก้ไข', 'Audit log')}</Link>
       </nav>
       <div className="sets">
@@ -590,14 +595,14 @@ export function SettingsForm({
                     value={roles[u.id] ?? u.role}
                     disabled={u.me || pending}
                     aria-label={L(
-                      `สิทธิ์ของ ${u.name || u.email}`,
+                      `บทบาทของ ${u.name || u.email}`,
                       `Role for ${u.name || u.email}`,
                     )}
                     onChange={(e) => changeRole(u, e.target.value)}
                   >
-                    {Object.entries(ROLE_LABEL).map(([k, r]) => (
-                      <option key={k} value={k}>
-                        {L(r[0], r[1])}
+                    {roleOptions.map((r) => (
+                      <option key={r.key} value={r.key}>
+                        {L(r.th, r.en)}
                       </option>
                     ))}
                   </select>
@@ -606,13 +611,21 @@ export function SettingsForm({
             ))}
           </ul>
           <div className="roles">
-            {Object.entries(ROLE_LABEL).map(([k, r]) => (
-              <div key={k}>
-                <b>{L(r[0], r[1])}</b>
-                {L(r[2], r[3])}
+            {roleOptions.map((r) => (
+              <div key={r.key}>
+                <b>{L(r.th, r.en)}</b>
+                {L(r.summary[0], r.summary[1])}
               </div>
             ))}
           </div>
+          <p className="hint" style={{ marginTop: 12 }}>
+            <Link href={`${BO}/settings/roles`}>
+              {L(
+                'กำหนดว่าแต่ละบทบาททำอะไรได้ หรือเพิ่มบทบาทใหม่',
+                'Set what each role can do, or add a role',
+              )}
+            </Link>
+          </p>
         </section>
 
         <section className="card fsec" id="set-audit">
@@ -709,15 +722,15 @@ export function SettingsForm({
               </small>
             </label>
             <label className="field">
-              <span>{L('สิทธิ์', 'Role')}</span>
+              <span>{L('บทบาท', 'Role')}</span>
               <select
                 className="inp"
                 value={invite.role}
                 onChange={(e) => setInvite((x) => x && { ...x, role: e.target.value })}
               >
-                {Object.entries(ROLE_LABEL).map(([k, r]) => (
-                  <option key={k} value={k}>
-                    {L(r[0], r[1])} · {L(r[2], r[3])}
+                {roleOptions.map((r) => (
+                  <option key={r.key} value={r.key}>
+                    {L(r.th, r.en)} · {L(r.summary[0], r.summary[1])}
                   </option>
                 ))}
               </select>

@@ -126,17 +126,6 @@ export const CAT_LABEL: Record<string, Pair> = {
   liveaboard: ['ลีฟอะบอร์ด', 'Liveaboard'],
   overseas: ['ต่างประเทศ', 'Overseas'],
 }
-export const ROLE_LABEL: Record<string, readonly [string, string, string, string]> = {
-  admin: [
-    'ผู้ดูแลระบบ',
-    'Admin',
-    'ทำได้ทุกอย่าง รวมถึงการเงินและตั้งค่า',
-    'Everything, incl. money & settings',
-  ],
-  editor: ['บรรณาธิการ', 'Editor', 'แก้ไขหน้าเว็บ ทริป และบทความ', 'Website, trips and articles'],
-  staff: ['พนักงาน', 'Staff', 'จัดการการจอง ตรวจสลิป รับชำระ', 'Bookings, slips, payments'],
-  guide: ['ไกด์/ครู', 'Guide', 'ดูรอบออกเดินทางและใบรายชื่อ', 'Sees departures & manifests'],
-}
 export const DEP_STATUS_LABEL: Record<string, Pair> = {
   open: ['เปิดรับจอง', 'Open'],
   full: ['เต็ม', 'Full'],

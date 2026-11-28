@@ -5584,3 +5584,144 @@ label.cc:has(input:focus-visible) {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+/* Roles & permissions table (/backoffice/settings/roles) */
+.rolesbox {
+  overflow: hidden;
+}
+.rgwrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rgrid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rgrid th,
+.rgrid td {
+  border-top: 1px solid var(--ln);
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+.rgrid thead th {
+  border-top: 0;
+  background: var(--card);
+  font-weight: 600;
+  vertical-align: top;
+}
+.rtools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.rtools .hint {
+  margin: 0;
+}
+.rgrid .rp {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  min-width: 240px;
+  max-width: 340px;
+  font-weight: 500;
+}
+.rgrid .rp small {
+  display: block;
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.rgrid .rpn {
+  all: unset;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 500;
+}
+.rgrid button.rpn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rgrid button.rpn:focus-visible {
+  outline: 2px solid var(--y);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.rgrid .rc {
+  text-align: center;
+  min-width: 112px;
+}
+.rgrid thead .rc .rn {
+  display: block;
+}
+.rgrid thead .rc small {
+  display: block;
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 400;
+}
+.rgrid .ra {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: 4px;
+}
+.rgrid .ra .ibtn {
+  width: 30px;
+  height: 30px;
+}
+.rgrid .ra .ibtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.rgrid .rc.adm {
+  background: var(--ysoft);
+  color: var(--ytx);
+}
+.rgrid .rc.no {
+  color: var(--mu2);
+}
+.rgrid td input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--k);
+  cursor: pointer;
+}
+.rgrid tr.rg th {
+  background: var(--hov);
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 8px 14px;
+  position: static;
+}
+.rgrid tbody tr:not(.rg):hover td,
+.rgrid tbody tr:not(.rg):hover .rp {
+  background: var(--hov);
+}
+.rgrid tbody tr:not(.rg):hover td.adm {
+  background: var(--ysoft);
+}
+@media (max-width: 640px) {
+  .rgrid .rp {
+    min-width: 170px;
+  }
+  .rgrid .rp small {
+    display: none;
+  }
+  .rgrid .rc {
+    min-width: 92px;
+  }
+  .rgrid .rc.adm {
+    min-width: 64px;
+  }
+  .rgrid thead .rc.adm small {
+    display: none;
+  }
+}

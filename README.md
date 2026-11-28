@@ -51,12 +51,23 @@ works for **admins only**, by typing the address (emergency use): the Users coll
 in there) land in the backoffice. This gates the panel only; the REST and Local API keep the
 collection access rules.
 
+Default roles (an admin changes what each role can do, or adds roles, under **Settings > Roles &
+permissions**, `/backoffice/settings/roles`):
+
 | Role | Sees |
 |---|---|
-| Admin | Everything |
-| Staff | Today, Bookings (with Payments), Departures, Customers |
-| Editor | Trips & courses, Website, Shop |
+| Admin | Everything, always (the only role for settings, team, roles and the audit log) |
+| Staff | Today, Bookings (with Payments), Departures, Customers, Shop orders |
+| Editor | Trips & courses, Website, Shop products and rental gear |
 | Guide | Today (read-only), Departures and manifests |
+
+**Roles & permissions** (`/backoffice/settings/roles`, admin): a table of permissions (rows) by role
+(columns), tick and save. Permissions: view bookings and departures, manage bookings and payments,
+customers, edit departures, add departures, shop orders, trips/courses/dive sites, products and
+rental gear, website and articles, delete records. Built-in roles (editor, staff, guide) can be
+renamed but not removed; added roles can be removed when nobody has them. Stored in the
+`role-settings` global; `src/access/permissions.ts` holds the list and the `allow()` access helpers
+the collections use, so the API follows the same ticks as the menus.
 
 - **Today**: departures today and this week, slips to review, balances due, missing health forms,
   seats on hold and low stock (Bangkok time).
@@ -67,7 +78,7 @@ collection access rules.
   and refund, status chips and a provider filter, slip thumbnail (tap for the full slip), "open
   booking" link, 30 per page.
 - **Departures**: month calendar or list, departure detail with participants, printable manifest,
-  create (admin) and edit.
+  create (add departures permission) and edit.
 - **Trips & courses**: cards by category; editor with TH/EN text, price and deposit, day-by-day
   itinerary, description in the block editor, photos from the media picker, show-on-website switch
   (published/draft) and a live preview card. **Dive sites** tab (`/backoffice/trips/sites`): cards
@@ -97,9 +108,9 @@ collection access rules.
     info, home slides, About and popup); photos placed inside rich text bodies are not checked.
 - **Shop**: stock per size (tap a size to adjust with +/-); tap a product to open the product editor
   (`/backoffice/shop/new`, `/[id]`): TH/EN name and description, brand, category, slug, photos, a
-  sizes table (SKU, size, price, stock) and a live product card. Deleting a product is admin-only. **Rental gear** tab
+  sizes table (SKU, size, price, stock) and a live product card. Deleting a product needs the delete permission. **Rental gear** tab
   (`/backoffice/shop/rentals`): TH/EN name, price per day and stock (tap the stock to adjust with
-  +/-); add and edit, delete for admins only.
+  +/-); add and edit, delete with the delete permission.
 - **Settings** (admin): deposit %, seat hold minutes, cancellation policy (TH/EN plain text), Omise
   and LINE keys (stored for phase 2), staff roles, **add staff** (name, email, username prefilled
   from the email, role, temporary password), **edit a username** and **set a new password** for
