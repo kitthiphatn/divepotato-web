@@ -105,6 +105,20 @@ sudo bash /opt/divepotato/app/deploy/ubuntu/tunnel.sh
 ถ้ามี DNS record `demo` อยู่ก่อนแล้ว สคริปต์จะหยุดและบอก ให้ลบ record นั้นใน Cloudflare
 หรือรันใหม่ด้วย `sudo OVERWRITE_DNS=1 bash .../tunnel.sh`
 
+### SSH จากที่ไหนก็ได้ / SSH from anywhere
+
+รันครั้งเดียวที่เครื่อง (ต้องอยู่ Wi-Fi บ้านหรือที่หน้าเครื่อง) เพื่อเพิ่มเส้นทาง SSH ใน tunnel เดิม:
+
+```bash
+sudo SSH_DOMAIN=ssh.cleanandcare.live bash /opt/divepotato/app/deploy/ubuntu/tunnel.sh
+```
+
+แล้วตั้ง Cloudflare Access (Zero Trust > Access > Applications > Self-hosted) ให้ `ssh.cleanandcare.live`
+อนุญาตเฉพาะอีเมลเจ้าของ และเปิด Browser rendering = SSH จากนั้นเปิด https://ssh.cleanandcare.live
+ในเบราว์เซอร์ ล็อกอินด้วยรหัสทางอีเมล แล้วจะได้หน้าจอ SSH (ไม่ต้องลงโปรแกรม ใช้มือถือได้)
+
+Adds an SSH route to the same tunnel. Never use it without the Access app in front.
+
 ## 5. ลองใช้งาน
 
 - หน้าเว็บ: https://demo.cleanandcare.live

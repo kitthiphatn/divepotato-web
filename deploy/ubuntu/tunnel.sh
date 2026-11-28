@@ -5,6 +5,10 @@
 #   sudo bash /opt/divepotato/app/deploy/ubuntu/tunnel.sh
 #   sudo DOMAIN=demo.cleanandcare.live TUNNEL_NAME=divepotato-demo bash .../tunnel.sh
 #   OVERWRITE_DNS=1 ...   # replace an existing DNS record for $DOMAIN
+#   sudo SSH_DOMAIN=ssh.cleanandcare.live bash .../tunnel.sh   # also reach SSH from anywhere
+#
+# SSH_DOMAIN adds an SSH route through the same tunnel (no router port opened). Protect it with a
+# Cloudflare Access application (email login, browser-rendered SSH) before using it.
 #
 # Needs: the domain's zone (cleanandcare.live) in your Cloudflare account.
 set -euo pipefail
@@ -73,6 +77,16 @@ if ! cloudflared tunnel route dns "${dns_args[@]}" "$TUNNEL_NAME" "$DOMAIN"; the
   die "ตั้ง DNS ไม่สำเร็จ ถ้ามี record $DOMAIN อยู่แล้วให้ลบใน Cloudflare หรือรันใหม่ด้วย OVERWRITE_DNS=1" \
     "DNS routing failed; if $DOMAIN already has a record, delete it in Cloudflare or rerun with OVERWRITE_DNS=1"
 fi
+SSH_DOMAIN="${SSH_DOMAIN:-}"
+ssh_ingress=""
+if [ -n "$SSH_DOMAIN" ]; then
+  say "ตั้ง DNS $SSH_DOMAIN สำหรับ SSH" "Routing DNS $SSH_DOMAIN (SSH) to the tunnel"
+  cloudflared tunnel route dns "${dns_args[@]}" "$TUNNEL_NAME" "$SSH_DOMAIN" ||
+    die "ตั้ง DNS $SSH_DOMAIN ไม่สำเร็จ" "DNS routing for $SSH_DOMAIN failed"
+  ssh_ingress="  - hostname: $SSH_DOMAIN
+    service: ssh://localhost:22
+"
+fi
 
 # --- 5. Config ----------------------------------------------------------------------------------
 say "เขียน $CF_DIR/config.yml" "Writing $CF_DIR/config.yml"
@@ -84,7 +98,7 @@ credentials-file: $CRED
 ingress:
   - hostname: $DOMAIN
     service: http://127.0.0.1:$PORT
-  - service: http_status:404
+${ssh_ingress}  - service: http_status:404
 EOF
 cloudflared tunnel --config "$CF_DIR/config.yml.new" ingress validate > /dev/null ||
   die "config.yml ไม่ถูกต้อง" "config.yml failed validation"
