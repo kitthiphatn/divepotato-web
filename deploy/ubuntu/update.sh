@@ -17,6 +17,9 @@ HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 # rewrites this very file, and bash would otherwise read the new version halfway through.
 main() {
 require_root
+# One update at a time: two builds share $APP_DIR/.next and wreck each other
+exec 9> /run/divepotato-update.lock
+flock -n 9 || die "มีการอัปเดตอื่นกำลังทำงานอยู่ รอให้เสร็จก่อน" "Another update is already running; wait for it"
 [ -d "$APP_DIR/.git" ] || die "ไม่พบโค้ดที่ $APP_DIR ให้รัน install.sh ก่อน" "No checkout at $APP_DIR; run install.sh first"
 
 BRANCH="${BRANCH:-$(as_app git -C "$APP_DIR" rev-parse --abbrev-ref HEAD)}"

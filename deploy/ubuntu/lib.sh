@@ -103,10 +103,20 @@ build_release() {
   rm -f "$tmpdb"*
 
   # Package the standalone server the same way the Lomprayah release build does
-  as_app mkdir -p "$rel.partial"
-  as_app cp -a "$APP_DIR/.next/standalone/." "$rel.partial/"
-  as_app cp -a "$APP_DIR/.next/static" "$rel.partial/.next/static"
-  if [ -d "$APP_DIR/public" ]; then as_app cp -a "$APP_DIR/public" "$rel.partial/public"; fi
+  # Runs inside $(...), where set -e does not apply: every step must fail loudly on its own,
+  # or a half-built release gets switched in
+  [ -f "$APP_DIR/.next/standalone/server.js" ] ||
+    die "build ไม่ครบ (ไม่มี .next/standalone) เว็บเดิมยังทำงานอยู่" \
+      "Build output incomplete (no .next/standalone); the running site was not changed"
+  as_app mkdir -p "$rel.partial" &&
+    as_app cp -a "$APP_DIR/.next/standalone/." "$rel.partial/" &&
+    as_app cp -a "$APP_DIR/.next/static" "$rel.partial/.next/static" ||
+    die "คัดลอกไฟล์ build ไม่สำเร็จ เว็บเดิมยังทำงานอยู่" \
+      "Copying the build failed; the running site was not changed"
+  if [ -d "$APP_DIR/public" ]; then
+    as_app cp -a "$APP_DIR/public" "$rel.partial/public" ||
+      die "คัดลอก public ไม่สำเร็จ" "Copying public/ failed"
+  fi
   # Settings come from the systemd EnvironmentFile; keep no copy of the secrets in the release
   rm -f "$rel.partial"/.env*
   as_app git -C "$APP_DIR" rev-parse HEAD > "$rel.partial/RELEASE" 2> /dev/null || true
