@@ -93,6 +93,16 @@ build_release() {
   (cd "$APP_DIR" && as_app npm ci --include=dev --no-audit --no-fund) >&2 ||
     die "npm ci ไม่สำเร็จ เว็บเดิมยังทำงานอยู่" "npm ci failed; the running site was not changed"
 
+  # Migrate the throwaway database once, up front: otherwise every parallel build worker runs the
+  # migrations on the same fresh file at once and they fail with SQLITE_BUSY (database is locked)
+  say "เตรียมฐานข้อมูลชั่วคราวสำหรับ build" "Preparing the build database" >&2
+  if ! (cd "$APP_DIR" && as_app env DATABASE_URL="file:$tmpdb" PAYLOAD_SECRET=build-only \
+    NODE_ENV=production npm run payload migrate) >&2; then
+    rm -f "$tmpdb"*
+    die "เตรียมฐานข้อมูลสำหรับ build ไม่สำเร็จ เว็บเดิมยังทำงานอยู่" \
+      "Preparing the build database failed; the running site was not changed"
+  fi
+
   say "build เว็บ (ใช้เวลาหลายนาที)..." "Building the site (takes several minutes)..." >&2
   if ! (cd "$APP_DIR" && as_app env DATABASE_URL="file:$tmpdb" \
     NEXT_PUBLIC_SERVER_URL="$public_url" NEXT_TELEMETRY_DISABLED=1 npm run build) >&2; then
