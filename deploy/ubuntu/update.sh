@@ -17,6 +17,8 @@ HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 # rewrites this very file, and bash would otherwise read the new version halfway through.
 main() {
 require_root
+# Steps run as the app user, who often can't enter the caller's folder (e.g. /home/ccare)
+cd /
 # One update at a time: two builds share $APP_DIR/.next and wreck each other
 exec 9> /run/divepotato-update.lock
 flock -n 9 || die "มีการอัปเดตอื่นกำลังทำงานอยู่ รอให้เสร็จก่อน" "Another update is already running; wait for it"
