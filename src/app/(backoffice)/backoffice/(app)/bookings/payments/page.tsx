@@ -20,7 +20,7 @@ export default async function PaymentsPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('bookings.manage')
   const { L } = s
   const sp = await searchParams
   const status = STATUSES.includes(sp.status ?? '') ? sp.status! : ''

@@ -13,7 +13,7 @@ import { SERVICE_ICON_KEYS, type ServiceIcon } from '../website'
 import { actionUser, errorMessage, isSession, type ActionResult } from '../server'
 
 type Pair = { th: string; en: string }
-const CONTENT = ['admin', 'editor'] as const
+const CONTENT = 'website' as const
 const opt = (v: string | null | undefined) => (v ?? '').trim() || null
 const both = (p: Pair) => p.th.trim() || p.en.trim()
 
@@ -57,7 +57,7 @@ const URL_KEYS = [
 ] as const
 
 export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   const ga = v.analyticsId.trim()
@@ -149,7 +149,7 @@ export type HomeSectionsInput = {
 }
 
 export async function saveHomeSectionsAction(v: HomeSectionsInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (v.services.length > 6)
@@ -213,7 +213,7 @@ export type AboutInput = {
 }
 
 export async function saveAboutAction(v: AboutInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (v.stats.length > 6)
@@ -313,7 +313,7 @@ const fromShopTime = (v: string) =>
   LOCAL_DT.test(v) ? new Date(`${v}:00+07:00`).toISOString() : null
 
 export async function savePopupAction(v: PopupInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (v.slides.length > 10)
@@ -392,7 +392,7 @@ export async function savePopupAction(v: PopupInput): Promise<ActionResult> {
 export type CookieInput = { message: Pair; policyUrl: string }
 
 export async function saveCookieAction(v: CookieInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   try {

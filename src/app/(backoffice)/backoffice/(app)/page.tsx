@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
 
 import {
   BALANCE_DAYS,
@@ -41,13 +40,13 @@ type Todo = {
 }
 
 export default async function TodayPage() {
-  const s = await requireUser(['admin', 'staff', 'guide'])
-  const { L, lang, role } = s
-  if (role === 'editor') redirect(`${BO}/trips`)
+  const s = await requireUser('bookings.view')
+  const { L, lang } = s
   const today = todayYmd()
   const tomorrow = addDays(today, 1)
   const in14 = addDays(today, 14)
   const staff = canBookings(s)
+  const shopOrders = s.can('orders')
 
   const deps = await findDepartures(s, {
     and: [
@@ -162,7 +161,7 @@ export default async function TodayPage() {
       })
     }
   }
-  if (staff) {
+  if (shopOrders) {
     // Shop orders that need a person: slips to check, paid orders to pack and hand over
     const orders = await s.payload.find({
       collection: 'orders',
@@ -192,7 +191,7 @@ export default async function TodayPage() {
       })
     }
   }
-  if (role === 'admin') {
+  if (s.can('products')) {
     const variants = await s.payload.find({
       collection: 'product-variants',
       where: { stock: { less_than_equal: 2 } },

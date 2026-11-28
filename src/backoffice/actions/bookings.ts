@@ -11,7 +11,7 @@ import { money } from '../format'
 import { BO } from '../nav'
 import { actionUser, errorMessage, isSession, type ActionResult, type Session } from '../server'
 
-const STAFF = ['admin', 'staff'] as const
+const STAFF = 'bookings.manage' as const
 type Provider = Payment['provider']
 // What staff can record by hand; online payments (Omise, Stripe, demo) record themselves
 const PROVIDERS: Provider[] = ['cash', 'transfer', 'slip', 'omise']
@@ -58,7 +58,7 @@ function withEvent(s: Session, b: Booking, event: string, note?: string) {
 }
 
 async function run(fn: (s: Session) => Promise<ActionResult>): Promise<ActionResult> {
-  const s = await actionUser([...STAFF])
+  const s = await actionUser(STAFF)
   if (!isSession(s)) return s
   try {
     const res = await fn(s)

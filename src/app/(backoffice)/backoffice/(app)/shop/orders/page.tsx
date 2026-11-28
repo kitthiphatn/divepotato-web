@@ -16,7 +16,7 @@ export default async function OrdersPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('orders')
   const sp = await searchParams
   // No background job: unpaid orders past their hold are marked expired when staff open the list
   await expireStaleOrders(s.payload)
@@ -27,7 +27,7 @@ export default async function OrdersPage({
       key={`${sp.open ?? ''}|${sp.status ?? ''}`}
       lang={s.lang}
       orders={orders}
-      tabs={shopTabs(s.L, s.role, 'orders')}
+      tabs={shopTabs(s.L, s, 'orders')}
       initial={{
         open: open && orders.some((o) => o.id === open) ? open : null,
         status: CHIP_KEYS.includes(sp.status ?? '') ? sp.status! : 'all',

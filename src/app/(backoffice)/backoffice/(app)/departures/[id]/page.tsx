@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: 'รอบออกเดินทา
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 
 export default async function DeparturePage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireUser(['admin', 'staff', 'guide'])
+  const s = await requireUser(['bookings.view', 'departures.edit', 'departures.create'])
   const { L, lang } = s
   const { id } = await params
   if (!/^\d+$/.test(id)) notFound()

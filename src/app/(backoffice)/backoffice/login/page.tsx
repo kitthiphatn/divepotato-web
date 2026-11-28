@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
-import { roleOf } from '@/access/roles'
 import { translator } from '@/backoffice/i18n'
-import { homeFor } from '@/backoffice/nav'
-import { currentUser, getLang } from '@/backoffice/server'
+import { homeFor, navFor } from '@/backoffice/nav'
+import { currentUser, getLang, sessionFor } from '@/backoffice/server'
 import { LoginForm } from '@/backoffice/ui/LoginForm'
 import { LangSeg } from '@/backoffice/ui/Shell'
 
@@ -16,8 +15,9 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; error?: string }>
 }) {
   const [{ user }, lang, sp] = await Promise.all([currentUser(), getLang(), searchParams])
-  const role = roleOf(user)
-  if (user && role) redirect(homeFor(role))
+  // Signed in with a role that has at least one screen: go there instead of the login form
+  const session = await sessionFor(user)
+  if (session && navFor(session).length) redirect(homeFor(session))
   const L = translator(lang)
 
   return (

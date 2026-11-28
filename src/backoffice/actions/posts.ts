@@ -32,7 +32,7 @@ export type PostInput = {
 const LIMITS = { excerpt: 240, seoTitle: 70, seoDescription: 170 }
 
 export async function savePostAction(v: PostInput): Promise<ActionResult> {
-  const s = await actionUser(['admin', 'editor'])
+  const s = await actionUser('website')
   if (!isSession(s)) return s
   const { L } = s
   const titleTh = v.title.th.trim() || v.title.en.trim()

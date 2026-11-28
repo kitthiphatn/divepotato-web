@@ -19,7 +19,7 @@ export default async function TripEditPage({
 }: {
   params: Promise<{ kind: string; id: string }>
 }) {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('catalog')
   const { kind, id } = await params
   if (kind !== 'trip' && kind !== 'course') notFound()
   if (id !== 'new' && !/^\d+$/.test(id)) notFound()

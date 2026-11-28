@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'ใบรายชื่อ · Manif
 
 // Printable passenger manifest (A4 landscape); bilingual like the prototype
 export default async function ManifestPage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireUser(['admin', 'staff', 'guide'])
+  const s = await requireUser(['bookings.view', 'departures.edit', 'departures.create'])
   const { L } = s
   const { id } = await params
   if (!/^\d+$/.test(id)) notFound()

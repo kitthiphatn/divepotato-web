@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'อุปกรณ์ให้เช
 
 // /backoffice/shop/rentals: gear hired out per day, with stock
 export default async function RentalsPage() {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('products')
   const { L } = s
   const opts = {
     pagination: false as const,
@@ -42,8 +42,8 @@ export default async function RentalsPage() {
           </p>
         </div>
       </div>
-      <SubTabs items={shopTabs(L, s.role, 'rentals')} />
-      <RentalsManager lang={s.lang} items={items} canDelete={s.role === 'admin'} />
+      <SubTabs items={shopTabs(L, s, 'rentals')} />
+      <RentalsManager lang={s.lang} items={items} canDelete={s.can('delete')} />
     </>
   )
 }

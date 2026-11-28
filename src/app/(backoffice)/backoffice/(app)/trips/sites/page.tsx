@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'จุดดำน้ำ · Dive sit
 
 // /backoffice/trips/sites: the dive sites trips link to
 export default async function DiveSitesPage() {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('catalog')
   const { L } = s
   const loc = (locale: 'th' | 'en') => ({ locale, fallbackLocale: false as const, depth: 0 })
   const opts = { pagination: false as const, sort: 'name', ...s.as }

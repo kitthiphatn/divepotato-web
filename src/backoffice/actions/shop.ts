@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { relId } from '../data'
 import { SLUG_RE, slugify } from '../format'
 import { BO } from '../nav'
-import { actionUser, errorMessage, isSession, type ActionResult } from '../server'
+import { actionUser, deleteDenied, errorMessage, isSession, type ActionResult } from '../server'
 import { PRODUCT_CATEGORIES, type ProductCategory } from '../shop'
 
 type Pair = { th: string; en: string }
@@ -30,7 +30,7 @@ export type ProductInput = {
 }
 
 export async function setStockAction(variantId: number, stock: number): Promise<ActionResult> {
-  const s = await actionUser(['admin', 'editor'])
+  const s = await actionUser('products')
   if (!isSession(s)) return s
   const n = Math.round(Number(stock))
   if (!Number.isFinite(n) || n < 0 || n > 9999)
@@ -52,7 +52,7 @@ export async function setStockAction(variantId: number, stock: number): Promise<
 // Saves the product in Thai then English, then brings its variants in line with the table:
 // removed rows are deleted, edited rows updated and new rows created.
 export async function saveProductAction(v: ProductInput): Promise<ActionResult> {
-  const s = await actionUser(['admin', 'editor'])
+  const s = await actionUser('products')
   if (!isSession(s)) return s
   const { L } = s
   const titleTh = v.title.th.trim() || v.title.en.trim()
@@ -177,10 +177,12 @@ export async function saveProductAction(v: ProductInput): Promise<ActionResult> 
   }
 }
 
-// Admins only: removes the product and its variants
+// Needs the products and delete permissions: removes the product and its variants
 export async function deleteProductAction(id: number): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('products')
   if (!isSession(s)) return s
+  const denied = deleteDenied(s)
+  if (denied) return denied
   const { L } = s
   try {
     const variants = await s.payload.find({

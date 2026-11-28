@@ -14,7 +14,7 @@ import { CustomerNote } from '@/backoffice/ui/Customers'
 export const metadata: Metadata = { title: 'ลูกค้า · Customer' }
 
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('customers')
   const { L, lang } = s
   const { id } = await params
   if (!/^\d+$/.test(id)) notFound()

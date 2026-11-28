@@ -14,9 +14,9 @@ import { ShopGrid, type ProductVM } from '@/backoffice/ui/Shop'
 export const metadata: Metadata = { title: 'ร้านค้า · Shop' }
 
 export default async function ShopPage() {
-  const s = await requireUser(['admin', 'editor', 'staff'])
+  const s = await requireUser(['products', 'orders'])
   // Staff work with orders only
-  if (s.role === 'staff') redirect(`${BO}/shop/orders`)
+  if (!s.can('products')) redirect(`${BO}/shop/orders`)
   const { L } = s
   const [products, variants] = await Promise.all([
     s.payload.find({
@@ -76,7 +76,7 @@ export default async function ShopPage() {
           </Link>
         </div>
       </div>
-      <SubTabs items={shopTabs(L, s.role, 'products')} />
+      <SubTabs items={shopTabs(L, s, 'products')} />
       <div className="sumchips" style={{ marginBottom: 18 }}>
         <span className="pill st-review">
           {L('ใกล้หมด', 'Low')} {low} {L('ไซซ์', 'sizes')}

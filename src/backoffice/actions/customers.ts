@@ -19,7 +19,7 @@ export type CustomerInput = {
 const opt = (v: string) => v.trim() || null
 
 export async function saveCustomerAction(v: CustomerInput): Promise<ActionResult> {
-  const s = await actionUser(['admin', 'staff'])
+  const s = await actionUser('customers')
   if (!isSession(s)) return s
   const { L } = s
   const name = v.name.trim()
@@ -54,7 +54,7 @@ export async function saveCustomerAction(v: CustomerInput): Promise<ActionResult
 }
 
 export async function saveCustomerNoteAction(id: number, notes: string): Promise<ActionResult> {
-  const s = await actionUser(['admin', 'staff'])
+  const s = await actionUser('customers')
   if (!isSession(s)) return s
   try {
     await s.payload.update({

@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 // GET /backoffice/shop/orders/export?status=<chip>&q=<search>: the rows of the orders list
 // with the same filter, as CSV (same roles and access rules as the list)
 export async function GET(req: Request) {
-  const s = await routeUser(['admin', 'staff'])
+  const s = await routeUser('orders')
   if (s instanceof Response) return s
   const sp = new URL(req.url).searchParams
   const chip = ORDER_CHIP_KEYS.includes(sp.get('status') ?? '') ? sp.get('status')! : 'all'

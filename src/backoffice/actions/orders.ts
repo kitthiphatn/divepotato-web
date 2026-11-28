@@ -10,7 +10,7 @@ import { money } from '../format'
 import { BO } from '../nav'
 import { actionUser, errorMessage, isSession, type ActionResult, type Session } from '../server'
 
-const STAFF = ['admin', 'staff'] as const
+const STAFF = 'orders' as const
 const CLOSED: Order['status'][] = ['cancelled', 'refunded', 'expired']
 const isPendingSlip = (p: Payment) => p.status === 'pending' && p.provider === 'slip'
 
@@ -49,7 +49,7 @@ function withEvent(s: Session, o: Order, event: string, note?: string) {
 }
 
 async function run(fn: (s: Session) => Promise<ActionResult>): Promise<ActionResult> {
-  const s = await actionUser([...STAFF])
+  const s = await actionUser(STAFF)
   if (!isSession(s)) return s
   try {
     const res = await fn(s)

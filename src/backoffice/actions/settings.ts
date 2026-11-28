@@ -6,7 +6,15 @@ import { revalidatePath } from 'next/cache'
 
 import { PAY_METHODS, PROVIDERS, type PayMethod, type ProviderId } from '@/lib/payments/types'
 import { isValidUsername, normalizeUsername, USERNAME_MAX } from '@/lib/username'
-import type { User } from '@/payload-types'
+import {
+  allRoles,
+  BUILT_IN_KEYS,
+  clearRolesCache,
+  isPerm,
+  loadRoles,
+  type RoleDef,
+} from '@/access/permissions'
+import { ADMIN } from '@/access/roles'
 
 import { BO } from '../nav'
 import { textToLexical } from '../richtext'
@@ -34,7 +42,7 @@ export type SettingsInput = {
 const opt = (v: string) => v.trim() || null
 
 export async function saveSettingsAction(v: SettingsInput): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('admin')
   if (!isSession(s)) return s
   const { L } = s
   const depositPct = Math.round(Number(v.depositPct))
@@ -102,24 +110,24 @@ export async function saveSettingsAction(v: SettingsInput): Promise<ActionResult
   }
 }
 
-const ROLES: User['role'][] = ['admin', 'editor', 'staff', 'guide']
+const roleKeys = async (s: Session) => (await allRoles(s.payload)).map((r) => r.key)
 
 export async function setRoleAction(userId: number, role: string): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('admin')
   if (!isSession(s)) return s
   const { L } = s
-  if (!ROLES.includes(role as User['role']))
-    return { ok: false, message: L('สิทธิ์ไม่ถูกต้อง', 'Invalid role') }
+  if (!(await roleKeys(s)).includes(role))
+    return { ok: false, message: L('ไม่มีบทบาทนี้', 'Unknown role') }
   if (userId === s.user.id)
     return {
       ok: false,
-      message: L('เปลี่ยนสิทธิ์ของตัวเองไม่ได้', "You can't change your own role"),
+      message: L('เปลี่ยนบทบาทของตัวเองไม่ได้', "You can't change your own role"),
     }
   try {
     const u = await s.payload.update({
       collection: 'users',
       id: userId,
-      data: { role: role as User['role'] },
+      data: { role },
       depth: 0,
       ...s.as,
     })
@@ -127,7 +135,7 @@ export async function setRoleAction(userId: number, role: string): Promise<Actio
     return {
       ok: true,
       message: L(
-        `เปลี่ยนสิทธิ์ของ ${u.name || u.email} แล้ว`,
+        `เปลี่ยนบทบาทของ ${u.name || u.email} แล้ว`,
         `Role updated for ${u.name || u.email}`,
       ),
     }
@@ -169,7 +177,7 @@ async function usernameProblem(s: Session, username: string, exceptId?: number) 
 
 // Admins add a team member with a temporary password (shared with them in person or on LINE)
 export async function createStaffAction(v: StaffInput): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('admin')
   if (!isSession(s)) return s
   const { L } = s
   const name = v.name.trim()
@@ -177,8 +185,8 @@ export async function createStaffAction(v: StaffInput): Promise<ActionResult> {
   const username = normalizeUsername(v.username)
   if (!name) return { ok: false, message: L('ใส่ชื่อ', 'Enter a name') }
   if (!EMAIL_RE.test(email)) return { ok: false, message: L('อีเมลไม่ถูกต้อง', 'Invalid email') }
-  if (!ROLES.includes(v.role as User['role']))
-    return { ok: false, message: L('เลือกสิทธิ์', 'Pick a role') }
+  if (!(await roleKeys(s)).includes(v.role))
+    return { ok: false, message: L('เลือกบทบาท', 'Pick a role') }
   if (v.password.length < 8)
     return {
       ok: false,
@@ -196,7 +204,7 @@ export async function createStaffAction(v: StaffInput): Promise<ActionResult> {
     if (problem) return { ok: false, message: problem }
     const u = await s.payload.create({
       collection: 'users',
-      data: { name, email, username, role: v.role as User['role'], password: v.password },
+      data: { name, email, username, role: v.role, password: v.password },
       depth: 0,
       ...s.as,
     })
@@ -213,7 +221,7 @@ export async function createStaffAction(v: StaffInput): Promise<ActionResult> {
 
 // Admins rename an account's username (the email stays as it is and still works to sign in)
 export async function setUsernameAction(userId: number, value: string): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('admin')
   if (!isSession(s)) return s
   const { L } = s
   const username = normalizeUsername(value)
@@ -242,7 +250,7 @@ export async function setUsernameAction(userId: number, value: string): Promise<
 
 // Admins set a new temporary password for someone who forgot theirs
 export async function setPasswordAction(userId: number, password: string): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('admin')
   if (!isSession(s)) return s
   const { L } = s
   if (password.length < 8)
@@ -265,6 +273,78 @@ export async function setPasswordAction(userId: number, password: string): Promi
         `New password set for ${u.name || u.email}`,
       ),
     }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err, L) }
+  }
+}
+
+export type RoleInput = { key: string; th: string; en: string; perms: string[]; isNew?: boolean }
+
+// A role key from its English (or Thai) name: "Front desk" -> "front-desk"
+const keyFrom = (v: RoleInput) => {
+  const base = (v.en || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return /^[a-z]/.test(base) ? base.slice(0, 24) : `role-${Date.now().toString(36)}`
+}
+
+// Admins save the whole roles table from /backoffice/settings/roles: names and ticked permissions
+// of every non-admin role, new roles, and removed custom roles (only when nobody has them)
+export async function saveRolesAction(input: RoleInput[]): Promise<ActionResult> {
+  const s = await actionUser(ADMIN)
+  if (!isSession(s)) return s
+  const { L } = s
+  const before = await loadRoles(s.payload)
+  const out: RoleDef[] = []
+  const keys = new Set<string>([ADMIN])
+  for (const r of input) {
+    const th = r.th.trim()
+    const en = r.en.trim()
+    if (!th && !en)
+      return { ok: false, message: L('ตั้งชื่อบทบาทให้ครบ', 'Give every role a name') }
+    let key = r.isNew ? keyFrom(r) : r.key
+    if (r.isNew) {
+      let n = 2
+      const base = key
+      while (keys.has(key) || before.some((b) => b.key === key)) key = `${base}-${n++}`
+    } else if (!before.some((b) => b.key === key)) {
+      return {
+        ok: false,
+        message: L(
+          'ข้อมูลบทบาทเปลี่ยนไปแล้ว รีเฟรชหน้าแล้วลองใหม่',
+          'Roles changed, reload and try again',
+        ),
+      }
+    }
+    if (keys.has(key)) continue
+    keys.add(key)
+    out.push({ key, th: th || en, en: en || th, perms: r.perms.filter(isPerm) })
+  }
+  // Built-in roles can't be removed; a custom role can only go when no account uses it
+  const removed = before.filter((b) => !keys.has(b.key))
+  for (const r of removed) {
+    if (BUILT_IN_KEYS.includes(r.key))
+      return { ok: false, message: L('ลบบทบาทตั้งต้นไม่ได้', "Built-in roles can't be removed") }
+    const used = await s.payload.count({
+      collection: 'users',
+      where: { role: { equals: r.key } },
+      ...s.as,
+    })
+    if (used.totalDocs)
+      return {
+        ok: false,
+        message: L(
+          `ยังมีทีมงาน ${used.totalDocs} คนใช้บทบาท "${r.th}" อยู่ เปลี่ยนบทบาทของเขาก่อนแล้วค่อยลบ`,
+          `${used.totalDocs} team member(s) still have "${r.en}". Change their role first`,
+        ),
+      }
+  }
+  try {
+    await s.payload.updateGlobal({ slug: 'role-settings', data: { roles: out }, depth: 0, ...s.as })
+    clearRolesCache()
+    revalidatePath(BO, 'layout')
+    return { ok: true, message: L('บันทึกบทบาทและสิทธิ์แล้ว', 'Roles and permissions saved') }
   } catch (err) {
     return { ok: false, message: errorMessage(err, L) }
   }

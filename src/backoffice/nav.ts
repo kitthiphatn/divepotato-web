@@ -1,4 +1,15 @@
-import type { Role } from '@/access/roles'
+import type { Perm } from '@/access/permissions'
+import { ADMIN } from '@/access/roles'
+
+// What a screen or action needs: a permission, any of several, or the admin role
+export type Need = Perm | Perm[] | typeof ADMIN
+export type Can = { isAdmin: boolean; can: (perm: Perm) => boolean }
+
+export const meets = (s: Can, need?: Need) => {
+  if (!need || s.isAdmin) return true
+  if (need === ADMIN) return false
+  return (Array.isArray(need) ? need : [need]).some((p) => s.can(p))
+}
 
 export const BO = '/backoffice'
 
@@ -13,10 +24,10 @@ export type NavItem = {
   en: string
   short?: readonly [string, string]
   group: 0 | 1 | 2
-  roles: Role[]
+  need: Need
 }
 
-// Left nav as in the prototype. Each item lists the roles whose access rules let them use it.
+// Left nav as in the prototype. Each item names the permission(s) that let a role use it.
 export const NAV: NavItem[] = [
   {
     key: 'today',
@@ -25,7 +36,7 @@ export const NAV: NavItem[] = [
     th: 'วันนี้',
     en: 'Today',
     group: 0,
-    roles: ['admin', 'staff', 'guide'],
+    need: 'bookings.view',
   },
   {
     key: 'bookings',
@@ -34,7 +45,7 @@ export const NAV: NavItem[] = [
     th: 'การจอง',
     en: 'Bookings',
     group: 0,
-    roles: ['admin', 'staff'],
+    need: 'bookings.manage',
   },
   {
     key: 'departures',
@@ -44,7 +55,7 @@ export const NAV: NavItem[] = [
     en: 'Departures',
     short: ['รอบเดินทาง', 'Departures'],
     group: 0,
-    roles: ['admin', 'staff', 'guide'],
+    need: ['bookings.view', 'departures.edit', 'departures.create'],
   },
   {
     key: 'customers',
@@ -53,7 +64,7 @@ export const NAV: NavItem[] = [
     th: 'ลูกค้า',
     en: 'Customers',
     group: 0,
-    roles: ['admin', 'staff'],
+    need: 'customers',
   },
   {
     key: 'trips',
@@ -63,7 +74,7 @@ export const NAV: NavItem[] = [
     en: 'Trips & courses',
     short: ['ทริป/คอร์ส', 'Trips'],
     group: 1,
-    roles: ['admin', 'editor'],
+    need: 'catalog',
   },
   {
     key: 'website',
@@ -73,7 +84,7 @@ export const NAV: NavItem[] = [
     en: 'Website',
     short: ['เว็บไซต์', 'Website'],
     group: 1,
-    roles: ['admin', 'editor'],
+    need: 'website',
   },
   {
     key: 'shop',
@@ -82,8 +93,8 @@ export const NAV: NavItem[] = [
     th: 'ร้านค้า',
     en: 'Shop',
     group: 1,
-    // Staff only see the orders tab; products and rentals are content (admin, editor)
-    roles: ['admin', 'editor', 'staff'],
+    // Orders, products and rental gear are separate tabs, each behind its own permission
+    need: ['orders', 'products'],
   },
   {
     key: 'settings',
@@ -92,7 +103,7 @@ export const NAV: NavItem[] = [
     th: 'ตั้งค่า',
     en: 'Settings',
     group: 2,
-    roles: ['admin'],
+    need: ADMIN,
   },
 ]
 
@@ -111,10 +122,11 @@ export const WEB_TABS = [
 ] as const
 export type WebTab = (typeof WEB_TABS)[number]
 
-export const navFor = (role: Role) => NAV.filter((n) => n.roles.includes(role))
+export const navFor = (s: Can) => NAV.filter((n) => meets(s, n.need))
 
-// Where a role lands after signing in (editors have no Today screen: they can't read bookings)
-export const homeFor = (role: Role) => (role === 'editor' ? `${BO}/trips` : BO)
+// Where a role lands after signing in: Today when it can see bookings, else its first screen.
+// A role with nothing ticked has no screen, so it goes back to the login page with a message.
+export const homeFor = (s: Can) => navFor(s)[0]?.href ?? `${BO}/login?error=role`
 
 export function navKeyOf(pathname: string): NavKey {
   const seg = pathname.replace(/^\/backoffice\/?/, '').split('/')[0]

@@ -26,7 +26,7 @@ export default async function WebsitePage({
 }: {
   searchParams: Promise<{ tab?: string }>
 }) {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('website')
   const sp = await searchParams
   const tab: WebTab = WEB_TABS.find((t) => t === sp.tab) ?? 'slides'
 
@@ -310,5 +310,5 @@ async function MediaTab({ s }: { s: Session }) {
       height: m.height ?? null,
       createdAt: m.createdAt,
     }))
-  return <MediaLibrary lang={s.lang} items={items} canDelete={s.role === 'admin'} />
+  return <MediaLibrary lang={s.lang} items={items} canDelete={s.can('delete')} />
 }

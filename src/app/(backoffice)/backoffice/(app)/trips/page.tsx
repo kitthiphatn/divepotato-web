@@ -34,7 +34,7 @@ export default async function TripsPage({
 }: {
   searchParams: Promise<{ cat?: string }>
 }) {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('catalog')
   const { L, lang } = s
   const sp = await searchParams
   const cat = (CATS as readonly string[]).includes(sp.cat ?? '') ? sp.cat! : 'all'
@@ -45,9 +45,10 @@ export default async function TripsPage({
     s.payload.find({ collection: 'courses', sort: 'price', ...opts }),
     bookingDefaults(s),
   ])
-  // Next departure per trip/course: departures are readable by admins only among these roles
+  // Next departure per trip/course, for roles that can also read departures
+  const seesDepartures = s.can('bookings.view') || s.can('departures.edit') || s.can('departures.create')
   const next = new Map<string, string>()
-  if (s.role === 'admin') {
+  if (seesDepartures) {
     const deps = await s.payload.find({
       collection: 'departures',
       where: { startDate: { greater_than_equal: `${today}T00:00:00+07:00` } },
@@ -176,7 +177,7 @@ export default async function TripsPage({
                     {L('มัดจำ', 'Deposit')} {t.depositPct}%
                   </small>
                 </span>
-                {s.role === 'admin' && (
+                {seesDepartures && (
                   <span className="nx">
                     {t.next ? (
                       <>

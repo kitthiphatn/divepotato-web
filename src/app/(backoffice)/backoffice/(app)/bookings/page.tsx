@@ -21,7 +21,7 @@ export default async function BookingsPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('bookings.manage')
   const sp = await searchParams
   const today = todayYmd()
   // No background job: holds that ran out are marked expired whenever staff open the list

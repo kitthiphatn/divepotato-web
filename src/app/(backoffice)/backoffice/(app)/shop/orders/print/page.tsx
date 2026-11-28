@@ -28,7 +28,7 @@ export default async function OrdersPrintPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('orders')
   const { L, lang } = s
   const sp = await searchParams
   const chip = ORDER_CHIP_KEYS.includes(sp.status ?? '') ? sp.status! : 'all'

@@ -10,7 +10,7 @@ import { CustomerForm } from '@/backoffice/ui/Customers'
 export const metadata: Metadata = { title: 'แก้ไขลูกค้า · Edit customer' }
 
 export default async function EditCustomerPage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('customers')
   const { L } = s
   const { id } = await params
   if (!/^\d+$/.test(id)) notFound()

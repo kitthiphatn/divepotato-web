@@ -26,7 +26,7 @@ export default async function BookingsPrintPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('bookings.manage')
   const { L, lang } = s
   const sp = await searchParams
   const chip = BOOKING_CHIP_KEYS.includes(sp.status ?? '') ? sp.status! : 'all'

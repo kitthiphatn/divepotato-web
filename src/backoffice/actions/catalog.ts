@@ -34,7 +34,7 @@ export type OfferingInput = {
 }
 
 export async function saveOfferingAction(v: OfferingInput): Promise<ActionResult> {
-  const s = await actionUser(['admin', 'editor'])
+  const s = await actionUser('catalog')
   if (!isSession(s)) return s
   const { L } = s
   const titleTh = v.title.th.trim() || v.title.en.trim()

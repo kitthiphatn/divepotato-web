@@ -12,7 +12,7 @@ import { DepartureForm } from '@/backoffice/ui/DepartureForm'
 export const metadata: Metadata = { title: 'แก้ไขรอบ · Edit departure' }
 
 export default async function EditDeparturePage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('departures.edit')
   const { L } = s
   const { id } = await params
   if (!/^\d+$/.test(id)) notFound()

@@ -6,9 +6,10 @@ import { Shell } from '@/backoffice/ui/Shell'
 
 // Signed-in backoffice: left nav (desktop), icon rail (tablet), tab bar + "more" sheet (phone)
 export default async function BackofficeAppLayout({ children }: { children: ReactNode }) {
-  const { payload, user, role, lang, as } = await requireUser()
+  const s = await requireUser()
+  const { payload, user, lang, as } = s
   const theme = await getTheme()
-  const nav = navFor(role)
+  const nav = navFor(s)
   const counts: Record<string, number> = {}
   if (nav.some((n) => n.key === 'bookings')) {
     const review = await payload.count({
@@ -18,7 +19,7 @@ export default async function BackofficeAppLayout({ children }: { children: Reac
     })
     counts.bookings = review.totalDocs
   }
-  if (role === 'admin' || role === 'staff') {
+  if (s.can('orders')) {
     // New shop orders waiting for staff: a slip to check or paid and not packed yet
     const orders = await payload.count({
       collection: 'orders',
@@ -31,7 +32,12 @@ export default async function BackofficeAppLayout({ children }: { children: Reac
     <Shell
       nav={nav}
       counts={counts}
-      user={{ name: user.name || user.email, email: user.email, role }}
+      user={{
+        name: user.name || user.email,
+        email: user.email,
+        role: s.role,
+        roleName: [s.roleInfo.th, s.roleInfo.en],
+      }}
       lang={lang}
       theme={theme}
     >

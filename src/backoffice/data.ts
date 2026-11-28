@@ -30,8 +30,8 @@ export const mediaUrl = (m: Rel<Media>) => obj(m)?.url ?? null
 // Today and the booking panel use this shop rule for display only.
 export const BALANCE_DAYS = 7
 
-export const canBookings = (s: Session) => s.role === 'admin' || s.role === 'staff'
-export const canContent = (s: Session) => s.role === 'admin' || s.role === 'editor'
+// Money, payments and contact details are for roles that manage bookings
+export const canBookings = (s: Session) => s.can('bookings.manage')
 
 export type DepartureVM = {
   id: number

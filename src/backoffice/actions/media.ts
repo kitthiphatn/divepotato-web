@@ -4,7 +4,7 @@
 // signed-in user, so the Media collection's own config (storage folder, MEDIA_DIR, sharp) applies.
 import type { MediaItem } from '../data'
 import { mediaUrl } from '../data'
-import { actionUser, errorMessage, isSession, type ActionResult } from '../server'
+import { actionUser, deleteDenied, errorMessage, isSession, type ActionResult } from '../server'
 
 export type UploadResult = ActionResult & { item?: MediaItem }
 
@@ -13,7 +13,7 @@ const MAX_BYTES = 10 * 1024 * 1024
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
 
 export async function uploadMediaAction(form: FormData): Promise<UploadResult> {
-  const s = await actionUser(['admin', 'editor'])
+  const s = await actionUser('website')
   if (!isSession(s)) return s
   const { L } = s
   const file = form.get('file')
@@ -74,7 +74,7 @@ export async function updateMediaAltAction(
   altTh: string,
   altEn: string,
 ): Promise<ActionResult> {
-  const s = await actionUser(['admin', 'editor'])
+  const s = await actionUser('website')
   if (!isSession(s)) return s
   const { L } = s
   const th = altTh.trim()
@@ -109,7 +109,7 @@ export type UsageResult = ActionResult & { uses?: MediaUse[] }
 // Where a photo is still used: fields that point at Media in collections and globals. Photos
 // placed inside rich text bodies (articles, trip descriptions, About) are not checked.
 export async function mediaUsageAction(id: number): Promise<UsageResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('website')
   if (!isSession(s)) return s
   const { L } = s
   const uses: MediaUse[] = []
@@ -217,10 +217,12 @@ export async function mediaUsageAction(id: number): Promise<UsageResult> {
   }
 }
 
-// Deleting a photo is for admins only (the Media collection itself also allows editors)
+// Deleting a photo needs the website and delete permissions
 export async function deleteMediaAction(id: number): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('website')
   if (!isSession(s)) return s
+  const denied = deleteDenied(s)
+  if (denied) return denied
   try {
     await s.payload.delete({ collection: 'media', id, ...s.as })
     return { ok: true, id, message: s.L('ลบรูปแล้ว', 'Photo deleted') }

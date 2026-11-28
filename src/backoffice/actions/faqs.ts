@@ -17,10 +17,10 @@ export type FaqInput = {
   order: number
 }
 
-const CONTENT = ['admin', 'editor'] as const
+const CONTENT = 'website' as const
 
 export async function saveFaqAction(v: FaqInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   const qTh = v.question.th.trim() || v.question.en.trim()
@@ -54,7 +54,7 @@ export async function saveFaqAction(v: FaqInput): Promise<ActionResult> {
 }
 
 export async function deleteFaqAction(id: number): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   try {
     await s.payload.delete({ collection: 'faqs', id, ...s.as })
@@ -69,7 +69,7 @@ export async function deleteFaqAction(id: number): Promise<ActionResult> {
 export async function reorderFaqsAction(
   rows: { id: number; order: number }[],
 ): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   try {
     for (const [i, r] of rows.entries()) {
