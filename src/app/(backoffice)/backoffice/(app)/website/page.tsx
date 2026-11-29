@@ -15,6 +15,7 @@ import { HomeSectionsForm } from '@/backoffice/ui/HomeSections'
 import { SiteInfoForm } from '@/backoffice/ui/SiteInfo'
 import { FAQ_CATS, SERVICE_ICON_KEYS } from '@/backoffice/website'
 import { WebsiteEditor, type ArticleRow } from '@/backoffice/ui/Website'
+import { DEFAULT_FONT, isSiteFont } from '@/site/fonts'
 
 export const metadata: Metadata = { title: 'หน้าเว็บไซต์ · Website' }
 
@@ -144,6 +145,7 @@ async function SiteTab({ s }: { s: Session }) {
         },
         footerNote: p(th.footerNote, en.footerNote),
         analyticsId: th.analyticsId ?? '',
+        font: isSiteFont(th.font) ? th.font : DEFAULT_FONT,
       }}
     />
   )

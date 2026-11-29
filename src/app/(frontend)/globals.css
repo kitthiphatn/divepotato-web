@@ -1,5 +1,8 @@
 /* Public site, "design 11" (luxury clean, real photos). Ported from
    design/v2/d11-luxury-signature.html; the inner pages reuse the same tokens and components. */
+@import '@fontsource/anuphan/400.css';
+@import '@fontsource/anuphan/500.css';
+@import '@fontsource/anuphan/600.css';
 @import '@fontsource/ibm-plex-sans-thai/400.css';
 @import '@fontsource/ibm-plex-sans-thai/500.css';
 @import '@fontsource/ibm-plex-sans-thai/600.css';
@@ -14,10 +17,11 @@
   --y: #ffc20e;
   --red: #d92d20;
   --grn: #1e8e3e;
-  /* Inter + Noto Sans Thai in the design file; the self-hosted IBM Plex Sans Thai covers both
-     scripts without a network font request */
-  --f: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  /* Self-hosted, so no network font request. The shop picks the font in the backoffice
+     (src/site/fonts.ts); the layout sets --f on <html> to override this default */
+  --f:
+    'Anuphan', 'IBM Plex Sans Thai', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
   --g: clamp(16px, 4vw, 40px);
   --hh: 64px;
   --top: 0px;

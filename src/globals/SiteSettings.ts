@@ -4,6 +4,7 @@ import { allow } from '../access/permissions'
 import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from '../collections/groups'
 import { revalidateSite } from '../lib/revalidate'
+import { DEFAULT_FONT, SITE_FONTS, SITE_FONT_KEYS } from '../site/fonts'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -30,6 +31,13 @@ export const SiteSettings: GlobalConfig = {
           en: 'Use a transparent PNG or SVG, at least 80px tall.',
         },
       },
+    },
+    {
+      name: 'font',
+      label: { th: 'ฟอนต์ของเว็บไซต์', en: 'Site font' },
+      type: 'select',
+      defaultValue: DEFAULT_FONT,
+      options: SITE_FONT_KEYS.map((k) => ({ label: SITE_FONTS[k].label, value: k })),
     },
     {
       name: 'favicon',

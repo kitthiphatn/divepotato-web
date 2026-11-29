@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from 'react'
 
+import { SITE_FONTS, SITE_FONT_KEYS } from '@/site/fonts'
+
 import { saveSiteSettingsAction, type SiteSettingsInput } from '../actions/site'
 import type { MediaItem } from '../data'
 import { translator, type Lang } from '../i18n'
@@ -278,6 +280,33 @@ export function SiteInfoForm({
                 )}
               </small>
             </label>
+          </Section>
+
+          <Section
+            no={6}
+            title={L('ฟอนต์ของเว็บไซต์', 'Site font')}
+            hint={L(
+              'ใช้กับทุกหน้าของเว็บไซต์ ทุกฟอนต์ในรายการใช้เชิงพาณิชย์ได้ฟรี',
+              'Used on every page of the website. Every font here is free for commercial use',
+            )}
+          >
+            <div className="fontpick" role="radiogroup" aria-label={L('ฟอนต์', 'Font')}>
+              {SITE_FONT_KEYS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={v.font === k}
+                  className={v.font === k ? 'on' : undefined}
+                  style={{ fontFamily: SITE_FONTS[k].stack }}
+                  onClick={() => setV((o) => ({ ...o, font: k }))}
+                >
+                  <b>{SITE_FONTS[k].label}</b>
+                  <span>ดำน้ำเกาะหลีเป๊ะ 3 วัน ฿9,900</span>
+                  <small>Dive Potato · Book your next dive</small>
+                </button>
+              ))}
+            </div>
           </Section>
 
           <div className="savebar">

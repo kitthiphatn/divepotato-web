@@ -1261,6 +1261,7 @@ export interface SiteSetting {
    * Use a transparent PNG or SVG, at least 80px tall.
    */
   logo?: (number | null) | Media;
+  font?: ('anuphan' | 'ibm-plex-sans-thai') | null;
   favicon?: (number | null) | Media;
   contact?: {
     phone?: string | null;
@@ -1484,6 +1485,7 @@ export interface BookingSettingsSelect<T extends boolean = true> {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   logo?: T;
+  font?: T;
   favicon?: T;
   contact?:
     | T

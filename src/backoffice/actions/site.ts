@@ -6,6 +6,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { latLng } from '@/site/format'
+import { isSiteFont, type SiteFont } from '@/site/fonts'
 
 import { blocksToLexical, type Block } from '../blocks'
 import { BO } from '../nav'
@@ -28,6 +29,7 @@ export type SiteSettingsInput = {
   siteName: Pair
   logo: number | null
   favicon: number | null
+  font: SiteFont
   contact: {
     phone: string
     lineId: string
@@ -66,6 +68,8 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
       ok: false,
       message: L('รหัส Google Analytics ต้องขึ้นต้นด้วย G-', 'The Analytics ID must start with G-'),
     }
+  if (!isSiteFont(v.font))
+    return { ok: false, message: L('เลือกฟอนต์จากรายการ', 'Pick a font from the list') }
   const email = v.contact.email.trim()
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { ok: false, message: L('อีเมลไม่ถูกต้อง', 'The email address is not valid') }
@@ -96,6 +100,7 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
         siteName: both(v.siteName) || 'Dive Potato Scuba Diving',
         logo: v.logo,
         favicon: v.favicon,
+        font: v.font,
         contact: {
           phone: opt(c.phone),
           lineId: opt(c.lineId),

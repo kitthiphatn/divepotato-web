@@ -5812,3 +5812,40 @@ label.cc:has(input:focus-visible) {
   display: block;
   font-weight: 500;
 }
+
+/* Site font picker (Website > Shop info) */
+.fontpick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.fontpick button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  border: 1.5px solid var(--ln);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fontpick button.on {
+  border-color: var(--y);
+  box-shadow: 0 0 0 3px var(--ysoft);
+}
+.fontpick b {
+  font-size: 13px;
+  color: var(--mu);
+  font-weight: 600;
+}
+.fontpick span {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.fontpick small {
+  font-size: 14px;
+  color: var(--mu);
+}

@@ -7,6 +7,7 @@ import * as migration_20261030_173851_slip_check from './20261030_173851_slip_ch
 import * as migration_20261031_005616_shop_orders from './20261031_005616_shop_orders';
 import * as migration_20261128_111032_role_permissions from './20261128_111032_role_permissions';
 import * as migration_20261128_160249_remove_deposits from './20261128_160249_remove_deposits';
+import * as migration_20261129_072513_site_font from './20261129_072513_site_font';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261128_160249_remove_deposits.up,
     down: migration_20261128_160249_remove_deposits.down,
-    name: '20261128_160249_remove_deposits'
+    name: '20261128_160249_remove_deposits',
+  },
+  {
+    up: migration_20261129_072513_site_font.up,
+    down: migration_20261129_072513_site_font.down,
+    name: '20261129_072513_site_font'
   },
 ];

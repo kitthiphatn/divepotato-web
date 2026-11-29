@@ -6,6 +6,7 @@ import '../globals.css'
 
 import { isLocale } from '@/i18n/config'
 import { getSite, listCourses, mediaOf } from '@/lib/content'
+import { fontStack } from '@/site/fonts'
 import { Analytics } from '@/site/components/Analytics'
 import { AnnouncementBar } from '@/site/components/AnnouncementBar'
 import { CookieConsent } from '@/site/components/CookieConsent'
@@ -96,7 +97,7 @@ export default async function LocaleLayout({
   })
 
   return (
-    <html lang={locale}>
+    <html lang={locale} style={{ ['--f' as string]: fontStack(s?.font) }}>
       <body>
         <a className="skip" href="#main">
           {t.nav.skip}
