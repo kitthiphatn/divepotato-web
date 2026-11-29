@@ -4383,6 +4383,12 @@ select.inp {
   text-align: center;
   padding: 4px;
 }
+.phgrid .up > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
 .phgrid .up svg.i {
   margin: 0 auto 2px;
   width: 18px;
@@ -5801,4 +5807,8 @@ label.cc:has(input:focus-visible) {
   color: var(--red);
   font-size: 13px;
   font-weight: 600;
+}
+.sizenote span {
+  display: block;
+  font-weight: 500;
 }

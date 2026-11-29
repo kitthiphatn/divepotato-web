@@ -204,7 +204,7 @@ export function WebsiteEditor({
                 <button className="up" type="button" onClick={() => setPicker(true)}>
                   <span>
                     <Icon name="upload" />
-                    {L('คลังรูป / อัปโหลด', 'All / upload')}
+                    {L('เลือกรูป', 'Choose')}
                   </span>
                 </button>
               </div>
