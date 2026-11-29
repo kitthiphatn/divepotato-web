@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { sizeRank } from '@/backoffice/shop'
 import type { Locale } from '@/i18n/config'
 import {
   departuresFor,
@@ -17,6 +18,7 @@ import { GearIcon } from '@/site/icons'
 import { plainText } from '@/site/RichText'
 
 import { BookButton, type BookingContact } from './BookingRequest'
+import { CardBuy } from './CardBuy'
 
 // What every card with a "จอง" button needs
 export type BookCtx = {
@@ -407,9 +409,6 @@ export function PostCard({
 export function ProductCard({ locale, product }: { locale: Locale; product: ProductWithVariants }) {
   const t = getDict(locale)
   const img = firstImage(product.images)
-  const inStock = product.sizes.filter((v) => (v.stock ?? 0) > 0)
-  const prices = product.sizes.map((v) => v.price ?? 0)
-  const min = prices.length ? Math.min(...prices) : null
   const href = `/${locale}/equipment/${product.slug}`
   return (
     <article className="pd">
@@ -437,29 +436,19 @@ export function ProductCard({ locale, product }: { locale: Locale; product: Prod
           .filter(Boolean)
           .join(' · ')}
       </p>
-      {product.sizes.length > 0 && (
-        <div className="sz" aria-label={t.gear.sizes}>
-          {product.sizes.map((v) => (
-            <span key={v.id} className={(v.stock ?? 0) > 0 ? undefined : 'out'}>
-              {v.size || v.sku}
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="row">
-        <b className="num">
-          {min !== null
-            ? `${prices.some((p) => p !== min) ? `${t.common.from} ` : ''}${money(min)}`
-            : ''}
-        </b>
-        {inStock.length === 0 && product.sizes.length > 0 ? (
-          <span className="c">{t.gear.outOfStock}</span>
-        ) : (
-          <Link className="pill o sm" href={href}>
-            {t.common.more}
-          </Link>
-        )}
-      </div>
+      <CardBuy
+        locale={locale}
+        href={href}
+        product={{ slug: product.slug, title: product.title, image: img?.url ?? null }}
+        sizes={[...product.sizes]
+          .sort((x, y) => sizeRank(x.size ?? '') - sizeRank(y.size ?? ''))
+          .map((v) => ({
+            id: v.id,
+            size: v.size || v.sku || '',
+            price: v.price ?? 0,
+            stock: v.stock ?? 0,
+          }))}
+      />
     </article>
   )
 }

@@ -1439,6 +1439,55 @@ button {
   color: #aeaeb2;
   text-decoration: line-through;
 }
+.pd .sz.pick button {
+  font-size: 13px;
+  min-width: 36px;
+  min-height: 32px;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  padding: 2px 9px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pd .sz.pick button[aria-checked='true'] {
+  border-color: var(--k);
+  background: var(--k);
+  color: #fff;
+}
+.pd .sz.pick button.out {
+  color: #aeaeb2;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.pd .sz.pick.nudge button:not(.out) {
+  border-color: var(--red);
+}
+.pd .sznote {
+  font-size: 12px;
+  color: var(--red);
+  margin-top: 4px;
+}
+.pd .pr {
+  font-weight: 500;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.pd .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pd .acts .pill {
+  flex: 1 1 auto;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.pd .acts .pill svg {
+  width: 16px;
+  height: 16px;
+}
 .pd .row {
   display: flex;
   justify-content: space-between;
