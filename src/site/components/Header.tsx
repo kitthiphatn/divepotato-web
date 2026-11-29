@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import { CartDrawer } from './CartDrawer'
-import { cartCount, openCartDrawer, useCart } from '@/site/cart'
+import { CartToast } from './CartToast'
+import { cartCount, onCartAdded, openCartDrawer, useCart } from '@/site/cart'
 import { BagIcon } from '@/site/icons'
 
 export type NavItem = { href: string; label: string; key: string }
@@ -48,6 +49,9 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
   const [open, setOpen] = useState(false)
   const burger = useRef<HTMLButtonElement>(null)
   const count = cartCount(useCart())
+  // The bag gives a little bounce when something is added
+  const [bump, setBump] = useState(0)
+  useEffect(() => onCartAdded(() => setBump((n) => n + 1)), [])
 
   // The announcement bar scrolls away; the fixed header follows it up, as in the design file
   useEffect(() => {
@@ -142,7 +146,8 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
               {langLinks}
             </div>
             <Link
-              className="cartb"
+              key={`cart-${bump}`}
+              className={`cartb${bump ? ' bump' : ''}`}
               href={`/${locale}/cart`}
               aria-label={count ? `${labels.cart} (${count})` : labels.cart}
               aria-current={path === `/${locale}/cart` ? 'page' : undefined}
@@ -180,6 +185,7 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
       </header>
       {!overlay && <div className="hdsp" aria-hidden="true" />}
       <CartDrawer locale={locale} />
+      <CartToast locale={locale} />
 
       <div className="mnav" id="mnav" hidden={!open} aria-label={labels.menu}>
         <nav className="ml" aria-label={labels.main}>

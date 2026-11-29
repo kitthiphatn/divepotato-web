@@ -104,3 +104,15 @@ export function onCartDrawerOpen(cb: () => void) {
   window.addEventListener(OPEN_EVENT, cb)
   return () => window.removeEventListener(OPEN_EVENT, cb)
 }
+
+// "Added to cart" notice (CartToast, mounted by the header): adding keeps the shopper browsing;
+// the toast offers the cart, it doesn't push them into it.
+export type AddedNotice = { title: string; size: string; image: string | null; qty: number }
+const ADDED_EVENT = 'dp-cart-added'
+export const announceAdded = (n: AddedNotice) =>
+  window.dispatchEvent(new CustomEvent<AddedNotice>(ADDED_EVENT, { detail: n }))
+export function onCartAdded(cb: (n: AddedNotice) => void) {
+  const h = (e: Event) => cb((e as CustomEvent<AddedNotice>).detail)
+  window.addEventListener(ADDED_EVENT, h)
+  return () => window.removeEventListener(ADDED_EVENT, h)
+}

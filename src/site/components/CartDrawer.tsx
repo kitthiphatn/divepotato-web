@@ -97,7 +97,7 @@ function Drawer({ locale, onClose }: { locale: Locale; onClose: () => void }) {
               {lines.map((l) => {
                 const x = q.get(l.variant)
                 const out = isOut(l.variant)
-                const price = x?.price ?? l.price
+                const price = x?.price || l.price
                 const max = x ? Math.max(x.available, 0) : l.qty
                 return (
                   <li key={l.variant} className={out ? 'out' : undefined}>
@@ -112,7 +112,7 @@ function Drawer({ locale, onClose }: { locale: Locale; onClose: () => void }) {
                           .join(' · ')}
                       </small>
                       {out ? (
-                        <p className="cnote">{x?.issue === 'gone' ? c.gone : c.soldOut}</p>
+                        <p className="obadge">{x?.issue === 'gone' ? c.gone : c.soldOut}</p>
                       ) : (
                         trimmed[l.variant] !== undefined && (
                           <p className="cnote">{c.reduced(trimmed[l.variant])}</p>
@@ -142,10 +142,10 @@ function Drawer({ locale, onClose }: { locale: Locale; onClose: () => void }) {
                         )}
                         <button
                           type="button"
-                          className="ulnk"
+                          className={out ? 'pill o sm crm' : 'ulnk'}
                           onClick={() => setCartQty(l.variant, 0)}
                         >
-                          {c.remove}
+                          {out ? c.removeItem : c.remove}
                         </button>
                       </div>
                     </div>
@@ -163,6 +163,11 @@ function Drawer({ locale, onClose }: { locale: Locale; onClose: () => void }) {
                 {c.shipNote}
                 {freeMin ? ` · ${c.freeFrom(baht(freeMin))}` : ''}
               </p>
+              {blocked && (
+                <p className="cblock" role="status">
+                  {c.removeOut}
+                </p>
+              )}
               {blocked ? (
                 <button className="pill y full" type="button" disabled>
                   {c.checkout}

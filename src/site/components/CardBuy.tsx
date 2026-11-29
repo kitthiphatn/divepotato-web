@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { isOneSize } from '@/backoffice/shop'
 import type { Locale } from '@/i18n/config'
-import { addToCart, openCartDrawer, useCart } from '@/site/cart'
+import { addToCart, announceAdded, useCart } from '@/site/cart'
 import { getDict } from '@/site/i18n'
 import { BagIcon } from '@/site/icons'
 
@@ -14,7 +14,7 @@ type Size = { id: number; size: string; price: number; stock: number }
 const baht = (n: number) => `฿${Math.round(n).toLocaleString('en-US')}`
 
 // Buy straight from a product card in the gear list: pick a size, add one to the cart (the slide-in
-// cart opens), or open the product page for more photos and details. Stock here comes from the
+// "added" notice shows and the shopper stays on the list), or open the product page for more photos and details. Stock here comes from the
 // cached list; the cart and checkout check it again on the server.
 export function CardBuy({
   locale,
@@ -34,6 +34,13 @@ export function CardBuy({
   const single = sizes.length === 1
   const [pick, setPick] = useState<number | null>(single ? sizes[0].id : null)
   const [nudge, setNudge] = useState(false)
+  // Briefly shows "added" on the button itself
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (!done) return
+    const t = setTimeout(() => setDone(false), 1800)
+    return () => clearTimeout(t)
+  }, [done])
   const chosen = sizes.find((s) => s.id === pick) ?? null
   const allOut = sizes.length > 0 && sizes.every((s) => s.stock <= 0)
   const prices = sizes.map((s) => s.price)
@@ -59,7 +66,8 @@ export function CardBuy({
       slug: product.slug,
       image: product.image,
     })
-    openCartDrawer()
+    setDone(true)
+    announceAdded({ title: product.title, size: chosen.size, image: product.image, qty: 1 })
   }
 
   return (
@@ -103,14 +111,14 @@ export function CardBuy({
           <span className="c">{g.outOfStock}</span>
         ) : (
           <button
-            className="pill y sm"
+            className={`pill y sm${done ? ' done' : ''}`}
             type="button"
             disabled={!!chosen && room(chosen) < 1}
             title={chosen && room(chosen) < 1 ? g.maxed : undefined}
             onClick={add}
           >
-            <BagIcon />
-            {g.addToCart}
+            {done ? <span aria-hidden="true">✓</span> : <BagIcon />}
+            {done ? g.added : g.addToCart}
           </button>
         )}
         <Link className="pill o sm" href={href}>

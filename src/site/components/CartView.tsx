@@ -94,7 +94,7 @@ export function CartView({ locale }: { locale: Locale }) {
         {lines.map((l) => {
           const x = q.get(l.variant)
           const out = x?.issue === 'gone' || x?.issue === 'soldout'
-          const price = x?.price ?? l.price
+          const price = x?.price || l.price
           const max = x ? Math.max(x.available, 0) : l.qty
           return (
             <li key={l.variant} className={out ? 'out' : undefined}>
@@ -107,7 +107,7 @@ export function CartView({ locale }: { locale: Locale }) {
                   {[l.size && !isOneSize(l.size) && `${c.size} ${l.size}`, baht(price)].filter(Boolean).join(' · ')}
                 </small>
                 {out ? (
-                  <p className="cnote">{x?.issue === 'gone' ? c.gone : c.soldOut}</p>
+                  <p className="obadge">{x?.issue === 'gone' ? c.gone : c.soldOut}</p>
                 ) : (
                   trimmed[l.variant] !== undefined && <p className="cnote">{c.reduced(trimmed[l.variant])}</p>
                 )}
@@ -133,8 +133,12 @@ export function CartView({ locale }: { locale: Locale }) {
                       </button>
                     </div>
                   )}
-                  <button type="button" className="ulnk" onClick={() => setCartQty(l.variant, 0)}>
-                    {c.remove}
+                  <button
+                    type="button"
+                    className={out ? 'pill o sm crm' : 'ulnk'}
+                    onClick={() => setCartQty(l.variant, 0)}
+                  >
+                    {out ? c.removeItem : c.remove}
                   </button>
                 </div>
               </div>
@@ -154,6 +158,7 @@ export function CartView({ locale }: { locale: Locale }) {
           {c.shipNote}
           {freeMin ? ` · ${c.freeFrom(baht(freeMin))}` : ''}
         </p>
+        {blocked && <p className="cblock" role="status">{c.removeOut}</p>}
         {blocked ? (
           <button className="pill y full" type="button" disabled>
             {c.checkout}

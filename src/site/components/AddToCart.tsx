@@ -6,7 +6,7 @@ import { useEffect, useId, useState } from 'react'
 import { isOneSize } from '@/backoffice/shop'
 import type { Locale } from '@/i18n/config'
 import { stockAction } from '@/site/actions/shop'
-import { addToCart, openCartDrawer, useCart } from '@/site/cart'
+import { addToCart, announceAdded, useCart } from '@/site/cart'
 import { getDict } from '@/site/i18n'
 
 type Size = { id: number; size: string; price: number; stock: number }
@@ -66,7 +66,7 @@ export function AddToCart({ locale, product, sizes, lineUrl }: Props) {
     })
     setQty(1)
     setAdded(true)
-    openCartDrawer()
+    announceAdded({ title: product.title, size: chosen.size, image: product.image, qty: n })
   }
 
   if (!sizes.length) return null
