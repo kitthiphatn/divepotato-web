@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config'
 import type { Site } from '@/lib/content'
 import { cleanContact, telHref } from '@/site/format'
 import type { Dict } from '@/site/i18n'
+import { SocialIcon } from '@/site/icons'
 
 import { CookieSettingsLink } from './CookieConsent'
 import type { NavItem } from './Header'
@@ -52,6 +53,23 @@ export function Footer({
               <img src={logo} width={88} height={88} alt={siteName} loading="lazy" />
             </span>
             {s?.footerNote && <p>{s.footerNote}</p>}
+            {socials.length > 0 && (
+              <ul className="fsoc" aria-label={t.footer.follow}>
+                {socials.map((so) => (
+                  <li key={so.name}>
+                    <a
+                      href={so.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={so.name}
+                      title={so.name}
+                    >
+                      <SocialIcon name={so.name} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div>
             <h3>{t.footer.contact}</h3>
@@ -118,20 +136,6 @@ export function Footer({
                 ))}
             </ul>
           </div>
-          {socials.length > 0 && (
-            <div>
-              <h3>{t.footer.follow}</h3>
-              <ul>
-                {socials.map((so) => (
-                  <li key={so.name}>
-                    <a href={so.url} target="_blank" rel="noopener noreferrer">
-                      {so.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
         <ShopMap
           address={c?.address}
@@ -145,7 +149,10 @@ export function Footer({
           </span>
           <span className="r">
             <CookieSettingsLink label={t.footer.cookies} />
-            <Link href={`/${locale === 'th' ? 'en' : 'th'}`} hrefLang={locale === 'th' ? 'en' : 'th'}>
+            <Link
+              href={`/${locale === 'th' ? 'en' : 'th'}`}
+              hrefLang={locale === 'th' ? 'en' : 'th'}
+            >
               {locale === 'th' ? 'English' : 'ภาษาไทย'}
             </Link>
           </span>

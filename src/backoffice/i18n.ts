@@ -130,7 +130,7 @@ export const DEP_STATUS_LABEL: Record<string, Pair> = {
 export const POST_CATEGORIES = ['news', 'promotion', 'travel', 'tips'] as const
 export type PostCategory = (typeof POST_CATEGORIES)[number]
 export const POST_CAT_LABEL: Record<PostCategory, Pair> = {
-  news: ['ข่าวสาร', 'News'],
+  news: ['อัปเดตจากร้าน', 'Shop updates'],
   promotion: ['โปรโมชั่น', 'Promotion'],
   travel: ['รีวิวทริป', 'Trip report'],
   tips: ['เกร็ดความรู้ดำน้ำ', 'Diving tips'],
