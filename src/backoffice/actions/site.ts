@@ -5,13 +5,16 @@
 // English; array rows keep their ids so both languages land on the same rows.
 import { revalidatePath } from 'next/cache'
 
+import { latLng } from '@/site/format'
+import { isSiteFont, type SiteFont } from '@/site/fonts'
+
 import { blocksToLexical, type Block } from '../blocks'
 import { BO } from '../nav'
 import { SERVICE_ICON_KEYS, type ServiceIcon } from '../website'
 import { actionUser, errorMessage, isSession, type ActionResult } from '../server'
 
 type Pair = { th: string; en: string }
-const CONTENT = ['admin', 'editor'] as const
+const CONTENT = 'website' as const
 const opt = (v: string | null | undefined) => (v ?? '').trim() || null
 const both = (p: Pair) => p.th.trim() || p.en.trim()
 
@@ -26,6 +29,7 @@ export type SiteSettingsInput = {
   siteName: Pair
   logo: number | null
   favicon: number | null
+  font: SiteFont
   contact: {
     phone: string
     lineId: string
@@ -38,10 +42,14 @@ export type SiteSettingsInput = {
     youtubeUrl: string
     hours: Pair
     address: Pair
+    mapLocation: string
   }
   hero: { title: Pair; subtitle: Pair; background: number | null }
   footerNote: Pair
   analyticsId: string
+  metaPixelId: string
+  googleReviewsUrl: string
+  lineFloat: boolean
 }
 
 const URL_KEYS = [
@@ -54,7 +62,7 @@ const URL_KEYS = [
 ] as const
 
 export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   const ga = v.analyticsId.trim()
@@ -63,6 +71,20 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
       ok: false,
       message: L('รหัส Google Analytics ต้องขึ้นต้นด้วย G-', 'The Analytics ID must start with G-'),
     }
+  const pixel = (v.metaPixelId ?? '').trim()
+  if (pixel && !/^\d{6,20}$/.test(pixel))
+    return {
+      ok: false,
+      message: L('รหัส Meta Pixel ต้องเป็นตัวเลข', 'The Meta Pixel ID must be digits'),
+    }
+  const reviewsUrl = (v.googleReviewsUrl ?? '').trim()
+  if (reviewsUrl && !/^https:\/\//i.test(reviewsUrl))
+    return {
+      ok: false,
+      message: L('ลิงก์รีวิวต้องขึ้นต้นด้วย https://', 'The reviews link must start with https://'),
+    }
+  if (!isSiteFont(v.font))
+    return { ok: false, message: L('เลือกฟอนต์จากรายการ', 'Pick a font from the list') }
   const email = v.contact.email.trim()
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { ok: false, message: L('อีเมลไม่ถูกต้อง', 'The email address is not valid') }
@@ -74,6 +96,15 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
         message: L('ลิงก์โซเชียลต้องขึ้นต้นด้วย https://', 'Social links must start with https://'),
       }
   }
+  const map = v.contact.mapLocation.trim()
+  if (map && !latLng(map))
+    return {
+      ok: false,
+      message: L(
+        'พิกัดแผนที่ต้องเป็น ละติจูด, ลองจิจูด เช่น 13.8377, 100.6035',
+        'Map location must be latitude, longitude, e.g. 13.8377, 100.6035',
+      ),
+    }
   const c = v.contact
   try {
     await s.payload.updateGlobal({
@@ -84,6 +115,7 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
         siteName: both(v.siteName) || 'Dive Potato Scuba Diving',
         logo: v.logo,
         favicon: v.favicon,
+        font: v.font,
         contact: {
           phone: opt(c.phone),
           lineId: opt(c.lineId),
@@ -96,6 +128,7 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
           youtubeUrl: opt(c.youtubeUrl),
           hours: opt(c.hours.th),
           address: opt(c.address.th),
+          mapLocation: map || null,
         },
         hero: {
           title: opt(v.hero.title.th),
@@ -104,6 +137,9 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
         },
         footerNote: opt(v.footerNote.th),
         analyticsId: ga || null,
+        metaPixelId: pixel || null,
+        googleReviewsUrl: reviewsUrl || null,
+        lineFloat: v.lineFloat !== false,
       },
       ...s.as,
     })
@@ -136,7 +172,7 @@ export type HomeSectionsInput = {
 }
 
 export async function saveHomeSectionsAction(v: HomeSectionsInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (v.services.length > 6)
@@ -200,7 +236,7 @@ export type AboutInput = {
 }
 
 export async function saveAboutAction(v: AboutInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (v.stats.length > 6)
@@ -300,7 +336,7 @@ const fromShopTime = (v: string) =>
   LOCAL_DT.test(v) ? new Date(`${v}:00+07:00`).toISOString() : null
 
 export async function savePopupAction(v: PopupInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (v.slides.length > 10)
@@ -379,7 +415,7 @@ export async function savePopupAction(v: PopupInput): Promise<ActionResult> {
 export type CookieInput = { message: Pair; policyUrl: string }
 
 export async function saveCookieAction(v: CookieInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   try {

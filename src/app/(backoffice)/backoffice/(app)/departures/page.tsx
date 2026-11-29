@@ -48,7 +48,7 @@ export default async function DeparturesPage({
 }: {
   searchParams: Promise<{ month?: string; view?: string }>
 }) {
-  const s = await requireUser(['admin', 'staff', 'guide'])
+  const s = await requireUser(['bookings.view', 'departures.edit', 'departures.create'])
   const { L, lang } = s
   const sp = await searchParams
   const today = todayYmd()
@@ -161,7 +161,7 @@ export default async function DeparturesPage({
             )}
           </p>
         </div>
-        {s.role === 'admin' && (
+        {s.can('departures.create') && (
           <div className="acts">
             <Link className="btn y" href={`${BO}/departures/new`}>
               <Icon name="plus" />

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { revalidateDeleted, revalidateDoc } from '../lib/revalidate'
 import { GROUPS } from './groups'
@@ -32,14 +33,14 @@ export const Trips: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: GROUPS.catalog,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['title', 'type', 'price', '_status'],
   },
   access: {
     read: publishedOrStaff,
-    create: contentTeam,
-    update: contentTeam,
-    delete: contentTeam,
+    create: allow('catalog'),
+    update: allow('catalog'),
+    delete: allow('catalog'),
   },
   versions: { drafts: true },
   hooks: {
@@ -78,22 +79,7 @@ export const Trips: CollectionConfig = {
     },
     {
       type: 'row',
-      fields: [
-        priceField('price', { th: 'ราคาต่อคน (บาท)', en: 'Price per person (THB)' }),
-        {
-          name: 'depositPct',
-          label: { th: 'มัดจำ % (ถ้าต่างจากค่าเริ่มต้น)', en: 'Deposit % (override)' },
-          type: 'number',
-          min: 0,
-          max: 100,
-          admin: {
-            description: {
-              th: 'เว้นว่างเพื่อใช้ค่าในตั้งค่าการจอง',
-              en: 'Leave empty to use the value in Booking settings',
-            },
-          },
-        },
-      ],
+      fields: [priceField('price', { th: 'ราคาต่อคน (บาท)', en: 'Price per person (THB)' })],
     },
     {
       name: 'summary',

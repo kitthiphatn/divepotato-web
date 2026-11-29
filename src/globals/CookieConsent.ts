@@ -1,14 +1,15 @@
 import type { GlobalConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from '../collections/groups'
 import { revalidateSite } from '../lib/revalidate'
 
 export const CookieConsent: GlobalConfig = {
   slug: 'cookie-consent',
   label: { th: 'แบนเนอร์คุกกี้', en: 'Cookie banner' },
-  admin: { group: GROUPS.settings, hidden: hiddenFromGuide },
-  access: { read: () => true, update: contentTeam },
+  admin: { group: GROUPS.settings, hidden: hiddenFromNonAdmins },
+  access: { read: () => true, update: allow('website') },
   hooks: {
     afterChange: [revalidateSite],
   },

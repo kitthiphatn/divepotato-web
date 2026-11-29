@@ -10,7 +10,7 @@ import { CustomerList, type CustomerRowVM } from '@/backoffice/ui/Customers'
 export const metadata: Metadata = { title: 'ลูกค้า · Customers' }
 
 export default async function CustomersPage() {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('customers')
   const { L } = s
   const [res, bookings] = await Promise.all([
     s.payload.find({

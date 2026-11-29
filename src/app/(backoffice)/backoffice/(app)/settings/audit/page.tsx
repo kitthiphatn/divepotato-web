@@ -53,7 +53,7 @@ export default async function AuditPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const s = await requireUser(['admin'])
+  const s = await requireUser('admin')
   const { L, lang } = s
   const sp = await searchParams
   const coll = sp.collection && /^[a-z-]{1,40}$/.test(sp.collection) ? sp.collection : ''

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly, bookingEditors, bookingReaders, roleOf } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { prepareBooking, syncSeatsAfterChange, syncSeatsAfterDelete } from '../hooks/bookings'
 import { GROUPS } from './groups'
@@ -9,7 +10,6 @@ import { LEVEL_OPTIONS } from './Trips'
 export const BOOKING_STATUSES = [
   'hold',
   'pending_review',
-  'deposit_paid',
   'paid',
   'cancelled',
   'refunded',
@@ -40,14 +40,14 @@ export const Bookings: CollectionConfig = {
     defaultColumns: ['code', 'departure', 'customer', 'status', 'total', 'createdAt'],
     listSearchableFields: ['code'],
     // Guides only use bookings through the printable manifest
-    hidden: ({ user }) => roleOf(user) === 'guide',
+    hidden: hiddenFromNonAdmins,
   },
   access: {
-    read: bookingReaders,
-    update: bookingEditors,
+    read: allow('bookings.view', 'bookings.manage'),
+    update: allow('bookings.manage'),
     // Staff take bookings by phone, LINE and walk-in from the backoffice
-    create: bookingEditors,
-    delete: adminOnly,
+    create: allow('bookings.manage'),
+    delete: allowAll('bookings.manage', 'delete'),
   },
   defaultSort: '-createdAt',
   hooks: {
@@ -82,7 +82,6 @@ export const Bookings: CollectionConfig = {
       options: [
         { label: { th: 'กันที่นั่งไว้ (รอชำระ)', en: 'Hold' }, value: 'hold' },
         { label: { th: 'รอตรวจสลิป', en: 'Pending review' }, value: 'pending_review' },
-        { label: { th: 'ชำระมัดจำแล้ว', en: 'Deposit paid' }, value: 'deposit_paid' },
         { label: { th: 'ชำระครบแล้ว', en: 'Paid' }, value: 'paid' },
         { label: { th: 'ยกเลิก', en: 'Cancelled' }, value: 'cancelled' },
         { label: { th: 'คืนเงินแล้ว', en: 'Refunded' }, value: 'refunded' },
@@ -95,6 +94,14 @@ export const Bookings: CollectionConfig = {
       label: { th: 'หมดเวลากันที่นั่ง', en: 'Hold expires at' },
       type: 'date',
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
+      // Secret part of the customer's pay link (/pay/<code>?t=<token>), set on create. Never
+      // returned by the API or shown in the admin; the pay page reads it with overrideAccess.
+      name: 'payToken',
+      type: 'text',
+      access: { read: () => false, create: () => false, update: () => false },
+      admin: { hidden: true },
     },
     {
       name: 'source',
@@ -199,9 +206,65 @@ export const Bookings: CollectionConfig = {
     {
       type: 'row',
       fields: [
+        money('rentalTotal', { th: 'ค่าเช่าอุปกรณ์ (บาท)', en: 'Rentals (THB)' }),
+        money('discount', { th: 'ส่วนลด (บาท)', en: 'Discount (THB)' }),
         money('total', { th: 'ยอดรวม (บาท)', en: 'Total (THB)' }),
-        money('deposit', { th: 'มัดจำ (บาท)', en: 'Deposit (THB)' }),
-        money('balance', { th: 'ยอดคงเหลือ (บาท)', en: 'Balance (THB)' }),
+      ],
+    },
+    {
+      name: 'rentalLines',
+      label: { th: 'เช่าอุปกรณ์', en: 'Rental gear' },
+      type: 'array',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'item',
+              label: { th: 'อุปกรณ์', en: 'Item' },
+              type: 'relationship',
+              relationTo: 'rental-items',
+              required: true,
+            },
+            {
+              name: 'qty',
+              label: { th: 'จำนวน', en: 'Qty' },
+              type: 'number',
+              min: 1,
+              defaultValue: 1,
+            },
+            { name: 'size', label: { th: 'ไซซ์', en: 'Size' }, type: 'text' },
+            {
+              name: 'lineTotal',
+              label: { th: 'รวม (บาท)', en: 'Total (THB)' },
+              type: 'number',
+              admin: { readOnly: true },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'discountCode',
+          label: { th: 'โค้ดส่วนลด', en: 'Discount code' },
+          type: 'text',
+          index: true,
+        },
+        {
+          name: 'guestFormAt',
+          label: { th: 'ลูกค้ากรอกข้อมูลผู้เดินทางเมื่อ', en: 'Guest form filled at' },
+          type: 'date',
+          admin: { readOnly: true },
+        },
+        {
+          name: 'reminderSentAt',
+          label: { th: 'ส่งแจ้งเตือนก่อนเดินทางเมื่อ', en: 'Reminder sent at' },
+          type: 'date',
+          admin: { readOnly: true },
+        },
       ],
     },
     {

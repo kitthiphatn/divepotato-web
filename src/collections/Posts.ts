@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from './groups'
 import { contentHooks, publishedOrStaff, seoField, slugField } from './shared'
 
@@ -9,20 +10,20 @@ export const POST_CATEGORIES = ['news', 'promotion', 'travel', 'tips'] as const
 export const Posts: CollectionConfig = {
   slug: 'posts',
   labels: {
-    singular: { th: 'บทความ', en: 'Post' },
-    plural: { th: 'บทความ/ข่าว', en: 'Posts' },
+    singular: { th: 'News', en: 'News post' },
+    plural: { th: 'News', en: 'News' },
   },
   admin: {
     useAsTitle: 'title',
     group: GROUPS.content,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],
   },
   access: {
     read: publishedOrStaff,
-    create: contentTeam,
-    update: contentTeam,
-    delete: contentTeam,
+    create: allow('website'),
+    update: allow('website'),
+    delete: allow('website'),
   },
   versions: { drafts: true },
   hooks: contentHooks,
@@ -59,7 +60,7 @@ export const Posts: CollectionConfig = {
       defaultValue: 'news',
       admin: { position: 'sidebar' },
       options: [
-        { label: { th: 'ข่าวสาร', en: 'News' }, value: 'news' },
+        { label: { th: 'อัปเดตจากร้าน', en: 'Shop updates' }, value: 'news' },
         { label: { th: 'โปรโมชั่น', en: 'Promotion' }, value: 'promotion' },
         { label: { th: 'รีวิวทริป', en: 'Trip report' }, value: 'travel' },
         { label: { th: 'เกร็ดความรู้ดำน้ำ', en: 'Diving tips' }, value: 'tips' },

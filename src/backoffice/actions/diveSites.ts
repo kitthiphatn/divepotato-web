@@ -15,11 +15,11 @@ export type DiveSiteInput = {
   image: number | null
 }
 
-const CONTENT = ['admin', 'editor'] as const
+const CONTENT = 'catalog' as const
 const opt = (v: string) => v.trim() || null
 
 export async function saveDiveSiteAction(v: DiveSiteInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   const nameTh = v.name.th.trim() || v.name.en.trim()
@@ -65,7 +65,7 @@ export async function saveDiveSiteAction(v: DiveSiteInput): Promise<ActionResult
 }
 
 export async function deleteDiveSiteAction(id: number): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   try {
     await s.payload.delete({ collection: 'dive-sites', id, ...s.as })

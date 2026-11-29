@@ -114,6 +114,7 @@ export function AboutEditor({
               value={v.image}
               media={media}
               onChange={(id) => setV((o) => ({ ...o, image: id }))}
+              size="1600 × 900"
             />
           </Section>
 
@@ -244,6 +245,7 @@ export function AboutEditor({
               value={v.seoImage}
               media={media}
               onChange={(id) => setV((o) => ({ ...o, seoImage: id }))}
+              size="1200 × 630"
             />
             <div className="serp">
               <small>divepotato.com › {tl} › about</small>

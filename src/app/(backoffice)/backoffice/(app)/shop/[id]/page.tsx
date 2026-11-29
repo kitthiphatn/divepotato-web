@@ -16,7 +16,7 @@ const relIds = (v: unknown) =>
 
 // /backoffice/shop/new and /backoffice/shop/[id]
 export default async function ProductEditPage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('products')
   const { id } = await params
   if (id !== 'new' && !/^\d+$/.test(id)) notFound()
   const library = await mediaLibrary(s)
@@ -77,6 +77,6 @@ export default async function ProductEditPage({ params }: { params: Promise<{ id
   }
 
   return (
-    <ProductEditor lang={s.lang} value={value} library={library} canDelete={s.role === 'admin'} />
+    <ProductEditor lang={s.lang} value={value} library={library} canDelete={s.can('delete')} />
   )
 }

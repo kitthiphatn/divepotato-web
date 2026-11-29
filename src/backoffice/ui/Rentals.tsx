@@ -85,7 +85,16 @@ export function RentalsManager({
           className="btn y sm"
           type="button"
           style={{ marginLeft: 'auto' }}
-          onClick={() => open({ id: null, name: { th: '', en: '' }, pricePerDay: 0, stock: 0 })}
+          onClick={() =>
+            open({
+              id: null,
+              name: { th: '', en: '' },
+              pricePerDay: 0,
+              stock: 0,
+              sizes: '',
+              online: true,
+            })
+          }
         >
           <Icon name="plus" />
           {L('เพิ่มอุปกรณ์', 'Add item')}
@@ -118,7 +127,14 @@ export function RentalsManager({
             >
               <span className="c2" style={{ paddingLeft: 0 }}>
                 <b>{name(r)}</b>
-                <small>{lang === 'en' ? r.name.th : r.name.en}</small>
+                <small>
+                  {[
+                    r.sizes && `${L('ไซซ์', 'Sizes')} ${r.sizes}`,
+                    !r.online && L('ไม่แสดงบนเว็บ', 'Not on website'),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ') || (lang === 'en' ? r.name.th : r.name.en)}
+                </small>
               </span>
               <span className="amt">
                 <b className="num">{money(r.pricePerDay)}</b>
@@ -248,6 +264,31 @@ export function RentalsManager({
                 </span>
               </label>
             </div>
+            <label className="field">
+              <span>{L('ไซซ์ที่มี (คั่นด้วยจุลภาค)', 'Sizes (comma separated)')}</span>
+              <input
+                className="inp"
+                value={edit.sizes}
+                placeholder="XS, S, M, L, XL"
+                onChange={(e) => setEdit((x) => x && { ...x, sizes: e.target.value })}
+              />
+              <small className="hint">
+                {L(
+                  'เว้นว่างถ้าไม่มีไซซ์ เช่น ไดฟ์คอมพิวเตอร์ ลูกค้าจะเลือกไซซ์ตอนจองเมื่อมีไซซ์',
+                  'Leave empty for one-size items such as a dive computer; customers pick a size when booking',
+                )}
+              </small>
+            </label>
+            <label className="chk">
+              <input
+                type="checkbox"
+                checked={edit.online}
+                onChange={(e) => setEdit((x) => x && { ...x, online: e.target.checked })}
+              />
+              <span>
+                {L('ให้ลูกค้าเลือกเช่าตอนจองบนเว็บ', 'Offer when customers book on the website')}
+              </span>
+            </label>
             <div className="acts">
               {edit.id &&
                 canDelete &&

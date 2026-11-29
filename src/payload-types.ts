@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     bookings: Booking;
+    waitlist: Waitlist;
     departures: Departure;
     customers: Customer;
     payments: Payment;
@@ -76,9 +77,12 @@ export interface Config {
     'dive-sites': DiveSite;
     products: Product;
     'product-variants': ProductVariant;
+    orders: Order;
     'rental-items': RentalItem;
+    'discount-codes': DiscountCode;
     posts: Post;
     faqs: Faq;
+    reviews: Review;
     media: Media;
     users: User;
     'audit-logs': AuditLog;
@@ -94,6 +98,7 @@ export interface Config {
   };
   collectionsSelect: {
     bookings: BookingsSelect<false> | BookingsSelect<true>;
+    waitlist: WaitlistSelect<false> | WaitlistSelect<true>;
     departures: DeparturesSelect<false> | DeparturesSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
@@ -102,9 +107,12 @@ export interface Config {
     'dive-sites': DiveSitesSelect<false> | DiveSitesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     'rental-items': RentalItemsSelect<false> | RentalItemsSelect<true>;
+    'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
@@ -124,7 +132,9 @@ export interface Config {
     'about-page': AboutPage;
     announcement: Announcement;
     popup: Popup;
+    policies: Policy;
     'cookie-consent': CookieConsent;
+    'role-settings': RoleSetting;
   };
   globalsSelect: {
     'booking-settings': BookingSettingsSelect<false> | BookingSettingsSelect<true>;
@@ -133,7 +143,9 @@ export interface Config {
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     popup: PopupSelect<false> | PopupSelect<true>;
+    policies: PoliciesSelect<false> | PoliciesSelect<true>;
     'cookie-consent': CookieConsentSelect<false> | CookieConsentSelect<true>;
+    'role-settings': RoleSettingsSelect<false> | RoleSettingsSelect<true>;
   };
   locale: 'th' | 'en';
   widgets: {
@@ -185,8 +197,9 @@ export interface Booking {
    * Automatic, e.g. DP-2611-0001
    */
   code?: string | null;
-  status: 'hold' | 'pending_review' | 'deposit_paid' | 'paid' | 'cancelled' | 'refunded' | 'completed' | 'expired';
+  status: 'hold' | 'pending_review' | 'paid' | 'cancelled' | 'refunded' | 'completed' | 'expired';
   holdExpiresAt?: string | null;
+  payToken?: string | null;
   source?: ('website' | 'line' | 'phone' | 'walk_in' | 'agent') | null;
   departure: number | Departure;
   customer: number | Customer;
@@ -206,15 +219,27 @@ export interface Booking {
   /**
    * Calculated automatically
    */
+  rentalTotal?: number | null;
+  /**
+   * Calculated automatically
+   */
+  discount?: number | null;
+  /**
+   * Calculated automatically
+   */
   total?: number | null;
-  /**
-   * Calculated automatically
-   */
-  deposit?: number | null;
-  /**
-   * Calculated automatically
-   */
-  balance?: number | null;
+  rentalLines?:
+    | {
+        item: number | RentalItem;
+        qty?: number | null;
+        size?: string | null;
+        lineTotal?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  discountCode?: string | null;
+  guestFormAt?: string | null;
+  reminderSentAt?: string | null;
   timeline?:
     | {
         at: string;
@@ -245,7 +270,7 @@ export interface Departure {
   capacity: number;
   seatsHeld?: number | null;
   /**
-   * Counted from bookings that are deposit paid, paid or completed
+   * Counted from bookings that are paid or completed
    */
   seatsBooked?: number | null;
   boat?: string | null;
@@ -268,10 +293,6 @@ export interface Trip {
   type: 'daytrip' | 'liveaboard' | 'overseas';
   levelRequired?: ('none' | 'ow' | 'aow' | 'rescue' | 'dm') | null;
   price: number;
-  /**
-   * Leave empty to use the value in Booking settings
-   */
-  depositPct?: number | null;
   summary?: string | null;
   description?: {
     root: {
@@ -433,6 +454,11 @@ export interface RentalItem {
   name: string;
   pricePerDay: number;
   stock: number;
+  /**
+   * e.g. XS, S, M, L, XL. Leave empty for one-size items (e.g. dive computer)
+   */
+  sizes?: string | null;
+  online?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -444,9 +470,9 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Admin: everything · Editor: website content, trips, courses · Staff: take bookings, review slips, record payments, look after customers and departures · Guide: view departures and bookings for manifests only
+   * admin (everything), editor, staff, guide or a role you added. Set what each role can do in the backoffice under Settings > Roles & permissions
    */
-  role: 'admin' | 'editor' | 'staff' | 'guide';
+  role: string;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -473,13 +499,33 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waitlist".
+ */
+export interface Waitlist {
+  id: number;
+  departure: number | Departure;
+  name: string;
+  phone: string;
+  lineId?: string | null;
+  email?: string | null;
+  pax?: number | null;
+  status?: ('waiting' | 'notified' | 'booked' | 'cancelled') | null;
+  locale?: string | null;
+  notifiedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payments".
  */
 export interface Payment {
   id: number;
-  booking: number | Booking;
-  provider: 'omise' | 'slip' | 'cash' | 'transfer';
-  kind: 'deposit' | 'balance' | 'refund';
+  booking?: (number | null) | Booking;
+  order?: (number | null) | Order;
+  provider: 'omise' | 'stripe' | 'demo' | 'slip' | 'cash' | 'transfer';
+  method?: ('card' | 'promptpay' | 'transfer' | 'cash') | null;
+  kind: 'full' | 'refund';
   amount: number;
   status: 'pending' | 'succeeded' | 'failed' | 'rejected';
   /**
@@ -487,8 +533,88 @@ export interface Payment {
    */
   ref?: string | null;
   slip?: (number | null) | Media;
+  slipRef?: string | null;
+  /**
+   * Only checks there is a QR and it was not used before; not the amount or receiver
+   */
+  slipCheck?: ('ok' | 'no_qr' | 'duplicate') | null;
   reviewedBy?: (number | null) | User;
   reviewedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  /**
+   * Automatic, e.g. DP-ORD-2611-0001
+   */
+  code?: string | null;
+  status:
+    | 'pending_payment'
+    | 'pending_review'
+    | 'paid'
+    | 'packed'
+    | 'shipped'
+    | 'picked_up'
+    | 'cancelled'
+    | 'refunded'
+    | 'expired';
+  holdExpiresAt?: string | null;
+  payToken?: string | null;
+  stockDeducted?: boolean | null;
+  customer: number | Customer;
+  items?:
+    | {
+        variant: number | ProductVariant;
+        title: string;
+        size?: string | null;
+        sku?: string | null;
+        unitPrice: number;
+        qty: number;
+        lineTotal?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  delivery: 'pickup' | 'ship';
+  trackingNo?: string | null;
+  address?: {
+    line?: string | null;
+    district?: string | null;
+    province?: string | null;
+    postcode?: string | null;
+  };
+  subtotal?: number | null;
+  shippingFee?: number | null;
+  discount?: number | null;
+  total?: number | null;
+  discountCode?: string | null;
+  timeline?:
+    | {
+        at: string;
+        event: string;
+        by?: (number | null) | User;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-variants".
+ */
+export interface ProductVariant {
+  id: number;
+  product: number | Product;
+  sku: string;
+  size?: string | null;
+  price: number;
+  stock: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -517,15 +643,20 @@ export interface Product {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-variants".
+ * via the `definition` "discount-codes".
  */
-export interface ProductVariant {
+export interface DiscountCode {
   id: number;
-  product: number | Product;
-  sku: string;
-  size?: string | null;
-  price: number;
-  stock: number;
+  code: string;
+  label?: string | null;
+  kind: 'percent' | 'amount';
+  value: number;
+  appliesTo: 'all' | 'bookings' | 'shop';
+  minSpend?: number | null;
+  maxUses?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  active?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -593,6 +724,22 @@ export interface Faq {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: number;
+  name: string;
+  text: string;
+  rating?: number | null;
+  about?: string | null;
+  source?: ('google' | 'facebook' | 'line' | 'other') | null;
+  published?: boolean | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs".
  */
 export interface AuditLog {
@@ -643,6 +790,10 @@ export interface PayloadLockedDocument {
         value: number | Booking;
       } | null)
     | ({
+        relationTo: 'waitlist';
+        value: number | Waitlist;
+      } | null)
+    | ({
         relationTo: 'departures';
         value: number | Departure;
       } | null)
@@ -675,8 +826,16 @@ export interface PayloadLockedDocument {
         value: number | ProductVariant;
       } | null)
     | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
         relationTo: 'rental-items';
         value: number | RentalItem;
+      } | null)
+    | ({
+        relationTo: 'discount-codes';
+        value: number | DiscountCode;
       } | null)
     | ({
         relationTo: 'posts';
@@ -685,6 +844,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'faqs';
         value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'reviews';
+        value: number | Review;
       } | null)
     | ({
         relationTo: 'media';
@@ -748,6 +911,7 @@ export interface BookingsSelect<T extends boolean = true> {
   code?: T;
   status?: T;
   holdExpiresAt?: T;
+  payToken?: T;
   source?: T;
   departure?: T;
   customer?: T;
@@ -764,9 +928,21 @@ export interface BookingsSelect<T extends boolean = true> {
         healthNotes?: T;
         id?: T;
       };
+  rentalTotal?: T;
+  discount?: T;
   total?: T;
-  deposit?: T;
-  balance?: T;
+  rentalLines?:
+    | T
+    | {
+        item?: T;
+        qty?: T;
+        size?: T;
+        lineTotal?: T;
+        id?: T;
+      };
+  discountCode?: T;
+  guestFormAt?: T;
+  reminderSentAt?: T;
   timeline?:
     | T
     | {
@@ -776,6 +952,23 @@ export interface BookingsSelect<T extends boolean = true> {
         note?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waitlist_select".
+ */
+export interface WaitlistSelect<T extends boolean = true> {
+  departure?: T;
+  name?: T;
+  phone?: T;
+  lineId?: T;
+  email?: T;
+  pax?: T;
+  status?: T;
+  locale?: T;
+  notifiedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -819,12 +1012,16 @@ export interface CustomersSelect<T extends boolean = true> {
  */
 export interface PaymentsSelect<T extends boolean = true> {
   booking?: T;
+  order?: T;
   provider?: T;
+  method?: T;
   kind?: T;
   amount?: T;
   status?: T;
   ref?: T;
   slip?: T;
+  slipRef?: T;
+  slipCheck?: T;
   reviewedBy?: T;
   reviewedAt?: T;
   updatedAt?: T;
@@ -840,7 +1037,6 @@ export interface TripsSelect<T extends boolean = true> {
   type?: T;
   levelRequired?: T;
   price?: T;
-  depositPct?: T;
   summary?: T;
   description?: T;
   itinerary?:
@@ -954,12 +1150,82 @@ export interface ProductVariantsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  code?: T;
+  status?: T;
+  holdExpiresAt?: T;
+  payToken?: T;
+  stockDeducted?: T;
+  customer?: T;
+  items?:
+    | T
+    | {
+        variant?: T;
+        title?: T;
+        size?: T;
+        sku?: T;
+        unitPrice?: T;
+        qty?: T;
+        lineTotal?: T;
+        id?: T;
+      };
+  delivery?: T;
+  trackingNo?: T;
+  address?:
+    | T
+    | {
+        line?: T;
+        district?: T;
+        province?: T;
+        postcode?: T;
+      };
+  subtotal?: T;
+  shippingFee?: T;
+  discount?: T;
+  total?: T;
+  discountCode?: T;
+  timeline?:
+    | T
+    | {
+        at?: T;
+        event?: T;
+        by?: T;
+        note?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rental-items_select".
  */
 export interface RentalItemsSelect<T extends boolean = true> {
   name?: T;
   pricePerDay?: T;
   stock?: T;
+  sizes?: T;
+  online?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-codes_select".
+ */
+export interface DiscountCodesSelect<T extends boolean = true> {
+  code?: T;
+  label?: T;
+  kind?: T;
+  value?: T;
+  appliesTo?: T;
+  minSpend?: T;
+  maxUses?: T;
+  startsAt?: T;
+  endsAt?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -995,6 +1261,21 @@ export interface FaqsSelect<T extends boolean = true> {
   answer?: T;
   category?: T;
   showOnHome?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  name?: T;
+  text?: T;
+  rating?: T;
+  about?: T;
+  source?: T;
+  published?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1103,7 +1384,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface BookingSetting {
   id: number;
-  depositPct: number;
   holdMinutes: number;
   cancellationPolicy?: {
     root: {
@@ -1120,15 +1400,25 @@ export interface BookingSetting {
     };
     [k: string]: unknown;
   } | null;
-  omisePublicKey?: string | null;
+  paymentProvider: 'demo' | 'omise' | 'stripe';
+  payMethods?: ('card' | 'promptpay' | 'transfer')[] | null;
+  bankName?: string | null;
+  accountName?: string | null;
+  accountNumber?: string | null;
+  pickupEnabled?: boolean | null;
+  shippingEnabled?: boolean | null;
+  shippingFee: number;
   /**
-   * Used from phase 2
+   * Empty or 0 = no free shipping
    */
-  omiseSecretKey?: string | null;
-  promptPayId?: string | null;
+  freeShippingMin?: number | null;
   lineChannelToken?: string | null;
   lineTarget?: string | null;
   notifyEmail?: string | null;
+  dailySummary?: boolean | null;
+  dailySummaryHour?: number | null;
+  reminderDays?: number | null;
+  lastSummaryDay?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1143,6 +1433,7 @@ export interface SiteSetting {
    * Use a transparent PNG or SVG, at least 80px tall.
    */
   logo?: (number | null) | Media;
+  font?: ('anuphan' | 'ibm-plex-sans-thai') | null;
   favicon?: (number | null) | Media;
   contact?: {
     phone?: string | null;
@@ -1156,6 +1447,10 @@ export interface SiteSetting {
     youtubeUrl?: string | null;
     hours?: string | null;
     address?: string | null;
+    /**
+     * Latitude, longitude from Google Maps, e.g. 13.8377, 100.6035
+     */
+    mapLocation?: string | null;
   };
   hero?: {
     title?: string | null;
@@ -1163,6 +1458,9 @@ export interface SiteSetting {
     background?: (number | null) | Media;
   };
   footerNote?: string | null;
+  metaPixelId?: string | null;
+  googleReviewsUrl?: string | null;
+  lineFloat?: boolean | null;
   /**
    * GA4 Measurement ID. Leave empty to turn off.
    */
@@ -1200,6 +1498,7 @@ export interface HomeSection {
   showTrips?: boolean | null;
   showCourses?: boolean | null;
   showNews?: boolean | null;
+  showReviews?: boolean | null;
   showFaq?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1303,6 +1602,18 @@ export interface Popup {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "policies".
+ */
+export interface Policy {
+  id: number;
+  privacy?: string | null;
+  terms?: string | null;
+  updatedOn?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cookie-consent".
  */
 export interface CookieConsent {
@@ -1313,19 +1624,48 @@ export interface CookieConsent {
   createdAt?: string | null;
 }
 /**
+ * Edit in the backoffice under Settings > Roles & permissions (easier tick boxes)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-settings".
+ */
+export interface RoleSetting {
+  id: number;
+  roles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "booking-settings_select".
  */
 export interface BookingSettingsSelect<T extends boolean = true> {
-  depositPct?: T;
   holdMinutes?: T;
   cancellationPolicy?: T;
-  omisePublicKey?: T;
-  omiseSecretKey?: T;
-  promptPayId?: T;
+  paymentProvider?: T;
+  payMethods?: T;
+  bankName?: T;
+  accountName?: T;
+  accountNumber?: T;
+  pickupEnabled?: T;
+  shippingEnabled?: T;
+  shippingFee?: T;
+  freeShippingMin?: T;
   lineChannelToken?: T;
   lineTarget?: T;
   notifyEmail?: T;
+  dailySummary?: T;
+  dailySummaryHour?: T;
+  reminderDays?: T;
+  lastSummaryDay?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1337,6 +1677,7 @@ export interface BookingSettingsSelect<T extends boolean = true> {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   logo?: T;
+  font?: T;
   favicon?: T;
   contact?:
     | T
@@ -1352,6 +1693,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         youtubeUrl?: T;
         hours?: T;
         address?: T;
+        mapLocation?: T;
       };
   hero?:
     | T
@@ -1361,6 +1703,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         background?: T;
       };
   footerNote?: T;
+  metaPixelId?: T;
+  googleReviewsUrl?: T;
+  lineFloat?: T;
   analyticsId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1392,6 +1737,7 @@ export interface HomeSectionsSelect<T extends boolean = true> {
   showTrips?: T;
   showCourses?: T;
   showNews?: T;
+  showReviews?: T;
   showFaq?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1465,11 +1811,33 @@ export interface PopupSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "policies_select".
+ */
+export interface PoliciesSelect<T extends boolean = true> {
+  privacy?: T;
+  terms?: T;
+  updatedOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "cookie-consent_select".
  */
 export interface CookieConsentSelect<T extends boolean = true> {
   message?: T;
   policyUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "role-settings_select".
+ */
+export interface RoleSettingsSelect<T extends boolean = true> {
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

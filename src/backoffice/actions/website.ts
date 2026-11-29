@@ -23,10 +23,10 @@ export type AnnouncementInput = {
   link: string
 }
 
-const CONTENT = ['admin', 'editor'] as const
+const CONTENT = 'website' as const
 
 export async function saveHeroSlidesAction(slides: SlideInput[]): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (slides.some((x) => !x.title.th.trim() && !x.title.en.trim()))
@@ -73,7 +73,7 @@ export async function saveHeroSlidesAction(slides: SlideInput[]): Promise<Action
 }
 
 export async function saveAnnouncementAction(v: AnnouncementInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   if (v.enabled && !v.message.th.trim() && !v.message.en.trim())

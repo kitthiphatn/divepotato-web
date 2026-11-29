@@ -6,7 +6,7 @@ import { useState, useSyncExternalStore, useTransition, type ReactNode } from 'r
 
 import { logoutAction, setLangAction } from '../actions/session'
 import { initials } from '../format'
-import { ROLE_LABEL, THEME_COOKIE, translator, type Lang } from '../i18n'
+import { THEME_COOKIE, translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
 import { BO, navKeyOf, type NavItem } from '../nav'
 import { Modal } from './Modal'
@@ -15,7 +15,7 @@ import { ToastProvider } from './Toast'
 type Props = {
   nav: NavItem[]
   counts: Partial<Record<string, number>>
-  user: { name: string; email: string; role: string }
+  user: { name: string; email: string; role: string; roleName: readonly [string, string] }
   lang: Lang
   theme: 'light' | 'dark' | null
   children: ReactNode
@@ -77,7 +77,7 @@ export function Shell({ nav, counts, user, lang, theme, children }: Props) {
   const cur = nav.find((n) => n.key === route) ?? nav[0]
   const tabs = nav.slice(0, 4)
   const more = nav.slice(4)
-  const role = ROLE_LABEL[user.role]
+  const role = user.roleName
 
   const item = (n: NavItem, short = false) => {
     const c = counts[n.key] ?? 0
@@ -121,13 +121,25 @@ export function Shell({ nav, counts, user, lang, theme, children }: Props) {
           {group(1, 'ขายและเนื้อหา', 'Sell & content')}
           <div className="foot">
             <nav className="nav">{nav.filter((n) => n.group === 2).map((n) => item(n))}</nav>
-            <button className="me" type="button" onClick={() => setMenu(true)}>
-              <span className="av y">{initials(user.name)}</span>
-              <span>
-                <b>{user.name}</b>
-                <small>{role ? L(role[0], role[1]) : user.role}</small>
-              </span>
-            </button>
+            <div className="merow">
+              <button className="me" type="button" onClick={() => setMenu(true)}>
+                <span className="av y">{initials(user.name)}</span>
+                <span>
+                  <b>{user.name}</b>
+                  <small>{L(role[0], role[1])}</small>
+                </span>
+              </button>
+              <form action={logoutAction}>
+                <button
+                  className="ibtn out"
+                  type="submit"
+                  aria-label={L('ออกจากระบบ', 'Log out')}
+                  title={L('ออกจากระบบ', 'Log out')}
+                >
+                  <Icon name="logout" />
+                </button>
+              </form>
+            </div>
           </div>
         </aside>
         <div className="main">
@@ -210,7 +222,7 @@ export function Shell({ nav, counts, user, lang, theme, children }: Props) {
             </span>
             <h3>{user.name}</h3>
             <p className="s">
-              {user.email} · {role ? L(role[0], role[1]) : user.role}
+              {user.email} · {L(role[0], role[1])}
             </p>
           </div>
           <form className="acts" action={logoutAction}>

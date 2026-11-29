@@ -12,6 +12,7 @@ import {
 import { fdy, ymd } from '../format'
 import { translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
+import { MAX_UPLOAD_MB, UPLOAD_ACCEPT, UPLOAD_EXTS } from '../uploads'
 import { WebsiteHead } from './fields'
 import { UploadBox, useUpload } from './MediaPicker'
 import { Modal } from './Modal'
@@ -126,8 +127,8 @@ export function MediaLibrary({
         lang={lang}
         tab="media"
         lede={L(
-          'รูปทั้งหมดที่ใช้บนเว็บไซต์ · แตะรูปเพื่อแก้คำอธิบาย',
-          'Every photo used on the website · tap one to edit its alt text',
+          `รูปทั้งหมดที่ใช้บนเว็บไซต์ · แตะรูปเพื่อแก้คำอธิบาย · รองรับไฟล์ ${UPLOAD_EXTS} ไม่เกิน ${MAX_UPLOAD_MB} MB`,
+          `Every photo used on the website · tap one to edit its alt text · ${UPLOAD_EXTS} files, up to ${MAX_UPLOAD_MB} MB`,
         )}
         acts={
           <button className="btn y" type="button" onClick={() => fileRef.current?.click()}>
@@ -139,7 +140,7 @@ export function MediaLibrary({
       <input
         ref={fileRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        accept={UPLOAD_ACCEPT}
         hidden
         onChange={(e) => {
           up.choose(e.target.files?.[0])

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from './groups'
 import { contentHooks } from './shared'
 
@@ -15,10 +16,15 @@ export const Faqs: CollectionConfig = {
   admin: {
     useAsTitle: 'question',
     group: GROUPS.content,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['question', 'category', 'showOnHome', 'order'],
   },
-  access: { read: () => true, create: contentTeam, update: contentTeam, delete: contentTeam },
+  access: {
+    read: () => true,
+    create: allow('website'),
+    update: allow('website'),
+    delete: allow('website'),
+  },
   hooks: contentHooks,
   defaultSort: 'order',
   fields: [

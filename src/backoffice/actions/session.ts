@@ -5,11 +5,10 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { generateExpiredPayloadCookie, generatePayloadCookie } from 'payload'
 
-import { roleOf } from '@/access/roles'
 
 import { isLang, LANG_COOKIE, translator } from '../i18n'
-import { BO, homeFor } from '../nav'
-import { getLang, payloadClient } from '../server'
+import { BO, homeFor, navFor } from '../nav'
+import { getLang, payloadClient, sessionFor } from '../server'
 
 const YEAR = 60 * 60 * 24 * 365
 
@@ -36,8 +35,9 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
       collection: 'users',
       data: login.includes('@') ? { email: login, password } : { username: login, password },
     })
-    const role = roleOf(res.user)
-    if (!res.token || !role)
+    // A role with nothing ticked has no backoffice screen to open
+    const session = res.user ? await sessionFor(res.user as Parameters<typeof sessionFor>[0]) : null
+    if (!res.token || !session || !navFor(session).length)
       return {
         login,
         error: L('บัญชีนี้ยังไม่มีสิทธิ์เข้าหลังบ้าน', 'This account has no backoffice role'),
@@ -58,7 +58,7 @@ export async function loginAction(_prev: LoginState, form: FormData): Promise<Lo
       // Unticked "keep me signed in": the cookie ends with the browser session
       expires: remember && cookie.expires ? new Date(cookie.expires) : undefined,
     })
-    target = next.startsWith(`${BO}/`) && !next.startsWith(`${BO}/login`) ? next : homeFor(role)
+    target = next.startsWith(`${BO}/`) && !next.startsWith(`${BO}/login`) ? next : homeFor(session)
   } catch {
     // Same message whether the account or the password was wrong
     return {

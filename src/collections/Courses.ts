@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from './groups'
 import {
   contentHooks,
@@ -21,14 +22,14 @@ export const Courses: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: GROUPS.catalog,
-    hidden: hiddenFromGuide,
+    hidden: hiddenFromNonAdmins,
     defaultColumns: ['title', 'padiCode', 'days', 'price', '_status'],
   },
   access: {
     read: publishedOrStaff,
-    create: contentTeam,
-    update: contentTeam,
-    delete: contentTeam,
+    create: allow('catalog'),
+    update: allow('catalog'),
+    delete: allow('catalog'),
   },
   versions: { drafts: true },
   hooks: contentHooks,

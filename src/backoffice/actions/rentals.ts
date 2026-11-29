@@ -5,20 +5,22 @@
 import { revalidatePath } from 'next/cache'
 
 import { BO } from '../nav'
-import { actionUser, errorMessage, isSession, type ActionResult } from '../server'
+import { actionUser, deleteDenied, errorMessage, isSession, type ActionResult } from '../server'
 
 export type RentalInput = {
   id: number | null
   name: { th: string; en: string }
   pricePerDay: number
   stock: number
+  sizes: string
+  online: boolean
 }
 
-const CONTENT = ['admin', 'editor'] as const
+const CONTENT = 'products' as const
 const whole = (n: number) => Math.round(Number(n))
 
 export async function saveRentalAction(v: RentalInput): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const { L } = s
   const nameTh = v.name.th.trim() || v.name.en.trim()
@@ -30,7 +32,19 @@ export async function saveRentalAction(v: RentalInput): Promise<ActionResult> {
   if (!Number.isFinite(stock) || stock < 0 || stock > 9999)
     return { ok: false, message: L('จำนวนไม่ถูกต้อง', 'Invalid quantity') }
   try {
-    const th = { name: nameTh, pricePerDay: price, stock }
+    const sizes = v.sizes
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .slice(0, 20)
+      .join(', ')
+    const th = {
+      name: nameTh,
+      pricePerDay: price,
+      stock,
+      sizes: sizes || null,
+      online: v.online !== false,
+    }
     const doc = v.id
       ? await s.payload.update({
           collection: 'rental-items',
@@ -59,7 +73,7 @@ export async function saveRentalAction(v: RentalInput): Promise<ActionResult> {
 }
 
 export async function setRentalStockAction(id: number, stock: number): Promise<ActionResult> {
-  const s = await actionUser([...CONTENT])
+  const s = await actionUser(CONTENT)
   if (!isSession(s)) return s
   const n = whole(stock)
   if (!Number.isFinite(n) || n < 0 || n > 9999)
@@ -73,10 +87,12 @@ export async function setRentalStockAction(id: number, stock: number): Promise<A
   }
 }
 
-// Same rule as products: only admins delete
+// Same rule as products: needs the products and delete permissions
 export async function deleteRentalAction(id: number): Promise<ActionResult> {
-  const s = await actionUser(['admin'])
+  const s = await actionUser('products')
   if (!isSession(s)) return s
+  const denied = deleteDenied(s)
+  if (denied) return denied
   try {
     await s.payload.delete({ collection: 'rental-items', id, ...s.as })
     revalidatePath(BO, 'layout')

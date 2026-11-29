@@ -1,14 +1,16 @@
 import type { GlobalConfig } from 'payload'
 
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from '../collections/groups'
 import { revalidateSite } from '../lib/revalidate'
+import { DEFAULT_FONT, SITE_FONTS, SITE_FONT_KEYS } from '../site/fonts'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: { th: 'ตั้งค่าเว็บไซต์', en: 'Site settings' },
-  admin: { group: GROUPS.settings, hidden: hiddenFromGuide },
-  access: { read: () => true, update: contentTeam },
+  admin: { group: GROUPS.settings, hidden: hiddenFromNonAdmins },
+  access: { read: () => true, update: allow('website') },
   hooks: { afterChange: [revalidateSite] },
   fields: [
     {
@@ -29,6 +31,13 @@ export const SiteSettings: GlobalConfig = {
           en: 'Use a transparent PNG or SVG, at least 80px tall.',
         },
       },
+    },
+    {
+      name: 'font',
+      label: { th: 'ฟอนต์ของเว็บไซต์', en: 'Site font' },
+      type: 'select',
+      defaultValue: DEFAULT_FONT,
+      options: SITE_FONT_KEYS.map((k) => ({ label: SITE_FONTS[k].label, value: k })),
     },
     {
       name: 'favicon',
@@ -62,6 +71,17 @@ export const SiteSettings: GlobalConfig = {
           type: 'textarea',
           localized: true,
         },
+        {
+          name: 'mapLocation',
+          label: { th: 'พิกัดแผนที่', en: 'Map location' },
+          type: 'text',
+          admin: {
+            description: {
+              th: 'ละติจูด, ลองจิจูด จาก Google Maps เช่น 13.8377, 100.6035',
+              en: 'Latitude, longitude from Google Maps, e.g. 13.8377, 100.6035',
+            },
+          },
+        },
       ],
     },
     {
@@ -89,6 +109,24 @@ export const SiteSettings: GlobalConfig = {
       label: { th: 'ข้อความท้ายเว็บ', en: 'Footer note' },
       type: 'textarea',
       localized: true,
+    },
+    {
+      name: 'metaPixelId',
+      label: { th: 'รหัส Meta Pixel', en: 'Meta Pixel ID' },
+      type: 'text',
+      validate: (value: string | null | undefined) =>
+        !value || /^\d{6,20}$/.test(value.trim()) ? true : 'ตัวเลขเท่านั้น (digits only)',
+    },
+    {
+      name: 'googleReviewsUrl',
+      label: { th: 'ลิงก์รีวิว Google', en: 'Google reviews link' },
+      type: 'text',
+    },
+    {
+      name: 'lineFloat',
+      label: { th: 'ปุ่มแชท LINE ลอยบนมือถือ', en: 'Floating LINE chat button on phones' },
+      type: 'checkbox',
+      defaultValue: true,
     },
     {
       name: 'analyticsId',

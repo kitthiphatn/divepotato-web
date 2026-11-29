@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { BO } from '@/backoffice/nav'
+import { shopTabs } from '@/backoffice/shop'
 import { requireUser } from '@/backoffice/server'
 import { SubTabs } from '@/backoffice/ui/fields'
 import { RentalsManager, type RentalRow } from '@/backoffice/ui/Rentals'
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'อุปกรณ์ให้เช
 
 // /backoffice/shop/rentals: gear hired out per day, with stock
 export default async function RentalsPage() {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('products')
   const { L } = s
   const opts = {
     pagination: false as const,
@@ -28,6 +28,8 @@ export default async function RentalsPage() {
     name: { th: d.name ?? '', en: enById.get(d.id)?.name ?? '' },
     pricePerDay: d.pricePerDay ?? 0,
     stock: d.stock ?? 0,
+    sizes: d.sizes ?? '',
+    online: d.online !== false,
   }))
   return (
     <>
@@ -42,18 +44,8 @@ export default async function RentalsPage() {
           </p>
         </div>
       </div>
-      <SubTabs
-        items={[
-          { href: `${BO}/shop`, label: L('สินค้า', 'Products'), icon: 'bag', on: false },
-          {
-            href: `${BO}/shop/rentals`,
-            label: L('อุปกรณ์ให้เช่า', 'Rental gear'),
-            icon: 'suit',
-            on: true,
-          },
-        ]}
-      />
-      <RentalsManager lang={s.lang} items={items} canDelete={s.role === 'admin'} />
+      <SubTabs items={shopTabs(L, s, 'rentals')} />
+      <RentalsManager lang={s.lang} items={items} canDelete={s.can('delete')} />
     </>
   )
 }

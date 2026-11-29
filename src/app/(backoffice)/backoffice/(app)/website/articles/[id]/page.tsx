@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'แก้ไขบทความ ·
 
 // /backoffice/website/articles/new and /backoffice/website/articles/[id]
 export default async function ArticleEditPage({ params }: { params: Promise<{ id: string }> }) {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('website')
   const { id } = await params
   if (id !== 'new' && !/^\d+$/.test(id)) notFound()
   const library = await mediaLibrary(s)

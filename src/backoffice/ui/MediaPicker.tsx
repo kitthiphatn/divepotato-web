@@ -6,6 +6,7 @@ import { uploadMediaAction } from '../actions/media'
 import type { MediaItem } from '../data'
 import { translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
+import { MAX_UPLOAD_MB, UPLOAD_ACCEPT, UPLOAD_EXTS } from '../uploads'
 import { Modal } from './Modal'
 import { useToast } from './Toast'
 
@@ -34,6 +35,7 @@ export function MediaPicker({
   multiple = false,
   title,
   hint,
+  size,
 }: {
   lang: Lang
   library: MediaItem[]
@@ -44,6 +46,8 @@ export function MediaPicker({
   multiple?: boolean
   title?: string
   hint?: string
+  // Recommended pixel size, shown as a red "* ..." line (e.g. "1920 × 1080")
+  size?: string
 }) {
   const L = translator(lang)
   const [q, setQ] = useState('')
@@ -87,6 +91,7 @@ export function MediaPicker({
             ? L('แตะเพื่อเพิ่มหรือเอาออก', 'Tap to add or remove')
             : L('แตะรูปเพื่อเลือก', 'Tap a photo to use it'))}
       </p>
+      <SizeNote lang={lang} size={size} />
 
       {draft ? (
         <UploadBox lang={lang} up={up} onUpload={upload} />
@@ -110,7 +115,7 @@ export function MediaPicker({
             <input
               ref={fileRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              accept={UPLOAD_ACCEPT}
               hidden
               onChange={(e) => {
                 choose(e.target.files?.[0])
@@ -270,5 +275,23 @@ export function UploadBox({
         </button>
       </div>
     </div>
+  )
+}
+
+// Red "* recommended size" line under a photo slot, plus the file types and size the upload takes,
+// so the shop knows what to upload
+export function SizeNote({ lang, size }: { lang: Lang; size?: string }) {
+  if (!size) return null
+  const L = translator(lang)
+  return (
+    <p className="sizenote">
+      * {L('ขนาดแนะนำ', 'Recommended size')} {size} px
+      <span>
+        {L(
+          `รองรับไฟล์ ${UPLOAD_EXTS} ไม่เกิน ${MAX_UPLOAD_MB} MB`,
+          `${UPLOAD_EXTS} files, up to ${MAX_UPLOAD_MB} MB`,
+        )}
+      </span>
+    </p>
   )
 }

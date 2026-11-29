@@ -93,6 +93,16 @@ build_release() {
   (cd "$APP_DIR" && as_app npm ci --include=dev --no-audit --no-fund) >&2 ||
     die "npm ci ไม่สำเร็จ เว็บเดิมยังทำงานอยู่" "npm ci failed; the running site was not changed"
 
+  # Migrate the throwaway database once, up front: otherwise every parallel build worker runs the
+  # migrations on the same fresh file at once and they fail with SQLITE_BUSY (database is locked)
+  say "เตรียมฐานข้อมูลชั่วคราวสำหรับ build" "Preparing the build database" >&2
+  if ! (cd "$APP_DIR" && as_app env DATABASE_URL="file:$tmpdb" PAYLOAD_SECRET=build-only \
+    NODE_ENV=production npm run payload migrate) >&2; then
+    rm -f "$tmpdb"*
+    die "เตรียมฐานข้อมูลสำหรับ build ไม่สำเร็จ เว็บเดิมยังทำงานอยู่" \
+      "Preparing the build database failed; the running site was not changed"
+  fi
+
   say "build เว็บ (ใช้เวลาหลายนาที)..." "Building the site (takes several minutes)..." >&2
   if ! (cd "$APP_DIR" && as_app env DATABASE_URL="file:$tmpdb" \
     NEXT_PUBLIC_SERVER_URL="$public_url" NEXT_TELEMETRY_DISABLED=1 npm run build) >&2; then
@@ -103,10 +113,20 @@ build_release() {
   rm -f "$tmpdb"*
 
   # Package the standalone server the same way the Lomprayah release build does
-  as_app mkdir -p "$rel.partial"
-  as_app cp -a "$APP_DIR/.next/standalone/." "$rel.partial/"
-  as_app cp -a "$APP_DIR/.next/static" "$rel.partial/.next/static"
-  if [ -d "$APP_DIR/public" ]; then as_app cp -a "$APP_DIR/public" "$rel.partial/public"; fi
+  # Runs inside $(...), where set -e does not apply: every step must fail loudly on its own,
+  # or a half-built release gets switched in
+  [ -f "$APP_DIR/.next/standalone/server.js" ] ||
+    die "build ไม่ครบ (ไม่มี .next/standalone) เว็บเดิมยังทำงานอยู่" \
+      "Build output incomplete (no .next/standalone); the running site was not changed"
+  as_app mkdir -p "$rel.partial" &&
+    as_app cp -a "$APP_DIR/.next/standalone/." "$rel.partial/" &&
+    as_app cp -a "$APP_DIR/.next/static" "$rel.partial/.next/static" ||
+    die "คัดลอกไฟล์ build ไม่สำเร็จ เว็บเดิมยังทำงานอยู่" \
+      "Copying the build failed; the running site was not changed"
+  if [ -d "$APP_DIR/public" ]; then
+    as_app cp -a "$APP_DIR/public" "$rel.partial/public" ||
+      die "คัดลอก public ไม่สำเร็จ" "Copying public/ failed"
+  fi
   # Settings come from the systemd EnvironmentFile; keep no copy of the secrets in the release
   rm -f "$rel.partial"/.env*
   as_app git -C "$APP_DIR" rev-parse HEAD > "$rel.partial/RELEASE" 2> /dev/null || true

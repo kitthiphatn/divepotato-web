@@ -1,15 +1,16 @@
 import type { GlobalConfig } from 'payload'
 
 import { seoField } from '../collections/shared'
-import { contentTeam, hiddenFromGuide } from '../access/roles'
+import { allow } from '../access/permissions'
+import { hiddenFromNonAdmins } from '../access/roles'
 import { GROUPS } from '../collections/groups'
 import { revalidateSite } from '../lib/revalidate'
 
 export const AboutPage: GlobalConfig = {
   slug: 'about-page',
   label: { th: 'หน้าเกี่ยวกับเรา', en: 'About page' },
-  admin: { group: GROUPS.settings, hidden: hiddenFromGuide },
-  access: { read: () => true, update: contentTeam },
+  admin: { group: GROUPS.settings, hidden: hiddenFromNonAdmins },
+  access: { read: () => true, update: allow('website') },
   hooks: { afterChange: [revalidateSite] },
   fields: [
     {

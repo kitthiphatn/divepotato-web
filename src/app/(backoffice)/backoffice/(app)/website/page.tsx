@@ -10,11 +10,15 @@ import { AboutEditor } from '@/backoffice/ui/AboutEditor'
 import { FaqManager, type FaqRow } from '@/backoffice/ui/Faqs'
 import { CookieForm } from '@/backoffice/ui/CookieForm'
 import { MediaLibrary, type LibraryItem } from '@/backoffice/ui/MediaLibrary'
+import { PoliciesForm } from '@/backoffice/ui/Policies'
 import { PopupEditor } from '@/backoffice/ui/PopupEditor'
+import { ReviewsManager, type ReviewRow } from '@/backoffice/ui/Reviews'
+import { DEFAULT_POLICY } from '@/site/policies'
 import { HomeSectionsForm } from '@/backoffice/ui/HomeSections'
 import { SiteInfoForm } from '@/backoffice/ui/SiteInfo'
 import { FAQ_CATS, SERVICE_ICON_KEYS } from '@/backoffice/website'
 import { WebsiteEditor, type ArticleRow } from '@/backoffice/ui/Website'
+import { DEFAULT_FONT, isSiteFont } from '@/site/fonts'
 
 export const metadata: Metadata = { title: 'หน้าเว็บไซต์ · Website' }
 
@@ -26,7 +30,7 @@ export default async function WebsitePage({
 }: {
   searchParams: Promise<{ tab?: string }>
 }) {
-  const s = await requireUser(['admin', 'editor'])
+  const s = await requireUser('website')
   const sp = await searchParams
   const tab: WebTab = WEB_TABS.find((t) => t === sp.tab) ?? 'slides'
 
@@ -39,6 +43,10 @@ export default async function WebsitePage({
       return <AboutTab s={s} />
     case 'faq':
       return <FaqTab s={s} />
+    case 'reviews':
+      return <ReviewsTab s={s} />
+    case 'policies':
+      return <PoliciesTab s={s} />
     case 'popup':
       return <PopupTab s={s} />
     case 'cookie':
@@ -135,6 +143,7 @@ async function SiteTab({ s }: { s: Session }) {
           youtubeUrl: c.youtubeUrl ?? '',
           hours: p(c.hours, en.contact?.hours),
           address: p(c.address, en.contact?.address),
+          mapLocation: c.mapLocation ?? '',
         },
         hero: {
           title: p(th.hero?.title, en.hero?.title),
@@ -143,6 +152,10 @@ async function SiteTab({ s }: { s: Session }) {
         },
         footerNote: p(th.footerNote, en.footerNote),
         analyticsId: th.analyticsId ?? '',
+        metaPixelId: th.metaPixelId ?? '',
+        googleReviewsUrl: th.googleReviewsUrl ?? '',
+        lineFloat: th.lineFloat !== false,
+        font: isSiteFont(th.font) ? th.font : DEFAULT_FONT,
       }}
     />
   )
@@ -235,6 +248,48 @@ async function FaqTab({ s }: { s: Session }) {
   return <FaqManager key={version} lang={s.lang} faqs={faqs} />
 }
 
+async function ReviewsTab({ s }: { s: Session }) {
+  const opts = { pagination: false as const, sort: 'order', depth: 0, ...s.as }
+  const [th, en] = await Promise.all([
+    s.payload.find({ collection: 'reviews', ...opts, ...loc('th') }),
+    s.payload.find({ collection: 'reviews', ...opts, ...loc('en') }),
+  ])
+  const enById = new Map(en.docs.map((d) => [d.id, d]))
+  const reviews: ReviewRow[] = th.docs.map((d) => {
+    const e = enById.get(d.id)
+    return {
+      id: d.id,
+      name: d.name,
+      text: { th: d.text ?? '', en: e?.text ?? '' },
+      about: { th: d.about ?? '', en: e?.about ?? '' },
+      rating: d.rating ?? 5,
+      source: d.source ?? 'other',
+      published: d.published !== false,
+      order: d.order ?? 0,
+    }
+  })
+  return <ReviewsManager lang={s.lang} reviews={reviews} />
+}
+
+async function PoliciesTab({ s }: { s: Session }) {
+  const [th, en] = await Promise.all([
+    s.payload.findGlobal({ slug: 'policies', ...loc('th'), ...s.as }),
+    s.payload.findGlobal({ slug: 'policies', ...loc('en'), ...s.as }),
+  ])
+  return (
+    <PoliciesForm
+      lang={s.lang}
+      value={{
+        privacy: {
+          th: th.privacy || DEFAULT_POLICY.th.privacy,
+          en: en.privacy || DEFAULT_POLICY.en.privacy,
+        },
+        terms: { th: th.terms || DEFAULT_POLICY.th.terms, en: en.terms || DEFAULT_POLICY.en.terms },
+      }}
+    />
+  )
+}
+
 // An instant as a datetime-local value in shop time (UTC+7, no daylight saving)
 const toShopInput = (iso?: string | null) =>
   iso ? new Date(Date.parse(iso) + 7 * 3600e3).toISOString().slice(0, 16) : ''
@@ -309,5 +364,5 @@ async function MediaTab({ s }: { s: Session }) {
       height: m.height ?? null,
       createdAt: m.createdAt,
     }))
-  return <MediaLibrary lang={s.lang} items={items} canDelete={s.role === 'admin'} />
+  return <MediaLibrary lang={s.lang} items={items} canDelete={s.can('delete')} />
 }

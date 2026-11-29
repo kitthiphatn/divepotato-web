@@ -11,7 +11,7 @@ import { DepartureForm } from '@/backoffice/ui/DepartureForm'
 export const metadata: Metadata = { title: 'เพิ่มรอบใหม่ · New departure' }
 
 export default async function NewDeparturePage() {
-  const s = await requireUser(['admin'])
+  const s = await requireUser('departures.create')
   const { L } = s
   const offerings = await offeringOptions(s)
   const start = addDays(todayYmd(), 7)

@@ -9,12 +9,16 @@ import { fileURLToPath } from 'url'
 
 import { AuditLogs } from './collections/AuditLogs'
 import { Bookings } from './collections/Bookings'
+import { DiscountCodes } from './collections/DiscountCodes'
+import { Reviews } from './collections/Reviews'
+import { Waitlist } from './collections/Waitlist'
 import { Courses } from './collections/Courses'
 import { Customers } from './collections/Customers'
 import { Departures } from './collections/Departures'
 import { DiveSites } from './collections/DiveSites'
 import { Faqs } from './collections/Faqs'
 import { Media } from './collections/Media'
+import { Orders } from './collections/Orders'
 import { Payments } from './collections/Payments'
 import { Posts } from './collections/Posts'
 import { Products } from './collections/Products'
@@ -27,7 +31,9 @@ import { Announcement } from './globals/Announcement'
 import { BookingSettings } from './globals/BookingSettings'
 import { CookieConsent } from './globals/CookieConsent'
 import { HomeSections } from './globals/HomeSections'
+import { Policies } from './globals/Policies'
 import { Popup } from './globals/Popup'
+import { RoleSettings } from './globals/RoleSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { defaultLocale } from './i18n/config'
 import { migrations } from './migrations'
@@ -75,6 +81,7 @@ export default buildConfig({
   },
   collections: [
     Bookings,
+    Waitlist,
     Departures,
     Customers,
     Payments,
@@ -83,9 +90,12 @@ export default buildConfig({
     DiveSites,
     Products,
     ProductVariants,
+    Orders,
     RentalItems,
+    DiscountCodes,
     Posts,
     Faqs,
+    Reviews,
     Media,
     Users,
     AuditLogs,
@@ -97,7 +107,9 @@ export default buildConfig({
     AboutPage,
     Announcement,
     Popup,
+    Policies,
     CookieConsent,
+    RoleSettings,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

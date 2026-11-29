@@ -274,7 +274,6 @@ async function seedCatalog(payload: Payload, photos: Map<string, number>) {
           type: t.type,
           levelRequired: t.level,
           price: t.price,
-          depositPct: t.depositPct ?? null,
           summary: t.summary.th,
           description: richText(t.summary.th, SAMPLE_NOTE.th),
           itinerary: t.itinerary.map((i) => ({ day: i.day, title: i.title.th, text: i.text.th })),
@@ -462,32 +461,17 @@ async function seedBookings(
 
     for (const status of path.slice(1)) {
       if (status === 'pending_review') {
-        // The deposit: a slip still waiting for review, or one that was later confirmed
+        // The payment: a slip still waiting for review, or one that was later confirmed
         await payload.create({
           collection: 'payments',
           user: admin,
           data: {
             booking: booking.id,
-            provider: b.depositVia ?? 'slip',
-            kind: 'deposit',
-            amount: booking.deposit ?? 0,
+            provider: b.payVia ?? 'slip',
+            kind: 'full',
+            amount: booking.total ?? 0,
             status: b.status === 'pending_review' ? 'pending' : 'succeeded',
-            ref: `DEP-${booking.code}`,
-          },
-        })
-        payments++
-      }
-      if (status === 'paid') {
-        await payload.create({
-          collection: 'payments',
-          user: admin,
-          data: {
-            booking: booking.id,
-            provider: i % 2 ? 'cash' : 'transfer',
-            kind: 'balance',
-            amount: booking.balance ?? 0,
-            status: 'succeeded',
-            ref: `BAL-${booking.code}`,
+            ref: `PAY-${booking.code}`,
           },
         })
         payments++
@@ -500,7 +484,7 @@ async function seedBookings(
             booking: booking.id,
             provider: 'transfer',
             kind: 'refund',
-            amount: booking.deposit ?? 0,
+            amount: booking.total ?? 0,
             status: 'succeeded',
             ref: `REF-${booking.code}`,
           },
@@ -588,6 +572,7 @@ async function seedGlobals(payload: Payload, photos: Map<string, number>) {
         email: 'hello@divepotato.local',
         hours: 'ทุกวัน 08:00-19:00',
         address: 'ที่อยู่ร้าน (ตัวอย่าง)',
+        mapLocation: '13.83776148801082, 100.60349854232841',
       },
       hero: {
         title: 'ดำน้ำกับ Dive Potato',
@@ -726,14 +711,17 @@ async function seedGlobals(payload: Payload, photos: Map<string, number>) {
     slug: 'booking-settings',
     locale: 'th',
     data: {
-      depositPct: 30,
       holdMinutes: 15,
-      promptPayId: '0000000000 (sample)',
+      paymentProvider: 'demo',
+      payMethods: ['card', 'promptpay', 'transfer'],
+      bankName: 'ธนาคารตัวอย่าง (sample)',
+      accountName: 'Dive Potato Scuba Diving (sample)',
+      accountNumber: '000-0-00000-0',
       notifyEmail: 'bookings@divepotato.local',
       cancellationPolicy: richText(
-        'ยกเลิกก่อนเดินทาง 30 วันขึ้นไป คืนมัดจำเต็มจำนวน',
-        'ยกเลิก 15-29 วันก่อนเดินทาง คืนมัดจำ 50%',
-        'ยกเลิกน้อยกว่า 15 วัน ไม่คืนมัดจำ',
+        'ยกเลิกก่อนเดินทาง 30 วันขึ้นไป คืนเงินเต็มจำนวน',
+        'ยกเลิก 15-29 วันก่อนเดินทาง คืนเงิน 50%',
+        'ยกเลิกน้อยกว่า 15 วัน ไม่คืนเงิน',
       ),
     },
   })
@@ -742,8 +730,8 @@ async function seedGlobals(payload: Payload, photos: Map<string, number>) {
     locale: 'en',
     data: {
       cancellationPolicy: richText(
-        'Cancel 30+ days before departure: full deposit refund.',
-        'Cancel 15-29 days before: 50% of the deposit refunded.',
+        'Cancel 30+ days before departure: full refund.',
+        'Cancel 15-29 days before: 50% refunded.',
         'Cancel less than 15 days before: no refund.',
       ),
     },

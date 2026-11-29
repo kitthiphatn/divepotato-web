@@ -11,9 +11,12 @@ import { money } from '../format'
 import { BO } from '../nav'
 import { actionUser, errorMessage, isSession, type ActionResult, type Session } from '../server'
 
-const STAFF = ['admin', 'staff'] as const
+const STAFF = 'bookings.manage' as const
 type Provider = Payment['provider']
+// What staff can record by hand; online payments (Omise, Stripe, demo) record themselves
 const PROVIDERS: Provider[] = ['cash', 'transfer', 'slip', 'omise']
+// A slip waiting for review (pending card/QR attempts are not slips)
+const isPendingSlip = (p: Payment) => p.status === 'pending' && p.provider === 'slip'
 
 async function load(s: Session, id: number) {
   return (await s.payload.findByID({
@@ -55,7 +58,7 @@ function withEvent(s: Session, b: Booking, event: string, note?: string) {
 }
 
 async function run(fn: (s: Session) => Promise<ActionResult>): Promise<ActionResult> {
-  const s = await actionUser([...STAFF])
+  const s = await actionUser(STAFF)
   if (!isSession(s)) return s
   try {
     const res = await fn(s)
@@ -75,21 +78,30 @@ export async function approveSlipAction(bookingId: number): Promise<ActionResult
         message: s.L('การจองนี้ไม่มีสลิปรอตรวจ', 'This booking has no slip to review'),
       }
     const payments = await paymentsOf(s, b.id)
-    const pending = payments.find((p) => p.status === 'pending')
+    const pending = payments.find(isPendingSlip)
     if (!pending)
       return { ok: false, message: s.L('ไม่พบสลิปที่รอตรวจ', 'No pending slip was found') }
+    const paid = paidSum(payments) + pending.amount
+    // Bookings are paid in full: a short slip can't confirm the seats
+    if (paid < (b.total ?? 0))
+      return {
+        ok: false,
+        message: s.L(
+          `ยอดในสลิปไม่ครบ (${money(paid)} จาก ${money(b.total ?? 0)}) ให้ปฏิเสธสลิปแล้วขอสลิปใหม่`,
+          `The slip is short (${money(paid)} of ${money(b.total ?? 0)}); reject it and ask for a new one`,
+        ),
+      }
     await s.payload.update({
       collection: 'payments',
       id: pending.id,
       data: { status: 'succeeded' },
       ...s.as,
     })
-    const paid = paidSum(payments) + pending.amount
     await s.payload.update({
       collection: 'bookings',
       id: b.id,
       data: {
-        status: paid >= (b.total ?? 0) ? 'paid' : 'deposit_paid',
+        status: 'paid',
         timeline: withEvent(s, b, 'slip approved', money(pending.amount)),
       },
       ...s.as,
@@ -107,7 +119,7 @@ export async function rejectSlipAction(bookingId: number, reason: string): Promi
         message: s.L('การจองนี้ไม่มีสลิปรอตรวจ', 'This booking has no slip to review'),
       }
     for (const p of await paymentsOf(s, b.id))
-      if (p.status === 'pending')
+      if (isPendingSlip(p))
         await s.payload.update({
           collection: 'payments',
           id: p.id,
@@ -130,10 +142,9 @@ export async function rejectSlipAction(bookingId: number, reason: string): Promi
   })
 }
 
-// Deposit taken at the shop (booking on hold) or the remaining balance
+// Payment taken at the shop. Bookings are paid in full, so it must cover what is still due.
 export async function recordPaymentAction(input: {
   bookingId: number
-  kind: 'deposit' | 'balance'
   provider: string
   amount: number
   ref?: string
@@ -149,33 +160,32 @@ export async function recordPaymentAction(input: {
       PROVIDERS.includes(input.provider as Provider) ? input.provider : 'cash'
     ) as Provider
     const payments = await paymentsOf(s, b.id)
+    const due = (b.total ?? 0) - paidSum(payments)
+    if (amount < due)
+      return {
+        ok: false,
+        message: s.L(`ต้องรับชำระเต็มจำนวน ${money(due)}`, `Collect the full ${money(due)}`),
+      }
     await s.payload.create({
       collection: 'payments',
       data: {
         booking: b.id,
-        kind: input.kind,
+        kind: 'full',
         provider,
+        method: provider === 'cash' ? 'cash' : provider === 'omise' ? undefined : 'transfer',
         amount,
         status: 'succeeded',
         ref: input.ref?.trim() || undefined,
       },
       ...s.as,
     })
-    const paid = paidSum(payments) + amount
-    const status: Booking['status'] = paid >= (b.total ?? 0) ? 'paid' : 'deposit_paid'
     await s.payload.update({
       collection: 'bookings',
       id: b.id,
-      data: { status, timeline: withEvent(s, b, 'payment recorded', money(amount)) },
+      data: { status: 'paid', timeline: withEvent(s, b, 'payment recorded', money(amount)) },
       ...s.as,
     })
-    return {
-      ok: true,
-      message:
-        status === 'paid'
-          ? s.L('รับชำระครบแล้ว', 'Paid in full')
-          : s.L(`บันทึกการรับเงิน ${money(amount)} แล้ว`, `${money(amount)} recorded`),
-    }
+    return { ok: true, message: s.L('รับชำระครบแล้ว', 'Paid in full') }
   })
 }
 

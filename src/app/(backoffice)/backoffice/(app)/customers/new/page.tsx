@@ -9,7 +9,7 @@ import { CustomerForm } from '@/backoffice/ui/Customers'
 export const metadata: Metadata = { title: 'เพิ่มลูกค้า · New customer' }
 
 export default async function NewCustomerPage() {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('customers')
   const { L } = s
   return (
     <>

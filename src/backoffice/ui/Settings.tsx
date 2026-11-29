@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 
 import {
   createStaffAction,
@@ -11,11 +11,13 @@ import {
   setUsernameAction,
   type SettingsInput,
   type StaffInput,
+  testDailySummaryAction,
 } from '../actions/settings'
+import type { PayMethod, ProviderId } from '@/lib/payments/types'
 import { normalizeUsername, usernameFromEmail } from '@/lib/username'
 
-import { initials, money } from '../format'
-import { ROLE_LABEL, translator, type Lang } from '../i18n'
+import { initials } from '../format'
+import { translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
 import { BO } from '../nav'
 import { Modal } from './Modal'
@@ -35,6 +37,61 @@ const blankStaff = (): StaffInput => ({
   password: tempPassword(),
 })
 
+type KeyStatus = Record<'omise' | 'stripe', { public: boolean; secret: boolean }>
+
+const ENV_NAMES = {
+  omise: { public: 'OMISE_PUBLIC_KEY', secret: 'OMISE_SECRET_KEY' },
+  stripe: { public: 'STRIPE_PUBLISHABLE_KEY', secret: 'STRIPE_SECRET_KEY' },
+}
+const PROVIDER_CARDS: {
+  id: ProviderId
+  icon: string
+  th: string
+  en: string
+  dth: string
+  den: string
+}[] = [
+  {
+    id: 'demo',
+    icon: 'sparkle',
+    th: 'เดโม',
+    en: 'Demo',
+    dth: 'จำลองการชำระเงิน ไม่ตัดเงินจริง สำหรับทดลองระบบ',
+    den: 'Simulated payments, no real money, for trying the flow',
+  },
+  {
+    id: 'omise',
+    icon: 'card',
+    th: 'Omise',
+    en: 'Omise',
+    dth: 'บัตรและ QR พร้อมเพย์ ยืนยันอัตโนมัติ',
+    den: 'Card and PromptPay QR, confirmed automatically',
+  },
+  {
+    id: 'stripe',
+    icon: 'globe',
+    th: 'Stripe',
+    en: 'Stripe',
+    dth: 'บัตรและ QR พร้อมเพย์ ยืนยันอัตโนมัติ',
+    den: 'Card and PromptPay QR, confirmed automatically',
+  },
+]
+const METHODS: { id: PayMethod; th: string; en: string }[] = [
+  { id: 'card', th: 'บัตรเครดิต/เดบิต', en: 'Credit/debit card' },
+  {
+    id: 'promptpay',
+    th: 'QR พร้อมเพย์ (ยืนยันอัตโนมัติ)',
+    en: 'PromptPay QR (confirmed automatically)',
+  },
+  {
+    id: 'transfer',
+    th: 'โอนเงินแล้วแนบสลิป (ทีมงานตรวจ)',
+    en: 'Bank transfer with slip (staff check)',
+  },
+]
+
+export type RoleOption = { key: string; th: string; en: string; summary: [string, string] }
+
 export type StaffRow = {
   id: number
   name: string
@@ -44,16 +101,29 @@ export type StaffRow = {
   me: boolean
 }
 
+const TABS = [
+  { key: 'book', icon: 'ticket', th: 'การจองและการยกเลิก', en: 'Booking & cancellation' },
+  { key: 'pay', icon: 'wallet', th: 'ช่องทางรับเงิน', en: 'Payment channels' },
+  { key: 'ship', icon: 'bag', th: 'ร้านค้าและการจัดส่ง', en: 'Shop & delivery' },
+  { key: 'notify', icon: 'chat', th: 'การแจ้งเตือน', en: 'Notifications' },
+  { key: 'team', icon: 'users', th: 'ทีมงาน', en: 'Team' },
+] as const
+type TabKey = (typeof TABS)[number]['key']
+
 export function SettingsForm({
   lang,
   value,
   staff,
-  balanceDays,
+  roleOptions,
+  payKeys,
+  webhooks,
 }: {
   lang: Lang
   value: SettingsInput
   staff: StaffRow[]
-  balanceDays: number
+  roleOptions: RoleOption[]
+  payKeys: KeyStatus
+  webhooks: { omise: string; stripe: string }
 }) {
   const L = translator(lang)
   const toast = useToast()
@@ -61,12 +131,30 @@ export function SettingsForm({
   const [v, setV] = useState(value)
   const [roles, setRoles] = useState(() => Object.fromEntries(staff.map((u) => [u.id, u.role])))
   const [tl, setTl] = useState<'th' | 'en'>(lang)
+  // One category at a time; the choice survives a reload through the URL hash (#pay, #team, …)
+  const [tab, setTab] = useState<TabKey>('book')
+  useEffect(() => {
+    // After hydration, so the server and first client render agree
+    const h = window.location.hash.slice(1)
+    if (!TABS.some((x) => x.key === h)) return
+    const id = requestAnimationFrame(() => setTab(h as TabKey))
+    return () => cancelAnimationFrame(id)
+  }, [])
+  const pickTab = (k: TabKey) => {
+    setTab(k)
+    window.history.replaceState(null, '', `#${k}`)
+  }
   const set = <K extends keyof SettingsInput>(k: K, x: SettingsInput[K]) =>
     setV((o) => ({ ...o, [k]: x }))
   const text = (k: keyof SettingsInput) => ({
     value: v[k] as string,
     onChange: (e: { target: { value: string } }) => set(k, e.target.value as never),
   })
+  const testSummary = () =>
+    start(async () => {
+      const r = await testDailySummaryAction()
+      toast(r.message, r.ok)
+    })
   const [invite, setInvite] = useState<StaffInput | null>(null)
   // The username follows the email's local part until the admin types their own
   const [usernameTyped, setUsernameTyped] = useState(false)
@@ -97,6 +185,9 @@ export function SettingsForm({
       toast(r.message, r.ok)
       if (r.ok) setReset(null)
     })
+  const providerOk =
+    v.paymentProvider === 'demo' ||
+    (payKeys[v.paymentProvider].public && payKeys[v.paymentProvider].secret)
   const soon = <span className="soon">{L('เร็วๆ นี้', 'Coming soon')}</span>
 
   const save = () =>
@@ -119,54 +210,43 @@ export function SettingsForm({
   const toggles: [string, string, string, string][] = [
     ['มีการจองใหม่', 'New booking', 'แจ้งกลุ่มทีมงานทันที', 'Notify the staff group right away'],
     ['ลูกค้าส่งสลิป', 'Slip uploaded', 'แจ้งให้ตรวจสลิป', 'Ask staff to review'],
-    [
-      'เตือนยอดคงเหลือ',
-      'Balance reminder',
-      'ส่งถึงลูกค้า 3 วันก่อนครบกำหนด',
-      'Sent to customer 3 days before due',
-    ],
-    [
-      'สรุปประจำวัน 07:00',
-      'Daily summary 07:00',
-      'รอบที่ออกวันนี้และงานค้าง',
-      "Today's departures and open tasks",
-    ],
   ]
 
   return (
     <div className="set">
       <nav className="snav" aria-label={L('หมวดการตั้งค่า', 'Settings sections')}>
-        <a href="#set-book">{L('การจองและมัดจำ', 'Booking & deposit')}</a>
-        <a href="#set-cancel">{L('นโยบายการยกเลิก', 'Cancellation')}</a>
-        <a href="#set-pay">{L('ช่องทางรับเงิน', 'Payment channels')}</a>
-        <a href="#set-line">{L('การแจ้งเตือน LINE', 'LINE notifications')}</a>
-        <a href="#set-staff">{L('ทีมงานและสิทธิ์', 'Staff & roles')}</a>
-        <Link href={`${BO}/settings/audit`}>{L('บันทึกการแก้ไข', 'Audit log')}</Link>
+        {TABS.map((x) => (
+          <button
+            key={x.key}
+            type="button"
+            className={tab === x.key ? 'on' : ''}
+            aria-pressed={tab === x.key}
+            onClick={() => pickTab(x.key)}
+          >
+            <Icon name={x.icon} />
+            {L(x.th, x.en)}
+          </button>
+        ))}
+        <hr />
+        <Link href={`${BO}/settings/roles`}>
+          <Icon name="users" />
+          {L('บทบาทและสิทธิ์', 'Roles & permissions')}
+        </Link>
+        <Link href={`${BO}/settings/audit`}>
+          <Icon name="list" />
+          {L('บันทึกการแก้ไข', 'Audit log')}
+        </Link>
       </nav>
       <div className="sets">
-        <section className="card fsec" id="set-book">
-          <h3>{L('การจองและมัดจำ', 'Booking & deposit')}</h3>
+        <section className="card fsec" id="set-book" hidden={tab !== 'book'}>
+          <h3>{L('การจอง', 'Booking')}</h3>
           <p className="hint">
             {L(
-              'ใช้กับทุกทริป เว้นแต่ตั้งค่าแยกในหน้าทริป',
-              'Applies to all trips unless set on a trip',
+              'ลูกค้าจองแล้วชำระเต็มจำนวนบนเว็บ ระบบกันที่นั่งไว้ระหว่างรอชำระ',
+              'Customers book and pay in full on the website; seats are held while they pay',
             )}
           </p>
           <div className="f3">
-            <label className="field">
-              <span>{L('มัดจำ', 'Deposit')}</span>
-              <div className="unit">
-                <input
-                  className="inp num"
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={v.depositPct}
-                  onChange={(e) => set('depositPct', Number(e.target.value))}
-                />
-                <em>%</em>
-              </div>
-            </label>
             <label className="field">
               <span>{L('จองที่นั่งไว้ระหว่างรอชำระ', 'Hold seats while paying')}</span>
               <div className="unit">
@@ -180,23 +260,10 @@ export function SettingsForm({
                 <em>{L('นาที', 'min')}</em>
               </div>
             </label>
-            <label className="field">
-              <span>{L('ชำระคงเหลือก่อนเดินทาง', 'Balance due before trip')}</span>
-              <div className="unit">
-                <input className="inp num" type="number" value={balanceDays} disabled readOnly />
-                <em>{L('วัน', 'days')}</em>
-              </div>
-            </label>
-          </div>
-          <div className="calc">
-            <span>
-              {L('ตัวอย่าง: Open Water ฿15,500 → มัดจำ', 'Example: Open Water ฿15,500 → deposit')}{' '}
-              <b className="num">{money(Math.round((15500 * (v.depositPct || 0)) / 100))}</b>
-            </span>
           </div>
         </section>
 
-        <section className="card fsec" id="set-cancel">
+        <section className="card fsec" id="set-cancel" hidden={tab !== 'book'}>
           <h3>{L('นโยบายการยกเลิก', 'Cancellation policy')}</h3>
           <p className="hint">
             {L('แสดงให้ลูกค้าเห็นก่อนชำระเงิน', 'Shown to customers before they pay')}
@@ -229,78 +296,219 @@ export function SettingsForm({
           </p>
         </section>
 
-        <section className="card fsec" id="set-pay">
+        <section className="card fsec" id="set-pay" hidden={tab !== 'pay'}>
           <h3>{L('ช่องทางรับชำระเงิน', 'Payment channels')}</h3>
           <p className="hint">
             {L(
-              'ระบบชำระเงินออนไลน์เปิดใช้ในเฟสถัดไป ตอนนี้บันทึกคีย์ไว้ก่อนได้',
-              'Online payment goes live in the next phase; you can store the keys now',
+              'ลูกค้าชำระเต็มจำนวนบนหน้าเว็บหลังกดจอง คีย์ของ Omise และ Stripe ตั้งในไฟล์ .env บนเซิร์ฟเวอร์',
+              'Customers pay in full on the website after booking. Omise and Stripe keys are set in the server .env file',
             )}
           </p>
-          <div className="conn">
-            <div className="cc">
-              <span className="ci">
-                <Icon name="qr" />
-              </span>
-              <b>{L('Omise · พร้อมเพย์', 'Omise · PromptPay')}</b>
-              <p>
+          <div className="conn" role="radiogroup" aria-label={L('ผู้ให้บริการ', 'Provider')}>
+            {PROVIDER_CARDS.map((p) => {
+              const keys = p.id === 'demo' ? null : payKeys[p.id]
+              const env = p.id === 'demo' ? null : ENV_NAMES[p.id]
+              return (
+                <label key={p.id} className={`cc${v.paymentProvider === p.id ? ' on' : ''}`}>
+                  <input
+                    type="radio"
+                    className="sr"
+                    name="paymentProvider"
+                    checked={v.paymentProvider === p.id}
+                    onChange={() => set('paymentProvider', p.id)}
+                  />
+                  <span className="ci">
+                    <Icon name={p.icon} />
+                  </span>
+                  <b>{L(p.th, p.en)}</b>
+                  <p>{L(p.dth, p.den)}</p>
+                  {keys && env ? (
+                    <span className="keys">
+                      {(['public', 'secret'] as const).map((k) => (
+                        <span
+                          key={k}
+                          className={`pill nodot ${keys[k] ? 'st-paid' : 'st-cancelled'}`}
+                        >
+                          {env[k]} {keys[k] ? L('ตั้งแล้ว', 'set') : L('ยังไม่ตั้ง', 'missing')}
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="pill nodot st-review">
+                      {L('ไม่ต้องใช้คีย์', 'No keys needed')}
+                    </span>
+                  )}
+                </label>
+              )
+            })}
+          </div>
+          {v.paymentProvider === 'demo' ? (
+            <div className="banner y">
+              <Icon name="alert" />
+              <span>
                 {L(
-                  'สแกน QR ยืนยันอัตโนมัติ ไม่ต้องตรวจสลิป',
-                  'QR payment, confirmed automatically',
+                  'โหมดเดโม: ลูกค้าเห็นแบบฟอร์มจำลอง ไม่มีการตัดเงินจริง ใช้บัตรทดสอบ 4242 4242 4242 4242 เปลี่ยนเป็น Omise หรือ Stripe ก่อนเปิดใช้งานจริง',
+                  'Demo mode: customers see a simulated form and no money is taken. Test card 4242 4242 4242 4242. Switch to Omise or Stripe before going live.',
                 )}
-              </p>
-              {soon}
-            </div>
-            <div className="cc">
-              <span className="ci">
-                <Icon name="card" />
               </span>
-              <b>{L('Omise · บัตรเครดิต', 'Omise · Card')}</b>
-              <p>Visa, Mastercard, JCB</p>
-              {soon}
             </div>
-            <div className="cc on">
-              <span className="ci">
-                <Icon name="bank" />
+          ) : (
+            !providerOk && (
+              <div className="banner red">
+                <Icon name="alert" />
+                <span>
+                  {L(
+                    `ยังไม่ได้ตั้งคีย์ ${ENV_NAMES[v.paymentProvider].public} และ ${ENV_NAMES[v.paymentProvider].secret} ในไฟล์ .env หน้าชำระเงินจะซ่อนบัตรและ QR จนกว่าจะตั้งคีย์และรีสตาร์ตเว็บ`,
+                    `${ENV_NAMES[v.paymentProvider].public} and ${ENV_NAMES[v.paymentProvider].secret} are not set in .env. The pay page hides card and QR until both are set and the site is restarted.`,
+                  )}
+                </span>
+              </div>
+            )
+          )}
+
+          <span className="lbl2">{L('ช่องทางที่เปิดให้ลูกค้า', 'Methods offered')}</span>
+          {METHODS.map((m) => (
+            <label key={m.id} className="chk">
+              <input
+                type="checkbox"
+                checked={v.payMethods.includes(m.id)}
+                onChange={(e) =>
+                  set(
+                    'payMethods',
+                    e.target.checked
+                      ? [...v.payMethods, m.id]
+                      : v.payMethods.filter((x) => x !== m.id),
+                  )
+                }
+              />
+              <span>
+                {L(m.th, m.en)}
+                {m.id !== 'transfer' && !providerOk && (
+                  <small className="muted">
+                    {' '}
+                    · {L('ซ่อนอยู่ ยังไม่มีคีย์', 'hidden, no keys')}
+                  </small>
+                )}
               </span>
-              <b>{L('โอนผ่านธนาคาร', 'Bank transfer')}</b>
-              <p>{L('ลูกค้าแนบสลิป ทีมงานตรวจเอง', 'Customer uploads a slip; staff review it')}</p>
-              <span className="pill st-paid">{L('ใช้งานอยู่', 'In use')}</span>
-            </div>
-          </div>
-          <div className="f2" style={{ marginTop: 18 }}>
+            </label>
+          ))}
+
+          <div className="f3" style={{ marginTop: 18 }}>
             <label className="field">
-              <span>Omise public key</span>
+              <span>{L('ธนาคาร', 'Bank')}</span>
               <input
                 className="inp"
-                autoComplete="off"
-                spellCheck={false}
-                {...text('omisePublicKey')}
+                {...text('bankName')}
+                placeholder={L('เช่น กสิกรไทย', 'e.g. Kasikornbank')}
               />
             </label>
             <label className="field">
-              <span>Omise secret key</span>
-              <input
-                className="inp"
-                type="password"
-                autoComplete="new-password"
-                spellCheck={false}
-                {...text('omiseSecretKey')}
-              />
+              <span>{L('ชื่อบัญชี', 'Account name')}</span>
+              <input className="inp" {...text('accountName')} />
+            </label>
+            <label className="field">
+              <span>{L('เลขที่บัญชี', 'Account number')}</span>
+              <input className="inp num" inputMode="numeric" {...text('accountNumber')} />
             </label>
           </div>
-          <label className="field">
-            <span>PromptPay ID</span>
-            <input className="inp num" {...text('promptPayId')} />
-          </label>
+          {v.payMethods.includes('transfer') && !v.accountNumber.trim() && (
+            <p className="hint warn">
+              <Icon name="alert" />{' '}
+              {L(
+                'ใส่เลขที่บัญชีก่อน ไม่อย่างนั้นหน้าชำระเงินจะไม่แสดงการโอนเงิน',
+                'Add the account number, otherwise the pay page hides bank transfer',
+              )}
+            </p>
+          )}
+
+          <span className="lbl2">
+            {L('Webhook สำหรับแดชบอร์ดผู้ให้บริการ', 'Webhooks for the provider dashboards')}
+          </span>
+          <dl className="kv" style={{ marginTop: 8 }}>
+            <dt>Omise</dt>
+            <dd className="num">{webhooks.omise}</dd>
+            <dt>Stripe</dt>
+            <dd className="num">
+              {webhooks.stripe}
+              <br />
+              <small className="muted">
+                payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled
+              </small>
+            </dd>
+          </dl>
         </section>
 
-        <section className="card fsec" id="set-line">
+        <section className="card fsec" id="set-ship" hidden={tab !== 'ship'}>
+          <h3>{L('ร้านค้าออนไลน์: การจัดส่ง', 'Online shop: delivery')}</h3>
+          <p className="hint">
+            {L(
+              'ตัวเลือกที่ลูกค้าเห็นในหน้าชำระเงินของร้านค้า ลูกค้าจ่ายเต็มจำนวน ไม่มีมัดจำ',
+              'What customers can choose at the shop checkout. Shop orders are paid in full',
+            )}
+          </p>
+          <label className="chk">
+            <input
+              type="checkbox"
+              checked={v.pickupEnabled}
+              onChange={(e) => set('pickupEnabled', e.target.checked)}
+            />
+            <span>{L('รับสินค้าที่ร้าน (ฟรี)', 'Pick up at the shop (free)')}</span>
+          </label>
+          <label className="chk">
+            <input
+              type="checkbox"
+              checked={v.shippingEnabled}
+              onChange={(e) => set('shippingEnabled', e.target.checked)}
+            />
+            <span>{L('ส่งไปรษณีย์', 'Ship by post')}</span>
+          </label>
+          <div className="f3" style={{ marginTop: 12 }}>
+            <label className="field">
+              <span>{L('ค่าส่ง', 'Shipping fee')}</span>
+              <div className="unit">
+                <input
+                  className="inp num"
+                  type="number"
+                  min={0}
+                  value={v.shippingFee}
+                  disabled={!v.shippingEnabled}
+                  onChange={(e) => set('shippingFee', Number(e.target.value))}
+                />
+                <em>{L('บาท', 'THB')}</em>
+              </div>
+            </label>
+            <label className="field">
+              <span>{L('ส่งฟรีเมื่อซื้อครบ (0 = ไม่มี)', 'Free shipping from (0 = never)')}</span>
+              <div className="unit">
+                <input
+                  className="inp num"
+                  type="number"
+                  min={0}
+                  value={v.freeShippingMin}
+                  disabled={!v.shippingEnabled}
+                  onChange={(e) => set('freeShippingMin', Number(e.target.value))}
+                />
+                <em>{L('บาท', 'THB')}</em>
+              </div>
+            </label>
+          </div>
+          {!v.pickupEnabled && !v.shippingEnabled && (
+            <p className="hint warn">
+              <Icon name="alert" />{' '}
+              {L(
+                'ปิดทั้งสองแบบ ลูกค้าจะสั่งซื้อออนไลน์ไม่ได้',
+                'Both are off, so customers cannot order online',
+              )}
+            </p>
+          )}
+        </section>
+
+        <section className="card fsec" id="set-line" hidden={tab !== 'notify'}>
           <h3>{L('การแจ้งเตือน LINE', 'LINE notifications')}</h3>
           <p className="hint">
             {L(
-              'ส่งข้อความผ่าน LINE และอีเมลเปิดใช้ในเฟสถัดไป',
-              'LINE and email messages go live in the next phase',
+              'ใส่ token ของ LINE Official Account (Messaging API) และ ID ของกลุ่มทีมงาน ระบบจะส่งสรุปรายชื่อและแจ้งเมื่อมีที่ว่างจากรายชื่อรอคิว',
+              'Enter the LINE Official Account (Messaging API) token and the team group ID for the daily summary and waitlist alerts',
             )}
           </p>
           <label className="field">
@@ -325,6 +533,76 @@ export function SettingsForm({
               <input className="inp" type="email" {...text('notifyEmail')} />
             </label>
           </div>
+          <div className="tog">
+            <span>
+              <b>
+                {L(
+                  'ส่งสรุปรายชื่อของพรุ่งนี้เข้า LINE ทุกวัน',
+                  "Daily LINE summary of tomorrow's guests",
+                )}
+              </b>
+              <span>
+                {L(
+                  'รายชื่อลูกค้า ไซซ์ อุปกรณ์เช่า และคนที่ต้องดูเรื่องสุขภาพ',
+                  'Guests, sizes, rental gear and health flags',
+                )}
+              </span>
+            </span>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={v.dailySummary}
+                onChange={(e) => set('dailySummary', e.target.checked)}
+              />
+              <i />
+              <span className="sr">{L('สรุปรายวัน', 'Daily summary')}</span>
+            </label>
+          </div>
+          <div className="f2">
+            <label className="field">
+              <span>{L('เวลาส่งสรุป (โมง)', 'Send at (hour)')}</span>
+              <select
+                className="inp"
+                value={v.dailySummaryHour}
+                onChange={(e) => set('dailySummaryHour', Number(e.target.value))}
+              >
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>
+                    {String(h).padStart(2, '0')}:00
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>
+                {L('อีเมลเตือนลูกค้าก่อนเดินทาง (วัน)', 'Email customers before the trip (days)')}
+              </span>
+              <select
+                className="inp"
+                value={v.reminderDays}
+                onChange={(e) => set('reminderDays', Number(e.target.value))}
+              >
+                <option value={0}>{L('ปิด', 'Off')}</option>
+                {[1, 2, 3, 4, 5, 7].map((d) => (
+                  <option key={d} value={d}>
+                    {L(`${d} วันก่อน`, `${d} days before`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="hint">
+            {L(
+              'อีเมลเตือนมีลิงก์ให้ลูกค้ากรอกข้อมูลสุขภาพ ไซซ์ และบัตรดำน้ำ (ต้องตั้งค่าเซิร์ฟเวอร์อีเมลก่อนจึงจะส่งออกจริง)',
+              'The reminder links to the guest form (health, sizes, certification). Needs an email server set up before it actually sends.',
+            )}
+          </p>
+          <button className="btn o sm" type="button" disabled={pending} onClick={testSummary}>
+            {L(
+              'ส่งสรุปของพรุ่งนี้เข้า LINE ตอนนี้ (ทดสอบ)',
+              "Send tomorrow's summary to LINE now (test)",
+            )}
+          </button>
           <div style={{ marginTop: 10 }}>
             {toggles.map(([th, en, dth, den]) => (
               <div key={en} className="tog">
@@ -344,7 +622,7 @@ export function SettingsForm({
           </div>
         </section>
 
-        <section className="card fsec" id="set-staff">
+        <section className="card fsec" id="set-staff" hidden={tab !== 'team'}>
           <div className="ch" style={{ marginBottom: 4 }}>
             <h3>{L('ทีมงานและสิทธิ์', 'Staff & roles')}</h3>
             <button className="btn g sm" type="button" onClick={openInvite}>
@@ -406,15 +684,12 @@ export function SettingsForm({
                     className="inp"
                     value={roles[u.id] ?? u.role}
                     disabled={u.me || pending}
-                    aria-label={L(
-                      `สิทธิ์ของ ${u.name || u.email}`,
-                      `Role for ${u.name || u.email}`,
-                    )}
+                    aria-label={L(`บทบาทของ ${u.name || u.email}`, `Role for ${u.name || u.email}`)}
                     onChange={(e) => changeRole(u, e.target.value)}
                   >
-                    {Object.entries(ROLE_LABEL).map(([k, r]) => (
-                      <option key={k} value={k}>
-                        {L(r[0], r[1])}
+                    {roleOptions.map((r) => (
+                      <option key={r.key} value={r.key}>
+                        {L(r.th, r.en)}
                       </option>
                     ))}
                   </select>
@@ -423,16 +698,24 @@ export function SettingsForm({
             ))}
           </ul>
           <div className="roles">
-            {Object.entries(ROLE_LABEL).map(([k, r]) => (
-              <div key={k}>
-                <b>{L(r[0], r[1])}</b>
-                {L(r[2], r[3])}
+            {roleOptions.map((r) => (
+              <div key={r.key}>
+                <b>{L(r.th, r.en)}</b>
+                {L(r.summary[0], r.summary[1])}
               </div>
             ))}
           </div>
+          <p className="hint" style={{ marginTop: 12 }}>
+            <Link href={`${BO}/settings/roles`}>
+              {L(
+                'กำหนดว่าแต่ละบทบาททำอะไรได้ หรือเพิ่มบทบาทใหม่',
+                'Set what each role can do, or add a role',
+              )}
+            </Link>
+          </p>
         </section>
 
-        <section className="card fsec" id="set-audit">
+        <section className="card fsec" id="set-audit" hidden={tab !== 'team'}>
           <div className="ch" style={{ marginBottom: 4 }}>
             <h3>{L('บันทึกการแก้ไข', 'Audit log')}</h3>
             <Link className="btn g sm" href={`${BO}/settings/audit`}>
@@ -448,7 +731,7 @@ export function SettingsForm({
           </p>
         </section>
 
-        <div className="savebar">
+        <div className="savebar" hidden={tab === 'team'}>
           <button className="btn y lg" type="button" disabled={pending} onClick={save}>
             <Icon name="check" />
             {L('บันทึกการตั้งค่า', 'Save settings')}
@@ -526,15 +809,15 @@ export function SettingsForm({
               </small>
             </label>
             <label className="field">
-              <span>{L('สิทธิ์', 'Role')}</span>
+              <span>{L('บทบาท', 'Role')}</span>
               <select
                 className="inp"
                 value={invite.role}
                 onChange={(e) => setInvite((x) => x && { ...x, role: e.target.value })}
               >
-                {Object.entries(ROLE_LABEL).map(([k, r]) => (
-                  <option key={k} value={k}>
-                    {L(r[0], r[1])} · {L(r[2], r[3])}
+                {roleOptions.map((r) => (
+                  <option key={r.key} value={r.key}>
+                    {L(r.th, r.en)} · {L(r.summary[0], r.summary[1])}
                   </option>
                 ))}
               </select>

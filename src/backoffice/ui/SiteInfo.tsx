@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from 'react'
 
+import { SITE_FONTS, SITE_FONT_KEYS } from '@/site/fonts'
+
 import { saveSiteSettingsAction, type SiteSettingsInput } from '../actions/site'
 import type { MediaItem } from '../data'
 import { translator, type Lang } from '../i18n'
@@ -104,10 +106,8 @@ export function SiteInfoForm({
                 ratio="square"
                 media={media}
                 onChange={(id) => setV((o) => ({ ...o, logo: id }))}
-                hint={L(
-                  'ใช้ PNG พื้นใส หรือ SVG สูงอย่างน้อย 80px',
-                  'A transparent PNG or SVG, at least 80px tall',
-                )}
+                size="500 × 200"
+                hint={L('ใช้ PNG พื้นใส หรือ SVG', 'A transparent PNG or SVG')}
               />
               <PhotoField
                 lang={lang}
@@ -116,6 +116,7 @@ export function SiteInfoForm({
                 ratio="square"
                 media={media}
                 onChange={(id) => setV((o) => ({ ...o, favicon: id }))}
+                size="512 × 512"
                 hint={L('รูปสี่เหลี่ยมจัตุรัส', 'A square image')}
               />
             </div>
@@ -169,6 +170,20 @@ export function SiteInfoForm({
                 value={v.contact.address[tl]}
                 onChange={(e) => setCLoc('address', e.target.value)}
               />
+            </label>
+            <label className="field">
+              <span>{L('พิกัดแผนที่ (ไทย/อังกฤษใช้ร่วมกัน)', 'Map location (shared TH/EN)')}</span>
+              <input
+                className="inp num"
+                placeholder="13.8377, 100.6035"
+                {...plain('mapLocation')}
+              />
+              <small className="hint">
+                {L(
+                  'ใน Google Maps คลิกขวาที่ร้าน แล้วกดตัวเลขพิกัดบนสุดเพื่อคัดลอกมาวาง',
+                  'In Google Maps, right-click the shop and click the numbers at the top to copy them',
+                )}
+              </small>
             </label>
           </Section>
 
@@ -226,6 +241,7 @@ export function SiteInfoForm({
               value={v.hero.background}
               media={media}
               onChange={(id) => setV((o) => ({ ...o, hero: { ...o.hero, background: id } }))}
+              size="1920 × 1080"
             />
           </Section>
 
@@ -264,6 +280,78 @@ export function SiteInfoForm({
                 )}
               </small>
             </label>
+            <label className="field">
+              <span>{L('รหัส Meta (Facebook) Pixel', 'Meta (Facebook) Pixel ID')}</span>
+              <input
+                className="inp num"
+                inputMode="numeric"
+                placeholder="123456789012345"
+                spellCheck={false}
+                value={v.metaPixelId}
+                onChange={(e) =>
+                  setV((o) => ({ ...o, metaPixelId: e.target.value.replace(/\D/g, '') }))
+                }
+              />
+              <small className="hint">
+                {L(
+                  'ใช้วัดผลโฆษณา Facebook/Instagram โหลดเฉพาะเมื่อลูกค้ายอมรับคุกกี้การตลาด',
+                  'For Facebook/Instagram ads. Loads only after visitors accept marketing cookies.',
+                )}
+              </small>
+            </label>
+            <label className="field">
+              <span>{L('ลิงก์รีวิว Google ของร้าน', 'Google reviews link')}</span>
+              <input
+                className="inp"
+                placeholder="https://g.page/r/..."
+                spellCheck={false}
+                value={v.googleReviewsUrl}
+                onChange={(e) => setV((o) => ({ ...o, googleReviewsUrl: e.target.value }))}
+              />
+              <small className="hint">
+                {L(
+                  'แสดงเป็นปุ่ม "ดูรีวิวทั้งหมดบน Google" ใต้รีวิวลูกค้าหน้าแรก',
+                  'Shown under the reviews on the home page',
+                )}
+              </small>
+            </label>
+            <label className="chk">
+              <input
+                type="checkbox"
+                checked={v.lineFloat}
+                onChange={(e) => setV((o) => ({ ...o, lineFloat: e.target.checked }))}
+              />
+              <span>
+                {L('แสดงปุ่มแชท LINE ลอยบนมือถือ', 'Show the floating LINE chat button on phones')}
+              </span>
+            </label>
+          </Section>
+
+          <Section
+            no={6}
+            title={L('ฟอนต์ของเว็บไซต์', 'Site font')}
+            hint={L(
+              'ใช้กับทุกหน้าของเว็บไซต์ ทุกฟอนต์ในรายการใช้เชิงพาณิชย์ได้ฟรี',
+              'Used on every page of the website. Every font here is free for commercial use',
+            )}
+          >
+            <div className="fontpick" role="radiogroup" aria-label={L('ฟอนต์', 'Font')}>
+              {SITE_FONT_KEYS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={v.font === k}
+                  className={v.font === k ? 'on' : undefined}
+                  style={{ fontFamily: SITE_FONTS[k].stack }}
+                  onClick={() => setV((o) => ({ ...o, font: k }))}
+                >
+                  <b>{SITE_FONTS[k].label}</b>
+                  <span>ดำน้ำเกาะหลีเป๊ะ 3 วัน ฿9,900</span>
+                  <small>Dive Potato · Book your next dive</small>
+                </button>
+              ))}
+            </div>
           </Section>
 
           <div className="savebar">

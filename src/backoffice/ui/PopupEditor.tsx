@@ -306,6 +306,7 @@ export function PopupEditor({
                       value={r.image[tl]}
                       media={media}
                       onChange={(id) => setSlide(i, { image: { ...r.image, [tl]: id } })}
+                      size="1600 × 900"
                       hint={
                         tl === 'en' && !r.image.en
                           ? L('ว่างไว้ = ใช้รูปภาษาไทย', 'Empty = uses the Thai image')
@@ -318,6 +319,7 @@ export function PopupEditor({
                       value={r.mobileImage[tl]}
                       media={media}
                       ratio="tall"
+                      size="1080 × 1920"
                       onChange={(id) =>
                         setSlide(i, { mobileImage: { ...r.mobileImage, [tl]: id } })
                       }

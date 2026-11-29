@@ -1,6 +1,7 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
-import { adminOnly, bookingEditors, bookingReaders } from '../access/roles'
+import { allow, allowAll } from '../access/permissions'
+
 import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { shopDay } from '../lib/dates'
 import { revalidateDeleted, revalidateDoc } from '../lib/revalidate'
@@ -50,10 +51,10 @@ export const Departures: CollectionConfig = {
     listSearchableFields: ['title', 'boat'],
   },
   access: {
-    read: bookingReaders,
-    update: bookingEditors,
-    create: adminOnly,
-    delete: adminOnly,
+    read: allow('bookings.view', 'bookings.manage', 'departures.edit'),
+    update: allow('departures.edit', 'bookings.manage'),
+    create: allow('departures.create'),
+    delete: allowAll('departures.create', 'delete'),
   },
   defaultSort: 'startDate',
   hooks: {
@@ -151,8 +152,8 @@ export const Departures: CollectionConfig = {
           admin: {
             readOnly: true,
             description: {
-              th: 'นับอัตโนมัติจากการจองที่ชำระมัดจำ/ชำระครบ/จบทริปแล้ว',
-              en: 'Counted from bookings that are deposit paid, paid or completed',
+              th: 'นับอัตโนมัติจากการจองที่ชำระแล้ว/จบทริปแล้ว',
+              en: 'Counted from bookings that are paid or completed',
             },
           },
         },

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import {
-  BALANCE_DAYS,
   bookableDepartures,
   bookingDefaults,
   customerOptions,
@@ -9,20 +8,23 @@ import {
 } from '@/backoffice/data'
 import { todayYmd } from '@/backoffice/format'
 import { requireUser } from '@/backoffice/server'
+import { expireStaleHolds } from '@/hooks/bookings'
 import { BookingsClient } from '@/backoffice/ui/Bookings'
 
 export const metadata: Metadata = { title: 'การจอง · Bookings' }
 
-const CHIP_KEYS = ['all', 'review', 'hold', 'deposit', 'paid', 'done', 'cancelled', 'expired']
+const CHIP_KEYS = ['all', 'review', 'hold', 'paid', 'done', 'cancelled', 'expired']
 
 export default async function BookingsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const s = await requireUser(['admin', 'staff'])
+  const s = await requireUser('bookings.manage')
   const sp = await searchParams
   const today = todayYmd()
+  // No background job: holds that ran out are marked expired whenever staff open the list
+  await expireStaleHolds(s.payload)
   const [bookings, departures, customers, defaults] = await Promise.all([
     findBookings(s),
     bookableDepartures(s, today),
@@ -41,8 +43,6 @@ export default async function BookingsPage({
       departures={departures}
       customers={customers}
       holdMinutes={defaults.holdMinutes}
-      depositPct={defaults.depositPct}
-      balanceDays={BALANCE_DAYS}
       today={today}
       initial={{
         open: open && bookings.some((b) => b.id === open) ? open : null,

@@ -23,7 +23,7 @@ const at9 = (v: string) => new Date(`${v}T09:00:00+07:00`).toISOString()
 
 // Admins create departures; admins and staff edit them (the collection's access rules)
 export async function saveDepartureAction(input: DepartureInput): Promise<ActionResult> {
-  const s = await actionUser(input.id ? ['admin', 'staff'] : ['admin'])
+  const s = await actionUser(input.id ? 'departures.edit' : 'departures.create')
   if (!isSession(s)) return s
   const { L } = s
   if (!input.offeringId)
