@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -10,6 +9,7 @@ import type { Media } from '@/payload-types'
 import { money } from '@/site/format'
 import { getDict } from '@/site/i18n'
 import { AddToCart } from '@/site/components/AddToCart'
+import { ProductGallery } from '@/site/components/ProductGallery'
 import { GearIcon } from '@/site/icons'
 import { absUrl, jsonLd, pageMeta } from '@/site/seo'
 
@@ -64,7 +64,8 @@ export default async function ProductPage({ params }: Props) {
       name: v.size || undefined,
       price: v.price,
       priceCurrency: 'THB',
-      availability: (v.stock ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      availability:
+        (v.stock ?? 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       url: absUrl(`/${locale}/equipment/${product.slug}`),
     })),
   }
@@ -83,35 +84,31 @@ export default async function ProductPage({ params }: Props) {
             </li>
             {product.category && (
               <li>
-                <Link href={`/${locale}/equipment?cat=${product.category}`}>{t.gear.category[product.category]}</Link>
+                <Link href={`/${locale}/equipment?cat=${product.category}`}>
+                  {t.gear.category[product.category]}
+                </Link>
               </li>
             )}
           </ol>
           <div className="pdp">
             <div>
-              <div className="pim">
-                {images[0] ? (
-                  <Image src={images[0].url!} alt={images[0].alt ?? ''} fill priority sizes="(max-width: 860px) 100vw, 640px" style={{ objectFit: 'cover' }} />
-                ) : (
-                  <>
-                    <GearIcon category={product.category} />
-                    <span className="dp-cap">{t.gear.photo}</span>
-                  </>
-                )}
-              </div>
-              {images.length > 1 && (
-                <div className="thumbs">
-                  {images.slice(1, 5).map((m) => (
-                    <figure key={m.id}>
-                      <Image src={m.url!} alt={m.alt ?? ''} fill sizes="160px" style={{ objectFit: 'cover' }} />
-                    </figure>
-                  ))}
+              {images.length > 0 ? (
+                <ProductGallery
+                  images={images.map((m) => ({ id: m.id, url: m.url!, alt: m.alt ?? '' }))}
+                  labels={t.popup}
+                />
+              ) : (
+                <div className="pim">
+                  <GearIcon category={product.category} />
+                  <span className="dp-cap">{t.gear.photo}</span>
                 </div>
               )}
             </div>
             <div>
               <p className="c">
-                {[product.brand, product.category ? t.gear.category[product.category] : null].filter(Boolean).join(' · ')}
+                {[product.brand, product.category ? t.gear.category[product.category] : null]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
               <h1 className="dsp">{product.title}</h1>
               {min !== null && (
@@ -138,7 +135,9 @@ export default async function ProductPage({ params }: Props) {
                           <td>{v.size || '–'}</td>
                           <td>{v.sku}</td>
                           <td className="num">{money(v.price)}</td>
-                          <td className={ok ? 'ok' : undefined}>{ok ? t.gear.inStock : t.gear.outOfStock}</td>
+                          <td className={ok ? 'ok' : undefined}>
+                            {ok ? t.gear.inStock : t.gear.outOfStock}
+                          </td>
                         </tr>
                       )
                     })}
@@ -147,8 +146,19 @@ export default async function ProductPage({ params }: Props) {
               )}
               <AddToCart
                 locale={locale}
-                product={{ slug: product.slug, title: product.title, image: images[0]?.url ?? null }}
-                sizes={[...product.sizes].sort((a, b) => sizeRank(a.size ?? '') - sizeRank(b.size ?? '')).map((v) => ({ id: v.id, size: v.size ?? '', price: v.price, stock: v.stock ?? 0 }))}
+                product={{
+                  slug: product.slug,
+                  title: product.title,
+                  image: images[0]?.url ?? null,
+                }}
+                sizes={[...product.sizes]
+                  .sort((a, b) => sizeRank(a.size ?? '') - sizeRank(b.size ?? ''))
+                  .map((v) => ({
+                    id: v.id,
+                    size: v.size ?? '',
+                    price: v.price,
+                    stock: v.stock ?? 0,
+                  }))}
                 lineUrl={lineUrl}
               />
               {!inStock && product.sizes.length > 0 && <p className="hint">{t.gear.outOfStock}</p>}

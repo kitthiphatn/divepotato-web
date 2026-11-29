@@ -2331,6 +2331,124 @@ button {
   height: 100%;
   object-fit: cover;
 }
+/* product photo slider: scroll-snap track (native smooth swipe), arrows, dots, thumbnails */
+.pgal {
+  position: relative;
+}
+.pgal-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 28px;
+  background: var(--gr);
+  aspect-ratio: 1;
+  outline: none;
+}
+.pgal-track::-webkit-scrollbar {
+  display: none;
+}
+.pgal-track:focus-visible {
+  box-shadow: 0 0 0 3px var(--y);
+}
+.pgal-slide {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  margin: 0;
+}
+.pgal-nav {
+  position: absolute;
+  top: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+  margin-top: -40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 28px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.pgal-nav:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+.pgal-nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.pgal-nav.prev {
+  left: 14px;
+}
+.pgal-nav.next {
+  right: 14px;
+}
+.pgal-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -28px;
+  pointer-events: none;
+}
+.pgal-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
+  transition:
+    width 0.25s,
+    background 0.25s;
+}
+.pgal-dots span.on {
+  width: 18px;
+  background: #fff;
+}
+.pgal-thumbs {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pgal-thumbs button {
+  position: relative;
+  flex: 0 0 76px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--gr);
+  border: 2px solid transparent;
+  opacity: 0.6;
+  transition:
+    opacity 0.2s,
+    border-color 0.2s;
+}
+.pgal-thumbs button[aria-current='true'] {
+  opacity: 1;
+  border-color: var(--k);
+}
+@media (hover: none) {
+  .pgal-nav {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgal-track {
+    scroll-behavior: auto;
+  }
+}
 .pdp .thumbs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
