@@ -3854,3 +3854,114 @@ textarea.inp {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- cart drawer (slides in from the right; the page stays underneath) ---------- */
+.cdov {
+  z-index: 95;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+  animation: cdfade 0.2s ease;
+}
+.cdrawer {
+  display: flex;
+  flex-direction: column;
+  /* On phones a strip of the page stays visible, so it reads as a panel over the page */
+  width: min(420px, 88%);
+  height: 100%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.18);
+  animation: cdin 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes cdin {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes cdfade {
+  from {
+    background: rgba(0, 0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdov,
+  .cdrawer {
+    animation: none;
+  }
+}
+.cdh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--ln);
+}
+.cdh h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.cdh h2 .num {
+  color: var(--mu);
+  font-weight: 500;
+}
+.cdlines {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 0;
+  padding: 0 20px;
+}
+.cdlines li {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.cdlines .cim {
+  width: 64px;
+}
+.cdf {
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ln);
+  background: #fff;
+}
+.cdsub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 17px;
+}
+.cdsub b {
+  font-size: 20px;
+}
+.cdf .sfine {
+  margin-top: 2px;
+}
+.cdf .pill.full {
+  min-height: 52px;
+  margin-top: 12px;
+  font-size: 16px;
+}
+.cdlinks {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.cdlinks .ulnk {
+  color: var(--mu);
+}
+.cdempty {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 32px 24px;
+}
+.cdempty h3 {
+  font-size: 20px;
+}

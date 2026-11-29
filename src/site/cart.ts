@@ -28,7 +28,11 @@ function parse(raw: string | null): CartLine[] {
     if (!Array.isArray(v)) return EMPTY
     return v.filter(
       (l): l is CartLine =>
-        l && Number.isInteger(l.variant) && Number.isInteger(l.qty) && l.qty > 0 && typeof l.title === 'string',
+        l &&
+        Number.isInteger(l.variant) &&
+        Number.isInteger(l.qty) &&
+        l.qty > 0 &&
+        typeof l.title === 'string',
     )
   } catch {
     return EMPTY
@@ -91,3 +95,12 @@ export function setCartQty(variant: number, qty: number, update?: Partial<CartLi
 }
 
 export const clearCart = () => write(EMPTY)
+
+// The slide-in cart (CartDrawer, mounted by the header). Opened from the header bag and after
+// "add to cart", so the shopper stays on the page they were browsing.
+const OPEN_EVENT = 'dp-cart-open'
+export const openCartDrawer = () => window.dispatchEvent(new Event(OPEN_EVENT))
+export function onCartDrawerOpen(cb: () => void) {
+  window.addEventListener(OPEN_EVENT, cb)
+  return () => window.removeEventListener(OPEN_EVENT, cb)
+}

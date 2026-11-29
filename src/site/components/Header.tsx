@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/config'
-import { cartCount, useCart } from '@/site/cart'
+import { CartDrawer } from './CartDrawer'
+import { cartCount, openCartDrawer, useCart } from '@/site/cart'
 import { BagIcon } from '@/site/icons'
 
 export type NavItem = { href: string; label: string; key: string }
@@ -145,6 +146,13 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
               href={`/${locale}/cart`}
               aria-label={count ? `${labels.cart} (${count})` : labels.cart}
               aria-current={path === `/${locale}/cart` ? 'page' : undefined}
+              onClick={(e) => {
+                // Open the slide-in cart instead of leaving the page (new-tab clicks still work)
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                if (path === `/${locale}/cart` || path === `/${locale}/checkout`) return
+                e.preventDefault()
+                openCartDrawer()
+              }}
             >
               <BagIcon />
               {count > 0 && (
@@ -171,6 +179,7 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
         </div>
       </header>
       {!overlay && <div className="hdsp" aria-hidden="true" />}
+      <CartDrawer locale={locale} />
 
       <div className="mnav" id="mnav" hidden={!open} aria-label={labels.menu}>
         <nav className="ml" aria-label={labels.main}>

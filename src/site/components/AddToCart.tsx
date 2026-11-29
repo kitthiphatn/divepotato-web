@@ -6,7 +6,7 @@ import { useEffect, useId, useState } from 'react'
 import { isOneSize } from '@/backoffice/shop'
 import type { Locale } from '@/i18n/config'
 import { stockAction } from '@/site/actions/shop'
-import { addToCart, useCart } from '@/site/cart'
+import { addToCart, openCartDrawer, useCart } from '@/site/cart'
 import { getDict } from '@/site/i18n'
 
 type Size = { id: number; size: string; price: number; stock: number }
@@ -66,6 +66,7 @@ export function AddToCart({ locale, product, sizes, lineUrl }: Props) {
     })
     setQty(1)
     setAdded(true)
+    openCartDrawer()
   }
 
   if (!sizes.length) return null
@@ -92,7 +93,9 @@ export function AddToCart({ locale, product, sizes, lineUrl }: Props) {
                 }}
               />
               <b>{sizeLabel(s.size)}</b>
-              <small>{out ? g.outOfStock : prices.size > 1 ? baht(s.price) : g.left(left[s.id] ?? 0)}</small>
+              <small>
+                {out ? g.outOfStock : prices.size > 1 ? baht(s.price) : g.left(left[s.id] ?? 0)}
+              </small>
             </label>
           )
         })}
@@ -101,11 +104,21 @@ export function AddToCart({ locale, product, sizes, lineUrl }: Props) {
       <div className="ppl">
         <span>{g.qty}</span>
         <div className="stepper">
-          <button type="button" aria-label={g.minus} disabled={!chosen || n <= 1} onClick={() => setQty(n - 1)}>
+          <button
+            type="button"
+            aria-label={g.minus}
+            disabled={!chosen || n <= 1}
+            onClick={() => setQty(n - 1)}
+          >
             −
           </button>
           <output aria-live="polite">{n}</output>
-          <button type="button" aria-label={g.plus} disabled={!chosen || n >= max} onClick={() => setQty(n + 1)}>
+          <button
+            type="button"
+            aria-label={g.plus}
+            disabled={!chosen || n >= max}
+            onClick={() => setQty(n + 1)}
+          >
             +
           </button>
         </div>
