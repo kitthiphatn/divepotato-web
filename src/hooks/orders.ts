@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 
 import type { BasePayload, CollectionBeforeChangeHook, PayloadRequest } from 'payload'
 
+import { applyDiscount } from '../lib/discounts'
 import type { Order } from '../payload-types'
 
 import { relId } from './bookings'
@@ -65,7 +66,8 @@ export const prepareOrder: CollectionBeforeChangeHook = async ({
 }) => {
   const next = { ...data }
   if (operation === 'create' && !next.code) next.code = await nextCode(req)
-  if (operation === 'create' && !next.payToken) next.payToken = randomBytes(18).toString('base64url')
+  if (operation === 'create' && !next.payToken)
+    next.payToken = randomBytes(18).toString('base64url')
 
   const items: Items = (next.items ?? originalDoc?.items ?? []).map((it: Items[number]) => ({
     ...it,
@@ -75,7 +77,15 @@ export const prepareOrder: CollectionBeforeChangeHook = async ({
   next.subtotal = items.reduce((s, it) => s + (it.lineTotal ?? 0), 0)
   const fee = Math.max(0, Math.round(Number(next.shippingFee ?? originalDoc?.shippingFee ?? 0)))
   next.shippingFee = fee
-  next.total = next.subtotal + fee
+  // Discount on the goods (not shipping): priced when the code is set, kept (capped) afterwards
+  const code = next.discountCode ?? originalDoc?.discountCode
+  if (!code) next.discount = 0
+  else if (operation === 'create' || code !== originalDoc?.discountCode) {
+    const d = await applyDiscount(req.payload, code, 'shop', next.subtotal, true)
+    next.discount = d.ok ? d.amount : 0
+    if (!d.ok) next.discountCode = null
+  } else next.discount = Math.min(originalDoc?.discount ?? 0, next.subtotal)
+  next.total = next.subtotal - (next.discount ?? 0) + fee
 
   const status = next.status ?? originalDoc?.status ?? 'pending_payment'
   const was = operation === 'update' ? originalDoc?.status : null

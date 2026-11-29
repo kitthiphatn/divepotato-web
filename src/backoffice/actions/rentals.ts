@@ -12,6 +12,8 @@ export type RentalInput = {
   name: { th: string; en: string }
   pricePerDay: number
   stock: number
+  sizes: string
+  online: boolean
 }
 
 const CONTENT = 'products' as const
@@ -30,7 +32,19 @@ export async function saveRentalAction(v: RentalInput): Promise<ActionResult> {
   if (!Number.isFinite(stock) || stock < 0 || stock > 9999)
     return { ok: false, message: L('จำนวนไม่ถูกต้อง', 'Invalid quantity') }
   try {
-    const th = { name: nameTh, pricePerDay: price, stock }
+    const sizes = v.sizes
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean)
+      .slice(0, 20)
+      .join(', ')
+    const th = {
+      name: nameTh,
+      pricePerDay: price,
+      stock,
+      sizes: sizes || null,
+      online: v.online !== false,
+    }
     const doc = v.id
       ? await s.payload.update({
           collection: 'rental-items',

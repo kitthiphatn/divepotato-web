@@ -50,5 +50,22 @@ export const RentalItems: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'sizes',
+      label: { th: 'ไซซ์ที่มี (คั่นด้วยจุลภาค)', en: 'Sizes (comma separated)' },
+      type: 'text',
+      admin: {
+        description: {
+          th: 'เช่น XS, S, M, L, XL เว้นว่างถ้าไม่มีไซซ์ (เช่น ไดฟ์คอมพิวเตอร์)',
+          en: 'e.g. XS, S, M, L, XL. Leave empty for one-size items (e.g. dive computer)',
+        },
+      },
+    },
+    {
+      name: 'online',
+      label: { th: 'ให้ลูกค้าเลือกเช่าตอนจองบนเว็บ', en: 'Offer when booking on the website' },
+      type: 'checkbox',
+      defaultValue: true,
+    },
   ],
 }

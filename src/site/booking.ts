@@ -1,13 +1,18 @@
 import type { Locale } from '@/i18n/config'
-import { departuresFor, seatsLeft, type Site } from '@/lib/content'
+import { departuresFor, seatsLeft, type RentalOption, type Site } from '@/lib/content'
 import type { Course, Departure, Trip } from '@/payload-types'
 
 import type { BookingContact, BookingLabels, BookingOffering } from './components/BookingRequest'
-import { cleanContact, dateRange, telHref } from './format'
+import { cleanContact, dateRange, departureDays, telHref } from './format'
 import { getDict } from './i18n'
 
 // Serializable props for the booking-request sheet of one trip or course
-export function tripOffering(locale: Locale, trip: Trip, all: Departure[]): BookingOffering {
+export function tripOffering(
+  locale: Locale,
+  trip: Trip,
+  all: Departure[],
+  rentals: RentalOption[] = [],
+): BookingOffering {
   const t = getDict(locale)
   return {
     kind: 'trip',
@@ -15,10 +20,16 @@ export function tripOffering(locale: Locale, trip: Trip, all: Departure[]): Book
     subtitle: t.trips.type[trip.type] ?? null,
     price: trip.price ?? 0,
     departures: departuresFor(all, 'trip', trip.id).map((d) => depRow(locale, d)),
+    rentals,
   }
 }
 
-export function courseOffering(locale: Locale, course: Course, all: Departure[]): BookingOffering {
+export function courseOffering(
+  locale: Locale,
+  course: Course,
+  all: Departure[],
+  rentals: RentalOption[] = [],
+): BookingOffering {
   const t = getDict(locale)
   return {
     kind: 'course',
@@ -28,6 +39,7 @@ export function courseOffering(locale: Locale, course: Course, all: Departure[])
       .join(' · '),
     price: course.price ?? 0,
     departures: departuresFor(all, 'course', course.id).map((d) => depRow(locale, d)),
+    rentals,
   }
 }
 
@@ -37,6 +49,7 @@ function depRow(locale: Locale, d: Departure) {
     id: d.id,
     label: dateRange(locale, d.startDate, d.endDate),
     left,
+    days: departureDays(d),
     leftLabel: getDict(locale).booking.left(left),
   }
 }
@@ -70,6 +83,23 @@ export function bookingLabels(locale: Locale, kind: 'trip' | 'course'): BookingL
     full: t.common.full,
     askLine: t.common.askLine,
     call: t.common.call,
+    rentT: b.rentT,
+    rentP: b.rentP,
+    perDay: b.perDay('{p}'),
+    size: b.size,
+    rentals: b.rentals,
+    code: b.code,
+    codePh: b.codePh,
+    apply: b.apply,
+    remove: b.remove,
+    discount: b.discount,
+    fullPick: b.fullPick,
+    lastSeats: b.lastSeats(9).replace('9', '{n}'),
+    waitT: b.waitT,
+    waitP: b.waitP,
+    waitSubmit: b.waitSubmit,
+    waitDoneT: b.waitDoneT,
+    waitDoneP: b.waitDoneP,
   }
 }
 

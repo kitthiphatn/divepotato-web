@@ -63,7 +63,10 @@ export const Orders: CollectionConfig = {
       admin: {
         position: 'sidebar',
         readOnly: true,
-        description: { th: 'ออกให้อัตโนมัติ เช่น DP-ORD-2611-0001', en: 'Automatic, e.g. DP-ORD-2611-0001' },
+        description: {
+          th: 'ออกให้อัตโนมัติ เช่น DP-ORD-2611-0001',
+          en: 'Automatic, e.g. DP-ORD-2611-0001',
+        },
       },
     },
     {
@@ -121,7 +124,10 @@ export const Orders: CollectionConfig = {
       label: { th: 'รายการสินค้า', en: 'Items' },
       type: 'array',
       minRows: 1,
-      labels: { singular: { th: 'สินค้า', en: 'Item' }, plural: { th: 'รายการสินค้า', en: 'Items' } },
+      labels: {
+        singular: { th: 'สินค้า', en: 'Item' },
+        plural: { th: 'รายการสินค้า', en: 'Items' },
+      },
       fields: [
         {
           type: 'row',
@@ -134,7 +140,12 @@ export const Orders: CollectionConfig = {
               required: true,
             },
             // Snapshots, so the order reads the same after the product changes
-            { name: 'title', label: { th: 'ชื่อสินค้า', en: 'Title' }, type: 'text', required: true },
+            {
+              name: 'title',
+              label: { th: 'ชื่อสินค้า', en: 'Title' },
+              type: 'text',
+              required: true,
+            },
             { name: 'size', label: { th: 'ไซซ์', en: 'Size' }, type: 'text' },
             { name: 'sku', label: 'SKU', type: 'text' },
           ],
@@ -149,7 +160,13 @@ export const Orders: CollectionConfig = {
               required: true,
               min: 0,
             },
-            { name: 'qty', label: { th: 'จำนวน', en: 'Qty' }, type: 'number', required: true, min: 1 },
+            {
+              name: 'qty',
+              label: { th: 'จำนวน', en: 'Qty' },
+              type: 'number',
+              required: true,
+              min: 1,
+            },
             money('lineTotal', { th: 'รวม', en: 'Line total' }),
           ],
         },
@@ -204,8 +221,15 @@ export const Orders: CollectionConfig = {
           defaultValue: 0,
           min: 0,
         },
+        money('discount', { th: 'ส่วนลด (บาท)', en: 'Discount (THB)' }),
         money('total', { th: 'ยอดรวม (บาท)', en: 'Total (THB)' }),
       ],
+    },
+    {
+      name: 'discountCode',
+      label: { th: 'โค้ดส่วนลด', en: 'Discount code' },
+      type: 'text',
+      index: true,
     },
     {
       name: 'timeline',
@@ -227,8 +251,18 @@ export const Orders: CollectionConfig = {
               required: true,
               admin: { date: { pickerAppearance: 'dayAndTime' } },
             },
-            { name: 'event', label: { th: 'เหตุการณ์', en: 'Event' }, type: 'text', required: true },
-            { name: 'by', label: { th: 'โดย', en: 'By' }, type: 'relationship', relationTo: 'users' },
+            {
+              name: 'event',
+              label: { th: 'เหตุการณ์', en: 'Event' },
+              type: 'text',
+              required: true,
+            },
+            {
+              name: 'by',
+              label: { th: 'โดย', en: 'By' },
+              type: 'relationship',
+              relationTo: 'users',
+            },
           ],
         },
         { name: 'note', label: { th: 'หมายเหตุ', en: 'Note' }, type: 'text' },

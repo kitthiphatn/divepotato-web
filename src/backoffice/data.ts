@@ -131,6 +131,10 @@ export type BookingVM = {
   } | null
   departure: DepartureVM | null
   participants: ParticipantVM[]
+  rentalLines: { name: string; qty: number; size: string; lineTotal: number }[]
+  discount: number
+  discountCode: string
+  guestFormAt: string | null
   total: number
   payments: PaymentVM[]
   timeline: { at: string; event: string; note: string; by: string }[]
@@ -261,6 +265,15 @@ export async function findBookings(s: Session, where?: Where, limit = 1000): Pro
         healthOk: p.healthOk !== false,
         healthNotes: p.healthNotes ?? '',
       })),
+      rentalLines: (b.rentalLines ?? []).map((r) => ({
+        name: obj<RentalItem>(r.item)?.name ?? '',
+        qty: r.qty ?? 1,
+        size: r.size ?? '',
+        lineTotal: r.lineTotal ?? 0,
+      })),
+      discount: b.discount ?? 0,
+      discountCode: b.discountCode ?? '',
+      guestFormAt: b.guestFormAt ?? null,
       total: b.total ?? 0,
       payments: payments.get(b.id) ?? [],
       timeline: (b.timeline ?? []).map((t) => ({

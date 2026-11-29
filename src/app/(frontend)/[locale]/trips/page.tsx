@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { isLocale } from '@/i18n/config'
-import { getSite, listDepartures, listTrips, seatsLeft } from '@/lib/content'
+import { getSite, listDepartures, listRentals, listTrips, seatsLeft } from '@/lib/content'
 import type { Trip } from '@/payload-types'
 import { bookingContact } from '@/site/booking'
 import { TripCard, type BookCtx } from '@/site/components/cards'
@@ -52,6 +52,7 @@ export default async function TripsPage({ params, searchParams }: Props) {
     locale,
     contact: bookingContact(site),
     departures,
+    rentals: await listRentals(locale),
   }
 
   const type = (TYPES as readonly string[]).includes(one(sp.type)) ? one(sp.type) : ''

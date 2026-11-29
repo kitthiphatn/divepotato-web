@@ -280,6 +280,51 @@ export function SiteInfoForm({
                 )}
               </small>
             </label>
+            <label className="field">
+              <span>{L('รหัส Meta (Facebook) Pixel', 'Meta (Facebook) Pixel ID')}</span>
+              <input
+                className="inp num"
+                inputMode="numeric"
+                placeholder="123456789012345"
+                spellCheck={false}
+                value={v.metaPixelId}
+                onChange={(e) =>
+                  setV((o) => ({ ...o, metaPixelId: e.target.value.replace(/\D/g, '') }))
+                }
+              />
+              <small className="hint">
+                {L(
+                  'ใช้วัดผลโฆษณา Facebook/Instagram โหลดเฉพาะเมื่อลูกค้ายอมรับคุกกี้การตลาด',
+                  'For Facebook/Instagram ads. Loads only after visitors accept marketing cookies.',
+                )}
+              </small>
+            </label>
+            <label className="field">
+              <span>{L('ลิงก์รีวิว Google ของร้าน', 'Google reviews link')}</span>
+              <input
+                className="inp"
+                placeholder="https://g.page/r/..."
+                spellCheck={false}
+                value={v.googleReviewsUrl}
+                onChange={(e) => setV((o) => ({ ...o, googleReviewsUrl: e.target.value }))}
+              />
+              <small className="hint">
+                {L(
+                  'แสดงเป็นปุ่ม "ดูรีวิวทั้งหมดบน Google" ใต้รีวิวลูกค้าหน้าแรก',
+                  'Shown under the reviews on the home page',
+                )}
+              </small>
+            </label>
+            <label className="chk">
+              <input
+                type="checkbox"
+                checked={v.lineFloat}
+                onChange={(e) => setV((o) => ({ ...o, lineFloat: e.target.checked }))}
+              />
+              <span>
+                {L('แสดงปุ่มแชท LINE ลอยบนมือถือ', 'Show the floating LINE chat button on phones')}
+              </span>
+            </label>
           </Section>
 
           <Section

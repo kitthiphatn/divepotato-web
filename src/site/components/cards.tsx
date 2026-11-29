@@ -9,6 +9,7 @@ import {
   mediaOf,
   seatsLeft,
   type ProductWithVariants,
+  type RentalOption,
 } from '@/lib/content'
 import type { Course, Departure, Media, Post, Trip } from '@/payload-types'
 import { bookingLabels, courseOffering, tripOffering } from '@/site/booking'
@@ -25,12 +26,13 @@ export type BookCtx = {
   locale: Locale
   contact: BookingContact
   departures: Departure[]
+  rentals?: RentalOption[]
 }
 
 export function Seats({ left, locale }: { left: number; locale: Locale }) {
   const t = getDict(locale).common
   if (left <= 0) return <span className="bdg">{t.full}</span>
-  if (left <= 2) return <span className="bdg low">{t.onlyLeft(left)}</span>
+  if (left <= 3) return <span className="bdg low">{t.onlyLeft(left)}</span>
   return <span className="bdg">{t.seatsLeft(left)}</span>
 }
 
@@ -47,7 +49,7 @@ export function BookTrip({
   departureId?: number
   label?: string
 }) {
-  const offering = tripOffering(ctx.locale, trip, ctx.departures)
+  const offering = tripOffering(ctx.locale, trip, ctx.departures, ctx.rentals)
   return (
     <BookButton
       offering={offering}
@@ -75,7 +77,7 @@ export function BookCourse({
   departureId?: number
   label?: string
 }) {
-  const offering = courseOffering(ctx.locale, course, ctx.departures)
+  const offering = courseOffering(ctx.locale, course, ctx.departures, ctx.rentals)
   return (
     <BookButton
       offering={offering}

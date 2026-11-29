@@ -32,6 +32,20 @@ export default async function DeparturePage({ params }: { params: Promise<{ id: 
   for (const p of px) if (p.suitSize) sizes[p.suitSize] = (sizes[p.suitSize] ?? 0) + 1
   const healthOk = px.filter((p) => p.healthOk).length
   const renting = px.filter((p) => p.rentals.length).length
+  const waiting = staff
+    ? (
+        await s.payload.find({
+          collection: 'waitlist',
+          where: {
+            and: [{ departure: { equals: d.id } }, { status: { in: ['waiting', 'notified'] } }],
+          },
+          sort: 'createdAt',
+          pagination: false,
+          depth: 0,
+          overrideAccess: true,
+        })
+      ).docs
+    : []
   const year = Number(d.start.slice(0, 4)) + (lang === 'en' ? 0 : 543)
 
   return (
@@ -196,6 +210,48 @@ export default async function DeparturePage({ params }: { params: Promise<{ id: 
           })}
         </div>
       </section>
+      {waiting.length > 0 && (
+        <section className="card p0" style={{ marginTop: 20 }}>
+          <div style={{ padding: '22px 22px 10px' }}>
+            <h3>
+              {L('รายชื่อรอที่ว่าง', 'Waitlist')} · {waiting.length}
+            </h3>
+            <p className="small muted">
+              {L(
+                'เมื่อมีที่ว่าง ระบบแจ้งเข้า LINE ทีมและส่งอีเมลหาลูกค้าที่ให้อีเมลไว้ ทีมโทรหรือทัก LINE ต่อได้เลย',
+                'When a seat frees up, the team LINE gets a message and people with an email are emailed. Call or message them to book.',
+              )}
+            </p>
+          </div>
+          <div className="rows">
+            {waiting.map((w, i) => (
+              <div key={w.id} className="row" style={{ gridTemplateColumns: '32px 1fr auto' }}>
+                <span className="idx num">{i + 1}</span>
+                <span className="who" style={{ minWidth: 0 }}>
+                  <span style={{ minWidth: 0 }}>
+                    <b>
+                      {w.name} · {w.pax} {L('คน', 'pax')}
+                    </b>
+                    <small>
+                      {[
+                        w.phone,
+                        w.lineId && `LINE ${w.lineId}`,
+                        w.email,
+                        new Date(w.createdAt).toLocaleDateString(lang === 'en' ? 'en-GB' : 'th-TH'),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </small>
+                  </span>
+                </span>
+                <span className={`pill ${w.status === 'notified' ? 'st-paid' : 'st-review'}`}>
+                  {w.status === 'notified' ? L('แจ้งแล้ว', 'Notified') : L('รอ', 'Waiting')}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   )
 }

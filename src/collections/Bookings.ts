@@ -205,7 +205,67 @@ export const Bookings: CollectionConfig = {
     },
     {
       type: 'row',
-      fields: [money('total', { th: 'ยอดรวม (บาท)', en: 'Total (THB)' })],
+      fields: [
+        money('rentalTotal', { th: 'ค่าเช่าอุปกรณ์ (บาท)', en: 'Rentals (THB)' }),
+        money('discount', { th: 'ส่วนลด (บาท)', en: 'Discount (THB)' }),
+        money('total', { th: 'ยอดรวม (บาท)', en: 'Total (THB)' }),
+      ],
+    },
+    {
+      name: 'rentalLines',
+      label: { th: 'เช่าอุปกรณ์', en: 'Rental gear' },
+      type: 'array',
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'item',
+              label: { th: 'อุปกรณ์', en: 'Item' },
+              type: 'relationship',
+              relationTo: 'rental-items',
+              required: true,
+            },
+            {
+              name: 'qty',
+              label: { th: 'จำนวน', en: 'Qty' },
+              type: 'number',
+              min: 1,
+              defaultValue: 1,
+            },
+            { name: 'size', label: { th: 'ไซซ์', en: 'Size' }, type: 'text' },
+            {
+              name: 'lineTotal',
+              label: { th: 'รวม (บาท)', en: 'Total (THB)' },
+              type: 'number',
+              admin: { readOnly: true },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'discountCode',
+          label: { th: 'โค้ดส่วนลด', en: 'Discount code' },
+          type: 'text',
+          index: true,
+        },
+        {
+          name: 'guestFormAt',
+          label: { th: 'ลูกค้ากรอกข้อมูลผู้เดินทางเมื่อ', en: 'Guest form filled at' },
+          type: 'date',
+          admin: { readOnly: true },
+        },
+        {
+          name: 'reminderSentAt',
+          label: { th: 'ส่งแจ้งเตือนก่อนเดินทางเมื่อ', en: 'Reminder sent at' },
+          type: 'date',
+          admin: { readOnly: true },
+        },
+      ],
     },
     {
       name: 'timeline',

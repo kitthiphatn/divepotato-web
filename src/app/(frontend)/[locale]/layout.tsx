@@ -8,6 +8,8 @@ import { isLocale } from '@/i18n/config'
 import { getSite, listCourses, mediaOf } from '@/lib/content'
 import { fontStack } from '@/site/fonts'
 import { Analytics } from '@/site/components/Analytics'
+import { LineFloat } from '@/site/components/LineFloat'
+import { MetaPixel } from '@/site/components/MetaPixel'
 import { AnnouncementBar } from '@/site/components/AnnouncementBar'
 import { CookieConsent } from '@/site/components/CookieConsent'
 import { Footer } from '@/site/components/Footer'
@@ -32,7 +34,10 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#111113' },
+  ],
 }
 
 export async function generateMetadata({
@@ -80,6 +85,8 @@ export default async function LocaleLayout({
   const ow = featuredCourse(courses)
   const bookHref = ow ? `/${locale}/courses/${ow.slug}#schedule` : `/${locale}/courses`
   const phone = cleanContact(s?.contact?.phone)
+  const lineUrl =
+    s?.contact?.lineUrl && /^https?:\/\//i.test(s.contact.lineUrl) ? s.contact.lineUrl : null
 
   const ann = site?.announcement
   const popup = site?.popup
@@ -137,9 +144,11 @@ export default async function LocaleLayout({
         <CookieConsent
           t={t.cookie}
           message={site?.cookie.message}
-          policyUrl={localHref(locale, site?.cookie.policyUrl)}
+          policyUrl={localHref(locale, site?.cookie.policyUrl) || `/${locale}/policy/privacy`}
         />
         {s?.analyticsId && <Analytics id={s.analyticsId.trim()} />}
+        {s?.metaPixelId && <MetaPixel id={s.metaPixelId.trim()} />}
+        {s?.lineFloat !== false && lineUrl && <LineFloat href={lineUrl} label={t.common.askLine} />}
       </body>
     </html>
   )

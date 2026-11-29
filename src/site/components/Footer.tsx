@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/config'
 import type { Site } from '@/lib/content'
 import { cleanContact, telHref } from '@/site/format'
 import type { Dict } from '@/site/i18n'
+import { POLICY_SLUGS } from '@/site/policies'
 import { SocialIcon } from '@/site/icons'
 
 import { CookieSettingsLink } from './CookieConsent'
@@ -135,6 +136,26 @@ export function Footer({
                   </li>
                 ))}
             </ul>
+          </div>
+          <div>
+            <h3>{t.footer.booking}</h3>
+            <ul>
+              {POLICY_SLUGS.map((p) => (
+                <li key={p}>
+                  <Link href={`/${locale}/policy/${p}`}>{t.policy[p]}</Link>
+                </li>
+              ))}
+            </ul>
+            {(site?.payMethods?.length ?? 0) > 0 && (
+              <>
+                <h3 style={{ marginTop: 28 }}>{t.footer.payment}</h3>
+                <ul className="fpay">
+                  {site!.payMethods.map((m) => (
+                    <li key={m}>{t.footer.pay[m] ?? m}</li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </div>
         <ShopMap

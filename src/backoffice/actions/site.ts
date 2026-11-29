@@ -47,6 +47,9 @@ export type SiteSettingsInput = {
   hero: { title: Pair; subtitle: Pair; background: number | null }
   footerNote: Pair
   analyticsId: string
+  metaPixelId: string
+  googleReviewsUrl: string
+  lineFloat: boolean
 }
 
 const URL_KEYS = [
@@ -67,6 +70,18 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
     return {
       ok: false,
       message: L('รหัส Google Analytics ต้องขึ้นต้นด้วย G-', 'The Analytics ID must start with G-'),
+    }
+  const pixel = (v.metaPixelId ?? '').trim()
+  if (pixel && !/^\d{6,20}$/.test(pixel))
+    return {
+      ok: false,
+      message: L('รหัส Meta Pixel ต้องเป็นตัวเลข', 'The Meta Pixel ID must be digits'),
+    }
+  const reviewsUrl = (v.googleReviewsUrl ?? '').trim()
+  if (reviewsUrl && !/^https:\/\//i.test(reviewsUrl))
+    return {
+      ok: false,
+      message: L('ลิงก์รีวิวต้องขึ้นต้นด้วย https://', 'The reviews link must start with https://'),
     }
   if (!isSiteFont(v.font))
     return { ok: false, message: L('เลือกฟอนต์จากรายการ', 'Pick a font from the list') }
@@ -122,6 +137,9 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
         },
         footerNote: opt(v.footerNote.th),
         analyticsId: ga || null,
+        metaPixelId: pixel || null,
+        googleReviewsUrl: reviewsUrl || null,
+        lineFloat: v.lineFloat !== false,
       },
       ...s.as,
     })

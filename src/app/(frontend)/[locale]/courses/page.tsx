@@ -3,7 +3,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { isLocale } from '@/i18n/config'
-import { departuresFor, firstImage, getSite, listCourses, listDepartures } from '@/lib/content'
+import {
+  departuresFor,
+  firstImage,
+  getSite,
+  listCourses,
+  listDepartures,
+  listRentals,
+} from '@/lib/content'
 import { bookingContact } from '@/site/booking'
 import { CourseTile, type BookCtx } from '@/site/components/cards'
 import { PageIntro } from '@/site/components/PageIntro'
@@ -46,7 +53,12 @@ export default async function CoursesPage({ params, searchParams }: Props) {
     listCourses(locale),
     listDepartures('course'),
   ])
-  const ctx: BookCtx = { locale, contact: bookingContact(site), departures }
+  const ctx: BookCtx = {
+    locale,
+    contact: bookingContact(site),
+    departures,
+    rentals: await listRentals(locale),
+  }
   const level = (LEVELS as readonly string[]).includes(one(sp.level)) ? one(sp.level) : ''
   const month = /^\d{4}-\d{2}$/.test(one(sp.month)) ? one(sp.month) : ''
   const levels = LEVELS.filter((l) => courses.some((c) => courseLevel(c) === l))

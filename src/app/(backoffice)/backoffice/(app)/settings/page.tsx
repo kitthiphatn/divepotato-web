@@ -86,6 +86,9 @@ export default async function SettingsPage() {
           lineChannelToken: th.lineChannelToken ?? '',
           lineTarget: th.lineTarget ?? '',
           notifyEmail: th.notifyEmail ?? '',
+          dailySummary: th.dailySummary !== false,
+          dailySummaryHour: th.dailySummaryHour ?? 18,
+          reminderDays: th.reminderDays ?? 3,
         }}
       />
     </>

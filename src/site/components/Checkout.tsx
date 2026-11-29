@@ -1,11 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 
 import { isOneSize } from '@/backoffice/shop'
 import type { Locale } from '@/i18n/config'
 import { shippingFee } from '@/lib/shop'
+import { checkDiscountAction } from '@/site/actions/booking'
 import { placeOrderAction } from '@/site/actions/shop'
 import { clearCart, useCart } from '@/site/cart'
 import { getDict } from '@/site/i18n'
@@ -24,17 +25,50 @@ export function Checkout({ locale }: { locale: Locale }) {
   const ready = useClient()
   const { quote, setQuote } = useQuote(locale, lines)
   const [delivery, setDelivery] = useState<Delivery | null>(null)
-  const [f, setF] = useState({ name: '', phone: '', email: '', line: '', district: '', province: '', postcode: '', website: '' })
+  const [f, setF] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    line: '',
+    district: '',
+    province: '',
+    postcode: '',
+    website: '',
+  })
   const [err, setErr] = useState<{ error: string; field?: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
   const rules = quote?.rules
   const options: Delivery[] = rules ? (['pickup', 'ship'] as const).filter((d) => rules[d]) : []
-  const chosen: Delivery | null = delivery && options.includes(delivery) ? delivery : (options[0] ?? null)
+  const chosen: Delivery | null =
+    delivery && options.includes(delivery) ? delivery : (options[0] ?? null)
   const sellable = (quote?.lines ?? []).filter((l) => l.qty > 0)
   const subtotal = quote?.subtotal ?? 0
   const fee = rules && chosen ? shippingFee(subtotal, chosen, rules) : 0
-  const total = subtotal + fee
+  // Discount code on the goods (the server checks it again when the order is placed)
+  const [codeIn, setCodeIn] = useState('')
+  const [code, setCode] = useState<{ code: string; amount: number } | null>(null)
+  const [codeErr, setCodeErr] = useState('')
+  const check = async (raw: string, sub: number) => {
+    if (!raw.trim()) return
+    const r = await checkDiscountAction(locale, raw, 'shop', sub).catch(() => null)
+    if (r?.ok) {
+      setCode({ code: r.code, amount: r.amount })
+      setCodeErr('')
+    } else {
+      setCode(null)
+      setCodeErr(r && !r.ok ? r.error : '')
+    }
+  }
+  const applied = code?.code
+  useEffect(() => {
+    // The state is set after the server answers, not synchronously in the effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (applied) void check(applied, subtotal)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal, applied])
+  const discount = code ? Math.min(code.amount, subtotal) : 0
+  const total = subtotal - discount + fee
   const problem = quote?.lines.some((l) => l.issue)
   const field = (name: keyof typeof f) => ({
     value: f[name],
@@ -56,6 +90,7 @@ export function Checkout({ locale }: { locale: Locale }) {
       address: { line: f.line, district: f.district, province: f.province, postcode: f.postcode },
       cart: lines.map((l) => ({ variant: l.variant, qty: l.qty })),
       total,
+      discountCode: code?.code ?? '',
       website: f.website,
     }).catch(() => null)
     if (r?.ok) {
@@ -95,7 +130,9 @@ export function Checkout({ locale }: { locale: Locale }) {
               <LineImage src={l.image} />
               <span>
                 <b>{l.title}</b>
-                <small>{[!isOneSize(l.size) && l.size, `× ${l.qty}`].filter(Boolean).join(' · ')}</small>
+                <small>
+                  {[!isOneSize(l.size) && l.size, `× ${l.qty}`].filter(Boolean).join(' · ')}
+                </small>
               </span>
               <span className="num">{baht(l.price * l.qty)}</span>
             </li>
@@ -106,6 +143,14 @@ export function Checkout({ locale }: { locale: Locale }) {
             <dt>{k.subtotal}</dt>
             <dd className="num">{baht(subtotal)}</dd>
           </div>
+          {discount > 0 && (
+            <div className="disc">
+              <dt>
+                {t.booking.discount} ({code?.code})
+              </dt>
+              <dd className="num">−{baht(discount)}</dd>
+            </div>
+          )}
           {chosen === 'ship' && (
             <div>
               <dt>{k.shipping}</dt>
@@ -117,6 +162,52 @@ export function Checkout({ locale }: { locale: Locale }) {
             <dd className="num">{baht(total)}</dd>
           </div>
         </dl>
+        <div className="codef">
+          <label className="fld">
+            <span>{t.booking.code}</span>
+            {code ? (
+              <span className="codeok">
+                <b className="num">{code.code}</b>
+                <button
+                  type="button"
+                  className="ulnk"
+                  onClick={() => {
+                    setCode(null)
+                    setCodeIn('')
+                  }}
+                >
+                  {t.booking.remove}
+                </button>
+              </span>
+            ) : (
+              <span className="coderow">
+                <input
+                  className="inp"
+                  value={codeIn}
+                  onChange={(e) => setCodeIn(e.target.value.toUpperCase())}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void check(codeIn, subtotal)
+                    }
+                  }}
+                  maxLength={30}
+                  placeholder={t.booking.codePh}
+                  aria-invalid={codeErr || err?.field === 'discount' ? true : undefined}
+                />
+                <button
+                  type="button"
+                  className="pill o sm"
+                  disabled={!codeIn.trim()}
+                  onClick={() => void check(codeIn, subtotal)}
+                >
+                  {t.booking.apply}
+                </button>
+              </span>
+            )}
+          </label>
+          {codeErr && <p className="cnote">{codeErr}</p>}
+        </div>
         {rules?.ship && rules.freeMin > 0 && chosen === 'ship' && fee > 0 && (
           <p className="sfine">{t.cart.freeFrom(baht(rules.freeMin))}</p>
         )}
@@ -148,11 +239,25 @@ export function Checkout({ locale }: { locale: Locale }) {
         <div className="f2">
           <label className="fld">
             <span>{k.phone}</span>
-            <input className="inp" type="tel" required inputMode="tel" maxLength={30} autoComplete="tel" {...field('phone')} />
+            <input
+              className="inp"
+              type="tel"
+              required
+              inputMode="tel"
+              maxLength={30}
+              autoComplete="tel"
+              {...field('phone')}
+            />
           </label>
           <label className="fld">
             <span>{k.email}</span>
-            <input className="inp" type="email" maxLength={120} autoComplete="email" {...field('email')} />
+            <input
+              className="inp"
+              type="email"
+              maxLength={120}
+              autoComplete="email"
+              {...field('email')}
+            />
           </label>
         </div>
 
@@ -189,16 +294,32 @@ export function Checkout({ locale }: { locale: Locale }) {
           <>
             <label className="fld">
               <span>{k.address}</span>
-              <textarea className="inp" rows={2} maxLength={300} autoComplete="street-address" {...field('line')} />
+              <textarea
+                className="inp"
+                rows={2}
+                maxLength={300}
+                autoComplete="street-address"
+                {...field('line')}
+              />
             </label>
             <div className="f2">
               <label className="fld">
                 <span>{k.district}</span>
-                <input className="inp" maxLength={80} autoComplete="address-level2" {...field('district')} />
+                <input
+                  className="inp"
+                  maxLength={80}
+                  autoComplete="address-level2"
+                  {...field('district')}
+                />
               </label>
               <label className="fld">
                 <span>{k.province}</span>
-                <input className="inp" maxLength={80} autoComplete="address-level1" {...field('province')} />
+                <input
+                  className="inp"
+                  maxLength={80}
+                  autoComplete="address-level1"
+                  {...field('province')}
+                />
               </label>
             </div>
             <label className="fld">
@@ -219,7 +340,11 @@ export function Checkout({ locale }: { locale: Locale }) {
             {err.error}
           </p>
         )}
-        <button className="pill y full cbtn" type="submit" disabled={busy || !chosen || problem || !sellable.length}>
+        <button
+          className="pill y full cbtn"
+          type="submit"
+          disabled={busy || !chosen || problem || !sellable.length}
+        >
           {busy ? k.placing : `${k.place} · ${baht(total)}`}
         </button>
         {quote && <p className="sfine">{k.holdNote(quote.holdMinutes)}</p>}

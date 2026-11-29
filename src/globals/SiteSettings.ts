@@ -111,6 +111,24 @@ export const SiteSettings: GlobalConfig = {
       localized: true,
     },
     {
+      name: 'metaPixelId',
+      label: { th: 'รหัส Meta Pixel', en: 'Meta Pixel ID' },
+      type: 'text',
+      validate: (value: string | null | undefined) =>
+        !value || /^\d{6,20}$/.test(value.trim()) ? true : 'ตัวเลขเท่านั้น (digits only)',
+    },
+    {
+      name: 'googleReviewsUrl',
+      label: { th: 'ลิงก์รีวิว Google', en: 'Google reviews link' },
+      type: 'text',
+    },
+    {
+      name: 'lineFloat',
+      label: { th: 'ปุ่มแชท LINE ลอยบนมือถือ', en: 'Floating LINE chat button on phones' },
+      type: 'checkbox',
+      defaultValue: true,
+    },
+    {
       name: 'analyticsId',
       label: { th: 'รหัส Google Analytics', en: 'Google Analytics ID' },
       type: 'text',

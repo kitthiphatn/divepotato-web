@@ -70,11 +70,29 @@ export const getSite = cache(async (locale: Locale) =>
       popup,
       cookie,
       cancellationPolicy: booking.cancellationPolicy ?? null,
+      payMethods: booking.payMethods ?? [],
     }
   }),
 )
 
 export type Site = NonNullable<Awaited<ReturnType<typeof getSite>>>
+
+export const getPolicies = cache(async (locale: Locale) =>
+  safe(null, (payload) => payload.findGlobal({ slug: 'policies', locale, depth: 0 })),
+)
+
+export const listReviews = cache(async (locale: Locale) =>
+  safe(null, (payload) =>
+    payload.find({
+      collection: 'reviews',
+      where: { published: { equals: true } },
+      locale,
+      sort: 'order',
+      limit: 12,
+      depth: 0,
+    }),
+  ),
+)
 
 export const getHomeSections = cache(async (locale: Locale) =>
   safe(null, (payload) => payload.findGlobal({ slug: 'home-sections', locale, depth: 1 })),
@@ -150,7 +168,8 @@ export const listDepartures = cache(async (kind: 'trip' | 'course' | 'all' = 'al
   safe([] as Departure[], async (payload) => {
     const where: Where[] = [
       { startDate: { greater_than_equal: dayStart(shopDay(new Date())) } },
-      { status: { equals: 'open' } },
+      // Full departures stay listed so visitors can join the waitlist
+      { status: { in: ['open', 'full'] } },
     ]
     if (kind !== 'all') where.push({ kind: { equals: kind } })
     const res = await payload.find({
@@ -164,8 +183,38 @@ export const listDepartures = cache(async (kind: 'trip' | 'course' | 'all' = 'al
   }),
 )
 
-export const seatsLeft = (d: Pick<Departure, 'capacity' | 'seatsBooked' | 'seatsHeld'>) =>
-  Math.max(0, (d.capacity ?? 0) - (d.seatsBooked ?? 0) - (d.seatsHeld ?? 0))
+export const seatsLeft = (
+  d: Pick<Departure, 'capacity' | 'seatsBooked' | 'seatsHeld'> & { status?: Departure['status'] },
+) =>
+  d.status === 'full'
+    ? 0
+    : Math.max(0, (d.capacity ?? 0) - (d.seatsBooked ?? 0) - (d.seatsHeld ?? 0))
+
+// Rental gear offered in the booking sheet
+export type RentalOption = { id: number; name: string; perDay: number; sizes: string[] }
+export const listRentals = cache(async (locale: Locale) =>
+  safe([] as RentalOption[], async (payload) => {
+    const res = await payload.find({
+      collection: 'rental-items',
+      where: { and: [{ online: { not_equals: false } }, { stock: { greater_than: 0 } }] },
+      locale,
+      sort: 'name',
+      limit: 50,
+      depth: 0,
+      overrideAccess: true,
+    })
+    return res.docs.map((r) => ({
+      id: r.id,
+      name: r.name,
+      perDay: r.pricePerDay ?? 0,
+      sizes: (r.sizes ?? '')
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .slice(0, 20),
+    }))
+  }),
+)
 
 const relIdOf = (v: unknown) =>
   v && typeof v === 'object' && 'id' in v ? (v as { id: number }).id : (v as number | null)

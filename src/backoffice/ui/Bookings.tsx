@@ -633,6 +633,27 @@ function Drawer({
           </div>
         )}
 
+        {(b.rentalLines.length > 0 || b.discount > 0 || b.guestFormAt) && (
+          <div className="dsec">
+            <h3>{L('รายละเอียดเพิ่มเติม', 'Extras')}</h3>
+            {b.rentalLines.map((r, i) => (
+              <p key={i} className="small" style={{ margin: '4px 0' }}>
+                {L('เช่า', 'Rent')} {r.name}
+                {r.size ? ` (${r.size})` : ''} × {r.qty} · {money(r.lineTotal)}
+              </p>
+            ))}
+            {b.discount > 0 && (
+              <p className="small" style={{ margin: '4px 0' }}>
+                {L('ส่วนลด', 'Discount')} {b.discountCode} · −{money(b.discount)}
+              </p>
+            )}
+            <p className="small muted" style={{ margin: '4px 0' }}>
+              {b.guestFormAt
+                ? L('ลูกค้ากรอกข้อมูลผู้เดินทางออนไลน์แล้ว', 'Guest details filled in online')
+                : L('ลูกค้ายังไม่ได้กรอกข้อมูลผู้เดินทาง', 'Guest details not filled in yet')}
+            </p>
+          </div>
+        )}
         <div className="dsec">
           <h3>{L('การชำระเงิน', 'Payments')}</h3>
           <div className="money num">

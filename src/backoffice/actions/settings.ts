@@ -36,6 +36,9 @@ export type SettingsInput = {
   lineChannelToken: string
   lineTarget: string
   notifyEmail: string
+  dailySummary: boolean
+  dailySummaryHour: number
+  reminderDays: number
 }
 
 const opt = (v: string) => v.trim() || null
@@ -87,6 +90,9 @@ export async function saveSettingsAction(v: SettingsInput): Promise<ActionResult
         lineChannelToken: opt(v.lineChannelToken),
         lineTarget: opt(v.lineTarget),
         notifyEmail: email || null,
+        dailySummary: v.dailySummary !== false,
+        dailySummaryHour: Math.min(23, Math.max(0, Math.round(Number(v.dailySummaryHour) || 0))),
+        reminderDays: Math.min(14, Math.max(0, Math.round(Number(v.reminderDays) || 0))),
       },
       ...s.as,
     })
@@ -343,4 +349,23 @@ export async function saveRolesAction(input: RoleInput[]): Promise<ActionResult>
   } catch (err) {
     return { ok: false, message: errorMessage(err, L) }
   }
+}
+
+// "ส่งทดสอบ": sends tomorrow's summary to the LINE target now
+export async function testDailySummaryAction(): Promise<ActionResult> {
+  const s = await actionUser('admin')
+  if (!isSession(s)) return s
+  const { sendDailySummary } = await import('@/lib/jobs')
+  const tomorrow = new Date(Date.now() + 864e5)
+  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(tomorrow)
+  const r = await sendDailySummary(s.payload, ymd)
+  return r.ok
+    ? { ok: true, message: s.L('ส่งสรุปเข้า LINE แล้ว', 'Summary sent to LINE') }
+    : {
+        ok: false,
+        message: s.L(
+          `ส่งไม่สำเร็จ: ${r.error ?? ''} (บันทึก token และ ID ก่อนกดทดสอบ)`,
+          `Not sent: ${r.error ?? ''} (save the token and ID first)`,
+        ),
+      }
 }

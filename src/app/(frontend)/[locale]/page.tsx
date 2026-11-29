@@ -17,6 +17,8 @@ import {
   listProducts,
   listTrips,
   mediaOf,
+  listRentals,
+  listReviews,
 } from '@/lib/content'
 import type { Media, Trip } from '@/payload-types'
 import { bookingContact } from '@/site/booking'
@@ -70,18 +72,25 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDict(locale)
-  const [site, home, about, courses, trips, departures, posts, faqs, products] = await Promise.all([
-    getSite(locale),
-    getHomeSections(locale),
-    getAbout(locale),
-    listCourses(locale),
-    listTrips(locale),
-    listDepartures('all'),
-    listPosts(locale, null, 1, 3),
-    listFaqs(locale, true),
-    listProducts(locale),
-  ])
-  const ctx: BookCtx = { locale, contact: bookingContact(site), departures }
+  const [site, home, about, courses, trips, departures, posts, faqs, products, reviews] =
+    await Promise.all([
+      getSite(locale),
+      getHomeSections(locale),
+      getAbout(locale),
+      listCourses(locale),
+      listTrips(locale),
+      listDepartures('all'),
+      listPosts(locale, null, 1, 3),
+      listFaqs(locale, true),
+      listProducts(locale),
+      listReviews(locale),
+    ])
+  const ctx: BookCtx = {
+    locale,
+    contact: bookingContact(site),
+    departures,
+    rentals: await listRentals(locale),
+  }
   const s = site?.settings
   const siteName = s?.siteName || 'Dive Potato Scuba Diving'
 
@@ -114,6 +123,7 @@ export default async function HomePage({ params }: Props) {
   const showTrips = home?.showTrips !== false
   const showNews = home?.showNews !== false && (posts?.docs.length ?? 0) > 0
   const showFaq = home?.showFaq !== false && faqs.length > 0
+  const showReviews = home?.showReviews !== false && (reviews?.docs.length ?? 0) > 0
 
   const ow = featuredCourse(courses)
   const others = courses.filter((c) => c.id !== ow?.id)
@@ -425,6 +435,54 @@ export default async function HomePage({ params }: Props) {
                 <PostCard key={p.id} locale={locale} post={p} />
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {showReviews && (
+        <section className="sec" id="reviews">
+          <div className="w">
+            <div className="intro">
+              <span className="eb">{t.home.revEb}</span>
+              <h2 className="h2 dsp">{t.home.revH}</h2>
+            </div>
+            <div className="revs">
+              {reviews!.docs.map((r) => (
+                <figure className="rev" key={r.id}>
+                  <span className="stars" aria-label={`${r.rating ?? 5}/5`}>
+                    {'★'.repeat(Math.max(1, Math.min(5, r.rating ?? 5)))}
+                    <i>{'★'.repeat(5 - Math.max(1, Math.min(5, r.rating ?? 5)))}</i>
+                  </span>
+                  <blockquote>{r.text}</blockquote>
+                  <figcaption>
+                    <b>{r.name}</b>
+                    {r.about && <small>{r.about}</small>}
+                    {r.source && r.source !== 'other' && (
+                      <span className="src">
+                        {r.source === 'google'
+                          ? 'Google'
+                          : r.source === 'facebook'
+                            ? 'Facebook'
+                            : 'LINE'}
+                      </span>
+                    )}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="note">
+              {site?.settings.googleReviewsUrl &&
+                /^https?:\/\//.test(site.settings.googleReviewsUrl) && (
+                  <a
+                    className="more"
+                    href={site.settings.googleReviewsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t.home.revAll}
+                  </a>
+                )}
+            </p>
           </div>
         </section>
       )}

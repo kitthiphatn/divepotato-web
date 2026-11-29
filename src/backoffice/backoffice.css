@@ -5849,3 +5849,47 @@ label.cc:has(input:focus-visible) {
   font-size: 14px;
   color: var(--mu);
 }
+
+/* discount codes list */
+.row.drow {
+  grid-template-columns: minmax(0, 1fr) 140px 90px 120px;
+  cursor: pointer;
+}
+.row.drow .amt small {
+  display: block;
+  color: var(--mu);
+  font-size: 12px;
+}
+@media (max-width: 720px) {
+  .row.drow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .row.drow > :nth-child(3) {
+    display: none;
+  }
+  .row.drow > :nth-child(4) {
+    grid-column: 2;
+  }
+}
+
+/* reviews list */
+.row.revrow {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  cursor: pointer;
+}
+.row.revrow .stars {
+  color: #e0a800;
+  font-size: 12px;
+  margin-left: 6px;
+}
+.row.revrow .clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+textarea.inp.mono {
+  font-size: 14px;
+  line-height: 1.6;
+}

@@ -11,6 +11,7 @@ import {
   setUsernameAction,
   type SettingsInput,
   type StaffInput,
+  testDailySummaryAction,
 } from '../actions/settings'
 import type { PayMethod, ProviderId } from '@/lib/payments/types'
 import { normalizeUsername, usernameFromEmail } from '@/lib/username'
@@ -149,6 +150,11 @@ export function SettingsForm({
     value: v[k] as string,
     onChange: (e: { target: { value: string } }) => set(k, e.target.value as never),
   })
+  const testSummary = () =>
+    start(async () => {
+      const r = await testDailySummaryAction()
+      toast(r.message, r.ok)
+    })
   const [invite, setInvite] = useState<StaffInput | null>(null)
   // The username follows the email's local part until the admin types their own
   const [usernameTyped, setUsernameTyped] = useState(false)
@@ -204,18 +210,6 @@ export function SettingsForm({
   const toggles: [string, string, string, string][] = [
     ['มีการจองใหม่', 'New booking', 'แจ้งกลุ่มทีมงานทันที', 'Notify the staff group right away'],
     ['ลูกค้าส่งสลิป', 'Slip uploaded', 'แจ้งให้ตรวจสลิป', 'Ask staff to review'],
-    [
-      'เตือนก่อนเดินทาง',
-      'Trip reminder',
-      'ส่งถึงลูกค้า 3 วันก่อนวันเดินทาง',
-      'Sent to customer 3 days before the trip',
-    ],
-    [
-      'สรุปประจำวัน 07:00',
-      'Daily summary 07:00',
-      'รอบที่ออกวันนี้และงานค้าง',
-      "Today's departures and open tasks",
-    ],
   ]
 
   return (
@@ -513,8 +507,8 @@ export function SettingsForm({
           <h3>{L('การแจ้งเตือน LINE', 'LINE notifications')}</h3>
           <p className="hint">
             {L(
-              'ส่งข้อความผ่าน LINE และอีเมลเปิดใช้ในเฟสถัดไป',
-              'LINE and email messages go live in the next phase',
+              'ใส่ token ของ LINE Official Account (Messaging API) และ ID ของกลุ่มทีมงาน ระบบจะส่งสรุปรายชื่อและแจ้งเมื่อมีที่ว่างจากรายชื่อรอคิว',
+              'Enter the LINE Official Account (Messaging API) token and the team group ID for the daily summary and waitlist alerts',
             )}
           </p>
           <label className="field">
@@ -539,6 +533,76 @@ export function SettingsForm({
               <input className="inp" type="email" {...text('notifyEmail')} />
             </label>
           </div>
+          <div className="tog">
+            <span>
+              <b>
+                {L(
+                  'ส่งสรุปรายชื่อของพรุ่งนี้เข้า LINE ทุกวัน',
+                  "Daily LINE summary of tomorrow's guests",
+                )}
+              </b>
+              <span>
+                {L(
+                  'รายชื่อลูกค้า ไซซ์ อุปกรณ์เช่า และคนที่ต้องดูเรื่องสุขภาพ',
+                  'Guests, sizes, rental gear and health flags',
+                )}
+              </span>
+            </span>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={v.dailySummary}
+                onChange={(e) => set('dailySummary', e.target.checked)}
+              />
+              <i />
+              <span className="sr">{L('สรุปรายวัน', 'Daily summary')}</span>
+            </label>
+          </div>
+          <div className="f2">
+            <label className="field">
+              <span>{L('เวลาส่งสรุป (โมง)', 'Send at (hour)')}</span>
+              <select
+                className="inp"
+                value={v.dailySummaryHour}
+                onChange={(e) => set('dailySummaryHour', Number(e.target.value))}
+              >
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>
+                    {String(h).padStart(2, '0')}:00
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>
+                {L('อีเมลเตือนลูกค้าก่อนเดินทาง (วัน)', 'Email customers before the trip (days)')}
+              </span>
+              <select
+                className="inp"
+                value={v.reminderDays}
+                onChange={(e) => set('reminderDays', Number(e.target.value))}
+              >
+                <option value={0}>{L('ปิด', 'Off')}</option>
+                {[1, 2, 3, 4, 5, 7].map((d) => (
+                  <option key={d} value={d}>
+                    {L(`${d} วันก่อน`, `${d} days before`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <p className="hint">
+            {L(
+              'อีเมลเตือนมีลิงก์ให้ลูกค้ากรอกข้อมูลสุขภาพ ไซซ์ และบัตรดำน้ำ (ต้องตั้งค่าเซิร์ฟเวอร์อีเมลก่อนจึงจะส่งออกจริง)',
+              'The reminder links to the guest form (health, sizes, certification). Needs an email server set up before it actually sends.',
+            )}
+          </p>
+          <button className="btn o sm" type="button" disabled={pending} onClick={testSummary}>
+            {L(
+              'ส่งสรุปของพรุ่งนี้เข้า LINE ตอนนี้ (ทดสอบ)',
+              "Send tomorrow's summary to LINE now (test)",
+            )}
+          </button>
           <div style={{ marginTop: 10 }}>
             {toggles.map(([th, en, dth, den]) => (
               <div key={en} className="tog">

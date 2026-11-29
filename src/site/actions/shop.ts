@@ -9,6 +9,7 @@ import { getPayload, type BasePayload } from 'payload'
 import { availableStock, expireStaleOrders, withStockLock } from '@/hooks/orders'
 import { isLocale, type Locale } from '@/i18n/config'
 import { mediaOf } from '@/lib/content'
+import { applyDiscount, cleanCode } from '@/lib/discounts'
 import { payPath } from '@/lib/payments/link'
 import { deliveryRules, shippingFee, type DeliveryRules } from '@/lib/shop'
 import type { Product } from '@/payload-types'
@@ -70,7 +71,9 @@ async function buildQuote(payload: BasePayload, locale: Locale, cart: CartInput)
     payload.findGlobal({ slug: 'booking-settings', depth: 0, overrideAccess: true }),
   ])
   const productIds = [
-    ...new Set(variants.docs.map((v) => (typeof v.product === 'object' ? v.product.id : v.product))),
+    ...new Set(
+      variants.docs.map((v) => (typeof v.product === 'object' ? v.product.id : v.product)),
+    ),
   ]
   const products = productIds.length
     ? await payload.find({
@@ -149,19 +152,25 @@ export type CheckoutInput = {
   cart: CartInput
   // The total the customer saw; the order is only placed when it still matches
   total: number
+  discountCode?: string
   // Honeypot
   website?: string
 }
 
 export type CheckoutResult =
-  | { ok: true; payUrl: string }
-  | { ok: false; error: string; field?: string; quote?: Quote }
+  { ok: true; payUrl: string } | { ok: false; error: string; field?: string; quote?: Quote }
 
 // 10 orders per IP per 10 minutes
 const limited = rateLimiter(10, 10 * 60_000)
 
 // The customer who placed the order: the existing record with the same phone and name, or a new one
-async function customerFor(payload: BasePayload, name: string, phone: string, email: string, locale: Locale) {
+async function customerFor(
+  payload: BasePayload,
+  name: string,
+  phone: string,
+  email: string,
+  locale: Locale,
+) {
   const same = (a: string, b: string) => a.toLowerCase().replace(/\s+/g, ' ') === b.toLowerCase()
   const { docs } = await payload.find({
     collection: 'customers',
@@ -173,7 +182,12 @@ async function customerFor(payload: BasePayload, name: string, phone: string, em
   const found = docs.find((c) => same(c.name, name))
   if (found) {
     if (email && !found.email)
-      await payload.update({ collection: 'customers', id: found.id, data: { email }, overrideAccess: true })
+      await payload.update({
+        collection: 'customers',
+        id: found.id,
+        data: { email },
+        overrideAccess: true,
+      })
     return found.id
   }
   const c = await payload.create({
@@ -199,7 +213,8 @@ export async function placeOrderAction(input: CheckoutInput): Promise<CheckoutRe
   const name = str(input.name, 100)
   const phone = str(input.phone, 30)
   const email = str(input.email, 120).toLowerCase()
-  const delivery = input.delivery === 'ship' ? 'ship' : input.delivery === 'pickup' ? 'pickup' : null
+  const delivery =
+    input.delivery === 'ship' ? 'ship' : input.delivery === 'pickup' ? 'pickup' : null
   const addr = {
     line: typeof input.address?.line === 'string' ? input.address.line.trim().slice(0, 300) : '',
     district: str(input.address?.district, 80),
@@ -230,7 +245,23 @@ export async function placeOrderAction(input: CheckoutInput): Promise<CheckoutRe
         return { ok: false, error: e.delivery, field: 'delivery', quote }
       if (quote.lines.some((l) => l.issue)) return { ok: false, error: e.stock, quote }
       const fee = shippingFee(quote.subtotal, delivery, quote.rules)
-      if (Math.round(Number(input.total)) !== quote.subtotal + fee)
+      let discount = 0
+      let discountCode: string | undefined
+      if (cleanCode(input.discountCode)) {
+        const d = await applyDiscount(payload, input.discountCode, 'shop', quote.subtotal)
+        if (!d.ok) {
+          const de = getDict(locale).discount
+          return {
+            ok: false,
+            error: d.reason === 'min' ? de.min(d.min ?? 0) : de[d.reason],
+            field: 'discount',
+            quote,
+          }
+        }
+        discount = d.amount
+        discountCode = d.code
+      }
+      if (Math.round(Number(input.total)) !== quote.subtotal - discount + fee)
         return { ok: false, error: e.changed, quote }
 
       const customer = await customerFor(payload, name, phone, email, locale)
@@ -240,6 +271,7 @@ export async function placeOrderAction(input: CheckoutInput): Promise<CheckoutRe
           status: 'pending_payment',
           customer,
           delivery,
+          discountCode,
           address: delivery === 'ship' ? addr : undefined,
           shippingFee: fee,
           items: quote.lines.map((l) => ({

@@ -118,6 +118,21 @@ export default async function PayPage({ params, searchParams }: Props) {
               <dt>{p.people}</dt>
               <dd className="num">{pax}</dd>
             </div>
+            {(b.rentalTotal ?? 0) > 0 && (
+              <div>
+                <dt>{t.booking.rentals}</dt>
+                <dd className="num">{money(b.rentalTotal ?? 0)}</dd>
+              </div>
+            )}
+            {(b.discount ?? 0) > 0 && (
+              <div className="disc">
+                <dt>
+                  {t.booking.discount}
+                  {b.discountCode ? ` (${b.discountCode})` : ''}
+                </dt>
+                <dd className="num">−{money(b.discount ?? 0)}</dd>
+              </div>
+            )}
             {state === 'paid' ? (
               <div className="due">
                 <dt>{p.paid}</dt>
@@ -168,6 +183,13 @@ export default async function PayPage({ params, searchParams }: Props) {
               <ol className="steps">
                 <li>{p.next1}</li>
               </ol>
+              {b.guestFormAt && <p className="gok">✓ {t.guests.filled}</p>}
+              <Link
+                className={`pill ${b.guestFormAt ? 'o' : 'k'} full gcta`}
+                href={`/${locale}/pay/${encodeURIComponent(b.code ?? '')}/guests?t=${encodeURIComponent(token)}`}
+              >
+                {b.guestFormAt ? t.guests.ctaDone : t.guests.cta}
+              </Link>
               <div className="alt">
                 {contact.lineUrl && (
                   <a

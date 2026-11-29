@@ -125,6 +125,12 @@ export const HomeSections: GlobalConfig = {
       defaultValue: true,
     },
     {
+      name: 'showReviews',
+      label: { th: 'แสดงรีวิวลูกค้า', en: 'Show reviews' },
+      type: 'checkbox',
+      defaultValue: true,
+    },
+    {
       name: 'showFaq',
       label: { th: 'แสดงคำถามที่พบบ่อย', en: 'Show FAQs' },
       type: 'checkbox',

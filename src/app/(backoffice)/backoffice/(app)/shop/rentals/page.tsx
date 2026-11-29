@@ -28,6 +28,8 @@ export default async function RentalsPage() {
     name: { th: d.name ?? '', en: enById.get(d.id)?.name ?? '' },
     pricePerDay: d.pricePerDay ?? 0,
     stock: d.stock ?? 0,
+    sizes: d.sizes ?? '',
+    online: d.online !== false,
   }))
   return (
     <>

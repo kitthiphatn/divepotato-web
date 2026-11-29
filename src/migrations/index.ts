@@ -8,6 +8,7 @@ import * as migration_20261031_005616_shop_orders from './20261031_005616_shop_o
 import * as migration_20261128_111032_role_permissions from './20261128_111032_role_permissions';
 import * as migration_20261128_160249_remove_deposits from './20261128_160249_remove_deposits';
 import * as migration_20261129_072513_site_font from './20261129_072513_site_font';
+import * as migration_20261129_140646_growth_features from './20261129_140646_growth_features';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261129_072513_site_font.up,
     down: migration_20261129_072513_site_font.down,
-    name: '20261129_072513_site_font'
+    name: '20261129_072513_site_font',
+  },
+  {
+    up: migration_20261129_140646_growth_features.up,
+    down: migration_20261129_140646_growth_features.down,
+    name: '20261129_140646_growth_features'
   },
 ];

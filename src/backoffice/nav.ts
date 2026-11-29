@@ -116,6 +116,8 @@ export const WEB_TABS = [
   'popup',
   'about',
   'faq',
+  'reviews',
+  'policies',
   'cookie',
   'site',
   'media',

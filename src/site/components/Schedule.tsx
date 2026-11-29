@@ -46,10 +46,10 @@ export function Schedule({
                 {trip && <small>{t.trips.type[trip.type]}</small>}
               </span>
             )}
-            <span className={`s${left <= 0 ? ' full' : left <= 2 ? ' low' : ''}`}>
+            <span className={`s${left <= 0 ? ' full' : left <= 3 ? ' low' : ''}`}>
               {left <= 0
                 ? t.common.full
-                : left <= 2
+                : left <= 3
                   ? t.common.onlyLeft(left)
                   : t.common.seatsLeft(left)}
             </span>
@@ -58,8 +58,22 @@ export function Schedule({
               <small>{t.common.perPerson}</small>
             </span>
             <span className="b">
-              {left > 0 && trip && <BookTrip ctx={ctx} trip={trip} departureId={dep.id} />}
-              {left > 0 && course && <BookCourse ctx={ctx} course={course} departureId={dep.id} />}
+              {trip && (
+                <BookTrip
+                  ctx={ctx}
+                  trip={trip}
+                  departureId={dep.id}
+                  {...(left <= 0 && { label: t.common.waitlist, className: 'pill o sm' })}
+                />
+              )}
+              {course && (
+                <BookCourse
+                  ctx={ctx}
+                  course={course}
+                  departureId={dep.id}
+                  {...(left <= 0 && { label: t.common.waitlist, className: 'pill o sm' })}
+                />
+              )}
             </span>
           </li>
         )

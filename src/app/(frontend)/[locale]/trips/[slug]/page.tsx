@@ -12,6 +12,7 @@ import {
   listDepartures,
   mediaOf,
   seatsLeft,
+  listRentals,
 } from '@/lib/content'
 import type { DiveSite, Media } from '@/payload-types'
 import { bookingContact } from '@/site/booking'
@@ -55,7 +56,12 @@ export default async function TripPage({ params }: Props) {
   ])
   if (!trip) notFound()
   const t = getDict(locale)
-  const ctx: BookCtx = { locale, contact: bookingContact(site), departures: all }
+  const ctx: BookCtx = {
+    locale,
+    contact: bookingContact(site),
+    departures: all,
+    rentals: await listRentals(locale),
+  }
   const deps = departuresFor(all, 'trip', trip.id)
   const next = deps.find((d) => seatsLeft(d) > 0)
   const days = tripDays(trip)
