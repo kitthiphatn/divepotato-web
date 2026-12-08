@@ -33,46 +33,37 @@ KGP ส่งเอกสารมาทางอีเมล "[External] - Paym
 ### ข้อความส่งลูกค้า (คัดลอกไปวางใน LINE หรืออีเมล)
 
 ```
-สวัสดีครับคุณศิราภรณ์
+พี่ทรายครับ ไฟล์ "Dive Potato.xlsx" ที่แนบมา ผมกรอกส่วนที่ผมต้องกรอกเรียบร้อยแล้วครับ
+รบกวนพี่ทรายกรอกข้อมูลส่วนที่เหลือ แล้ว Reply all ส่งกลับไปที่อีเมลต้นทางของ KGP ได้เลยครับ
 
-KGP (กสิกร) ส่งแบบฟอร์มขอเปิดบัญชีทดสอบระบบรับเงินมาแล้วครับ ผมกรอกส่วนเทคนิคให้แล้ว
-รบกวนกรอกส่วนข้อมูลบริษัทในไฟล์แนบ "Dive Potato.xlsx" ครับ
+ส่วนที่พี่ทรายต้องกรอก
+- ชีต Merchant Info: ช่องที่มี * (ข้อมูลบริษัท ผู้ติดต่อ ที่อยู่)
+- ชีต Merchant Configuration: ข้อ 3 ประเภทธุรกิจ, ข้อ 4 วงเงิน (ไม่จำกัดปล่อยไว้ได้), ข้อ 6 Refund Option
+- ชีต QR: เลขผู้เสียภาษี และประเภทธุรกิจย่อย
+- ชีต User: ผู้ใช้หลังบ้านอย่างน้อย 1 คน
 
-1. ชีต Merchant Info: ช่องที่มีเครื่องหมาย * (ข้อมูลบริษัท ผู้ติดต่อ ที่อยู่)
-2. ชีต Merchant Configuration: ข้อ 3 ประเภทธุรกิจ, ข้อ 4 วงเงิน (ถ้าไม่จำกัดปล่อยไว้ได้),
-   ข้อ 6 Refund Option (เวลาคืนเงินลูกค้า ให้คืนค่าธรรมเนียมด้วยหรือไม่)
-3. ชีต QR: เลขผู้เสียภาษี และประเภทธุรกิจย่อย
-4. ชีต User: ผู้ใช้หลังบ้าน KGP อย่างน้อย 1 คน
-
-ขอเพิ่มอีก 2 อย่างครับ
-- อีเมลบริษัทสำหรับรับคำเชิญเข้าระบบ Omise (ใช้ต่อตอนเปิดจริง)
-- ต้องการเปิดรับเงินช่องทางไหนบ้าง: Thai QR, บัตรเครดิต, ผ่อน, TrueMoney, ShopeePay, LINE Pay, WeChat
-  (ผมแนะนำ Thai QR + บัตรเครดิตก่อนครับ)
-
-ได้ไฟล์คืนแล้วผมจะส่งต่อให้ KGP เลยครับ ขอบคุณครับ
+ในอีเมลตอบ KGP ฝากใส่เพิ่ม 2 อย่างครับ
+- อีเมลบริษัทสำหรับรับคำเชิญเข้า Omise
+- ช่องทางรับเงินที่จะเปิด (ผมแนะนำ Thai QR + บัตรเครดิตก่อนครับ)
 ```
 
-## ขั้นที่ 2: ตอบอีเมล KGP
+## ขั้นที่ 2: ลูกค้าตอบอีเมล KGP เอง
 
-เมื่อร้านส่งไฟล์คืน ให้ **Reply all** ในเธรดอีเมลเดิมของ KGP (จากบัญชี cleanandcarecomputer@gmail.com)
-แนบไฟล์ `Dive Potato.xlsx` ที่กรอกครบ แล้วใส่ข้อความนี้ (แก้ช่องใน `[ ]`)
+พี่ทราย Reply all ในเธรดอีเมลเดิมของ KGP แนบไฟล์ที่กรอกครบ พร้อมอีเมลรับคำเชิญ Omise และช่องทางที่จะเปิด
+ถ้าพี่ทรายอยากได้ตัวอย่างข้อความภาษาอังกฤษ ใช้อันนี้ได้ (แก้ช่องใน `[ ]`)
 
 ```
 Dear Khun Champ and KGP Team,
 
-Thank you for the specifications. Please find attached the completed "Dive Potato" form
-for setting up the UAT environment.
+Please find attached the completed "Dive Potato" form for setting up the UAT environment.
 
 - Source of funds: [Thai QR (PGW), Credit Card (KPN)]
 - Omise account invitation email: [email]
 - ThaiQR Notify URL (UAT): https://divepotato.com/webhooks/kgp
-- Card payments will use Omise.js for tokenization (no card data on our server).
-
-We will send the UAT result form with request/response logs once testing is complete.
 
 Best regards,
 [name]
-Clean and Care Computer, on behalf of Dive Potato
+Dive Potato
 ```
 
 ## ที่เรากรอกไว้ให้ในไฟล์ (Merchant Configuration)
