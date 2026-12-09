@@ -190,6 +190,20 @@ export default async function PayPage({ params, searchParams }: Props) {
               >
                 {b.guestFormAt ? t.guests.ctaDone : t.guests.cta}
               </Link>
+              <div className="bdoc-links" aria-label={t.doc.links}>
+                <Link
+                  className="pill o"
+                  href={`/${locale}/pay/${encodeURIComponent(b.code ?? '')}/voucher?t=${encodeURIComponent(token)}`}
+                >
+                  {t.doc.voucher}
+                </Link>
+                <Link
+                  className="pill o"
+                  href={`/${locale}/pay/${encodeURIComponent(b.code ?? '')}/receipt?t=${encodeURIComponent(token)}`}
+                >
+                  {t.doc.receipt}
+                </Link>
+              </div>
               <div className="alt">
                 {contact.lineUrl && (
                   <a
