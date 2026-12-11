@@ -33,7 +33,11 @@ export default async function PagePreview({ params }: Props) {
   return (
     <>
       <div className="pgpvbar">
-        {page._status === 'published' ? 'Preview' : locale === 'th' ? 'ตัวอย่าง · ฉบับร่าง ยังไม่แสดงบนเว็บไซต์' : 'Preview · draft, not on the website yet'}
+        {page._status === 'published'
+          ? 'Preview'
+          : locale === 'th'
+            ? 'ตัวอย่าง · ฉบับร่าง ยังไม่แสดงบนเว็บไซต์'
+            : 'Preview · draft, not on the website yet'}
       </div>
       <PageBlocks locale={locale} page={page} site={site} />
     </>

@@ -36,7 +36,10 @@ export default async function FreePage({ params }: Props) {
   }
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(freePageLd(locale, page, site))} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(freePageLd(locale, page, site))}
+      />
       <PageBlocks locale={locale} page={page} site={site} />
     </>
   )

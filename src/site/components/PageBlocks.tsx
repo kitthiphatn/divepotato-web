@@ -12,9 +12,21 @@ import { RichText } from '@/site/RichText'
 type Row = NonNullable<Page['layout']>[number]
 
 // A link typed in the backoffice, as an <a> for outside sites and a <Link> for site paths
-function Go({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
+function Go({
+  href,
+  className,
+  children,
+}: {
+  href: string
+  className: string
+  children: React.ReactNode
+}) {
   return isExternal(href) || /^(mailto|tel):/i.test(href) ? (
-    <a className={className} href={href} {...(isExternal(href) ? { target: '_blank', rel: 'noopener' } : {})}>
+    <a
+      className={className}
+      href={href}
+      {...(isExternal(href) ? { target: '_blank', rel: 'noopener' } : {})}
+    >
       {children}
     </a>
   ) : (
@@ -26,7 +38,15 @@ function Go({ href, className, children }: { href: string; className: string; ch
 
 // The blocks of a free page, in the design-11 look of the other pages. The first hero is the
 // page's <h1>; when the page has no hero, the page title is shown as a plain heading instead.
-export function PageBlocks({ locale, page, site }: { locale: Locale; page: Page; site: Site | null }) {
+export function PageBlocks({
+  locale,
+  page,
+  site,
+}: {
+  locale: Locale
+  page: Page
+  site: Site | null
+}) {
   const t = getDict(locale)
   const blocks = page.layout ?? []
   const firstHero = blocks.findIndex((b) => b.blockType === 'hero')
@@ -37,7 +57,8 @@ export function PageBlocks({ locale, page, site }: { locale: Locale; page: Page;
   // dark call-to-action resets the pattern so the next one starts white
   const grey = blocks.reduce<{ on: boolean[]; last: boolean }>(
     (acc, b) => {
-      if (b.blockType === 'hero' || b.blockType === 'cta') return { on: [...acc.on, false], last: true }
+      if (b.blockType === 'hero' || b.blockType === 'cta')
+        return { on: [...acc.on, false], last: true }
       const g = !acc.last
       return { on: [...acc.on, g], last: g }
     },
@@ -145,7 +166,9 @@ export function PageBlocks({ locale, page, site }: { locale: Locale; page: Page;
             )
           }
           case 'gallery': {
-            const imgs = (b.images ?? []).map(mediaOf).filter((m): m is NonNullable<typeof m> => !!m?.url)
+            const imgs = (b.images ?? [])
+              .map(mediaOf)
+              .filter((m): m is NonNullable<typeof m> => !!m?.url)
             if (!imgs.length) return null
             return (
               <section key={key} className={sec()}>
@@ -218,15 +241,26 @@ export function PageBlocks({ locale, page, site }: { locale: Locale; page: Page;
           case 'cta': {
             const buttons = (b.buttons ?? []).flatMap((x, j) => {
               const href =
-                x.kind === 'line' ? lineHref : x.kind === 'phone' ? (phone ? telHref(phone) : null) : localHref(locale, x.link)
-              const label = x.label || (x.kind === 'line' ? 'LINE' : x.kind === 'phone' ? phone : '')
+                x.kind === 'line'
+                  ? lineHref
+                  : x.kind === 'phone'
+                    ? phone
+                      ? telHref(phone)
+                      : null
+                    : localHref(locale, x.link)
+              const label =
+                x.label || (x.kind === 'line' ? 'LINE' : x.kind === 'phone' ? phone : '')
               return href && label ? [{ id: x.id ?? String(j), href, label }] : []
             })
             return (
               <section key={key} className="sec tight blk">
                 <div className="w intro">
                   {b.heading && <h2 className="h2 dsp">{b.heading}</h2>}
-                  {b.text && <p className="pgtx" style={{ color: '#a1a1a6', marginTop: 16 }}>{b.text}</p>}
+                  {b.text && (
+                    <p className="pgtx" style={{ color: '#a1a1a6', marginTop: 16 }}>
+                      {b.text}
+                    </p>
+                  )}
                   {buttons.length > 0 && (
                     <div className="act" style={{ justifyContent: 'center', marginTop: 32 }}>
                       {buttons.map((x, j) => (

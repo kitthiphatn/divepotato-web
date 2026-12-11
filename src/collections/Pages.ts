@@ -33,7 +33,10 @@ const image = (name = 'image', required = false): Field => ({
 export const PAGE_BLOCKS: Block[] = [
   {
     slug: 'hero',
-    labels: { singular: { th: 'แบนเนอร์ใหญ่', en: 'Hero banner' }, plural: { th: 'แบนเนอร์', en: 'Heroes' } },
+    labels: {
+      singular: { th: 'แบนเนอร์ใหญ่', en: 'Hero banner' },
+      plural: { th: 'แบนเนอร์', en: 'Heroes' },
+    },
     fields: [
       image('image'),
       text('title', 'หัวข้อ', 'Title'),
@@ -45,19 +48,38 @@ export const PAGE_BLOCKS: Block[] = [
   {
     slug: 'richText',
     labels: { singular: { th: 'ข้อความ', en: 'Text' }, plural: { th: 'ข้อความ', en: 'Text' } },
-    fields: [{ name: 'content', label: { th: 'เนื้อหา', en: 'Content' }, type: 'richText', localized: true }],
+    fields: [
+      {
+        name: 'content',
+        label: { th: 'เนื้อหา', en: 'Content' },
+        type: 'richText',
+        localized: true,
+      },
+    ],
   },
   {
     slug: 'gallery',
-    labels: { singular: { th: 'แกลเลอรีรูป', en: 'Gallery' }, plural: { th: 'แกลเลอรี', en: 'Galleries' } },
+    labels: {
+      singular: { th: 'แกลเลอรีรูป', en: 'Gallery' },
+      plural: { th: 'แกลเลอรี', en: 'Galleries' },
+    },
     fields: [
       text('heading', 'หัวข้อ', 'Heading'),
-      { name: 'images', label: { th: 'รูป', en: 'Images' }, type: 'upload', relationTo: 'media', hasMany: true },
+      {
+        name: 'images',
+        label: { th: 'รูป', en: 'Images' },
+        type: 'upload',
+        relationTo: 'media',
+        hasMany: true,
+      },
     ],
   },
   {
     slug: 'imageText',
-    labels: { singular: { th: 'รูปคู่ข้อความ', en: 'Image + text' }, plural: { th: 'รูปคู่ข้อความ', en: 'Image + text' } },
+    labels: {
+      singular: { th: 'รูปคู่ข้อความ', en: 'Image + text' },
+      plural: { th: 'รูปคู่ข้อความ', en: 'Image + text' },
+    },
     fields: [
       image('image'),
       {
@@ -78,20 +100,31 @@ export const PAGE_BLOCKS: Block[] = [
   },
   {
     slug: 'cards',
-    labels: { singular: { th: 'การ์ดลิงก์', en: 'Link cards' }, plural: { th: 'การ์ดลิงก์', en: 'Link cards' } },
+    labels: {
+      singular: { th: 'การ์ดลิงก์', en: 'Link cards' },
+      plural: { th: 'การ์ดลิงก์', en: 'Link cards' },
+    },
     fields: [
       text('heading', 'หัวข้อ', 'Heading'),
       {
         name: 'items',
         label: { th: 'การ์ด', en: 'Cards' },
         type: 'array',
-        fields: [image('image'), text('title', 'หัวข้อ', 'Title'), area('text', 'ข้อความ', 'Text'), link('link')],
+        fields: [
+          image('image'),
+          text('title', 'หัวข้อ', 'Title'),
+          area('text', 'ข้อความ', 'Text'),
+          link('link'),
+        ],
       },
     ],
   },
   {
     slug: 'cta',
-    labels: { singular: { th: 'ปุ่มจอง/ติดต่อ', en: 'Book / contact' }, plural: { th: 'ปุ่มจอง/ติดต่อ', en: 'Book / contact' } },
+    labels: {
+      singular: { th: 'ปุ่มจอง/ติดต่อ', en: 'Book / contact' },
+      plural: { th: 'ปุ่มจอง/ติดต่อ', en: 'Book / contact' },
+    },
     fields: [
       text('heading', 'หัวข้อ', 'Heading'),
       area('text', 'ข้อความ', 'Text'),
@@ -120,7 +153,10 @@ export const PAGE_BLOCKS: Block[] = [
   },
   {
     slug: 'faq',
-    labels: { singular: { th: 'คำถามที่พบบ่อย', en: 'FAQ' }, plural: { th: 'คำถามที่พบบ่อย', en: 'FAQs' } },
+    labels: {
+      singular: { th: 'คำถามที่พบบ่อย', en: 'FAQ' },
+      plural: { th: 'คำถามที่พบบ่อย', en: 'FAQs' },
+    },
     fields: [
       text('heading', 'หัวข้อ', 'Heading'),
       {
@@ -217,7 +253,10 @@ export const Pages: CollectionConfig = {
       label: { th: 'ชื่อในเมนู', en: 'Menu label' },
       type: 'text',
       localized: true,
-      admin: { position: 'sidebar', description: { th: 'เว้นว่างได้ ใช้ชื่อหน้าแทน', en: 'Optional; the title is used' } },
+      admin: {
+        position: 'sidebar',
+        description: { th: 'เว้นว่างได้ ใช้ชื่อหน้าแทน', en: 'Optional; the title is used' },
+      },
     },
     {
       name: 'navOrder',

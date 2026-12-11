@@ -85,7 +85,9 @@ export function PageEditor({
     const b = newPageBlock(type)
     patch({ blocks: [...v.blocks, b] })
     requestAnimationFrame(() =>
-      document.getElementById(`pb-${b.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+      document
+        .getElementById(`pb-${b.key}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
     )
   }
   const copyBlock = (i: number) => {
@@ -96,7 +98,8 @@ export function PageEditor({
     const rekey = <T extends { key: string; id: string | null }>(xs: T[]) =>
       xs.map((x) => ({ ...x, key: `${fresh.key}${x.key}`, id: null }))
     const copy = { ...clone, key: fresh.key, id: null } as PageBlock
-    if (copy.type === 'cards' || copy.type === 'faq') copy.items = rekey(copy.items as never) as never
+    if (copy.type === 'cards' || copy.type === 'faq')
+      copy.items = rekey(copy.items as never) as never
     if (copy.type === 'cta') copy.buttons = rekey(copy.buttons)
     const next = [...v.blocks]
     next.splice(i + 1, 0, copy)
@@ -166,7 +169,10 @@ export function PageEditor({
               rel="noreferrer"
               title={
                 dirty
-                  ? L('แสดงฉบับที่บันทึกล่าสุด กดบันทึกก่อน', 'Shows the last saved version; save first')
+                  ? L(
+                      'แสดงฉบับที่บันทึกล่าสุด กดบันทึกก่อน',
+                      'Shows the last saved version; save first',
+                    )
                   : undefined
               }
             >
@@ -265,14 +271,17 @@ export function PageEditor({
                   onChange={(e) => patch({ noindex: e.target.checked })}
                 />
                 <i />
-                <span>{L('ไม่ให้ Google เก็บหน้านี้ (noindex)', 'Hide from Google (noindex)')}</span>
+                <span>
+                  {L('ไม่ให้ Google เก็บหน้านี้ (noindex)', 'Hide from Google (noindex)')}
+                </span>
               </label>
             </div>
             {v.showInNav && (
               <div className="f2" style={{ marginTop: 12 }}>
                 <label className="field">
                   <span>
-                    {L('ชื่อในเมนู', 'Menu label')} ({tl.toUpperCase()}) <Count s={v.navLabel[tl]} max={30} />
+                    {L('ชื่อในเมนู', 'Menu label')} ({tl.toUpperCase()}){' '}
+                    <Count s={v.navLabel[tl]} max={30} />
                   </span>
                   <input
                     className="inp"
@@ -330,7 +339,11 @@ export function PageEditor({
                     key={b.key}
                     id={`pb-${b.key}`}
                     className={`pb${drag === i ? ' drag' : ''}${
-                      over === i && drag !== null && drag !== i ? (drag < i ? ' dropb' : ' dropa') : ''
+                      over === i && drag !== null && drag !== i
+                        ? drag < i
+                          ? ' dropb'
+                          : ' dropa'
+                        : ''
                     }`}
                     onDragOver={(e) => {
                       if (dragRef.current === null) return
@@ -418,7 +431,13 @@ export function PageEditor({
                     </div>
                     {open && (
                       <div className="pbb">
-                        <BlockFields lang={lang} tl={tl} b={b} media={media} onChange={(n) => setBlock(b.key, n)} />
+                        <BlockFields
+                          lang={lang}
+                          tl={tl}
+                          b={b}
+                          media={media}
+                          onChange={(n) => setBlock(b.key, n)}
+                        />
                       </div>
                     )}
                   </div>
@@ -457,7 +476,8 @@ export function PageEditor({
             <LocTabs tl={tl} onChange={setTl} />
             <label className="field">
               <span>
-                {L('หัวข้อบน Google', 'Search title')} <Count s={v.seoTitle[tl]} max={PAGE_SEO_LIMITS.title} />
+                {L('หัวข้อบน Google', 'Search title')}{' '}
+                <Count s={v.seoTitle[tl]} max={PAGE_SEO_LIMITS.title} />
               </span>
               <input
                 className="inp"
@@ -491,7 +511,10 @@ export function PageEditor({
               onChange={(id) => patch({ seoImage: id })}
               media={media}
               size="1200 × 630"
-              hint={L('เว้นว่างได้ ระบบจะใช้รูปแบนเนอร์แรกของหน้า', 'Optional; the first banner photo is used')}
+              hint={L(
+                'เว้นว่างได้ ระบบจะใช้รูปแบนเนอร์แรกของหน้า',
+                'Optional; the first banner photo is used',
+              )}
             />
             <div className="serp">
               <small>
@@ -522,10 +545,22 @@ export function PageEditor({
             {L('ตัวอย่างหน้า', 'Page preview')} · {tl.toUpperCase()}
           </p>
           <div className="artpv pgpv">
-            {!v.published && <span className="pill st-hold pgdraft">{tl === 'en' ? 'Draft' : 'ฉบับร่าง'}</span>}
-            {v.blocks.length === 0 && <p className="muted small" style={{ padding: 24 }}>…</p>}
+            {!v.published && (
+              <span className="pill st-hold pgdraft">{tl === 'en' ? 'Draft' : 'ฉบับร่าง'}</span>
+            )}
+            {v.blocks.length === 0 && (
+              <p className="muted small" style={{ padding: 24 }}>
+                …
+              </p>
+            )}
             {v.blocks.map((b) => (
-              <BlockPreview key={b.key} b={b} tl={tl} byId={media.byId} title={v.title[tl] || v.title.th} />
+              <BlockPreview
+                key={b.key}
+                b={b}
+                tl={tl}
+                byId={media.byId}
+                title={v.title[tl] || v.title.th}
+              />
             ))}
           </div>
         </aside>
@@ -603,10 +638,21 @@ function BlockFields({
             size="1920 × 1080"
           />
           {text(L('หัวข้อ', 'Title'), b.title, (title) => onChange({ ...b, title }))}
-          {text(L('ข้อความรอง', 'Subtitle'), b.subtitle, (subtitle) => onChange({ ...b, subtitle }), true)}
+          {text(
+            L('ข้อความรอง', 'Subtitle'),
+            b.subtitle,
+            (subtitle) => onChange({ ...b, subtitle }),
+            true,
+          )}
           <div className="f2">
-            {text(L('ข้อความปุ่ม', 'Button label'), b.buttonLabel, (buttonLabel) => onChange({ ...b, buttonLabel }))}
-            {linkInput(b.buttonLink, (buttonLink) => onChange({ ...b, buttonLink }), L('ลิงก์ปุ่ม', 'Button link'))}
+            {text(L('ข้อความปุ่ม', 'Button label'), b.buttonLabel, (buttonLabel) =>
+              onChange({ ...b, buttonLabel }),
+            )}
+            {linkInput(
+              b.buttonLink,
+              (buttonLink) => onChange({ ...b, buttonLink }),
+              L('ลิงก์ปุ่ม', 'Button link'),
+            )}
           </div>
         </>
       )
@@ -617,7 +663,9 @@ function BlockFields({
           lang={lang}
           label={L('ตัวแก้ไขข้อความ', 'Text editor')}
           blocks={b.content[tl]}
-          onChange={(blocks: Block[]) => onChange({ ...b, content: { ...b.content, [tl]: blocks } })}
+          onChange={(blocks: Block[]) =>
+            onChange({ ...b, content: { ...b.content, [tl]: blocks } })
+          }
           media={media}
         />
       )
@@ -638,7 +686,9 @@ function BlockFields({
               <select
                 className="inp"
                 value={b.imageSide}
-                onChange={(e) => onChange({ ...b, imageSide: e.target.value === 'right' ? 'right' : 'left' })}
+                onChange={(e) =>
+                  onChange({ ...b, imageSide: e.target.value === 'right' ? 'right' : 'left' })
+                }
               >
                 <option value="left">{L('ซ้าย', 'Left')}</option>
                 <option value="right">{L('ขวา', 'Right')}</option>
@@ -648,15 +698,23 @@ function BlockFields({
           {text(L('หัวข้อ', 'Heading'), b.heading, (heading) => onChange({ ...b, heading }))}
           {text(L('ข้อความ', 'Text'), b.text, (t) => onChange({ ...b, text: t }), true)}
           <div className="f2">
-            {text(L('ข้อความปุ่ม', 'Button label'), b.buttonLabel, (buttonLabel) => onChange({ ...b, buttonLabel }))}
-            {linkInput(b.buttonLink, (buttonLink) => onChange({ ...b, buttonLink }), L('ลิงก์ปุ่ม', 'Button link'))}
+            {text(L('ข้อความปุ่ม', 'Button label'), b.buttonLabel, (buttonLabel) =>
+              onChange({ ...b, buttonLabel }),
+            )}
+            {linkInput(
+              b.buttonLink,
+              (buttonLink) => onChange({ ...b, buttonLink }),
+              L('ลิงก์ปุ่ม', 'Button link'),
+            )}
           </div>
         </>
       )
     case 'gallery':
       return (
         <>
-          {text(L('หัวข้อ (ไม่ใส่ก็ได้)', 'Heading (optional)'), b.heading, (heading) => onChange({ ...b, heading }))}
+          {text(L('หัวข้อ (ไม่ใส่ก็ได้)', 'Heading (optional)'), b.heading, (heading) =>
+            onChange({ ...b, heading }),
+          )}
           <div className="pggal">
             {b.images.map((id) => {
               const m = media.byId.get(id)
@@ -695,7 +753,10 @@ function BlockFields({
               onChange={(images) => onChange({ ...b, images })}
               onClose={() => setGallery(false)}
               title={L('รูปในแกลเลอรี', 'Gallery photos')}
-              hint={L('กดเลือกได้หลายรูป กดอีกครั้งเพื่อเอาออก', 'Tap to add several; tap again to remove')}
+              hint={L(
+                'กดเลือกได้หลายรูป กดอีกครั้งเพื่อเอาออก',
+                'Tap to add several; tap again to remove',
+              )}
             />
           )}
         </>
@@ -703,7 +764,9 @@ function BlockFields({
     case 'cards':
       return (
         <>
-          {text(L('หัวข้อ (ไม่ใส่ก็ได้)', 'Heading (optional)'), b.heading, (heading) => onChange({ ...b, heading }))}
+          {text(L('หัวข้อ (ไม่ใส่ก็ได้)', 'Heading (optional)'), b.heading, (heading) =>
+            onChange({ ...b, heading }),
+          )}
           <Rows
             lang={lang}
             items={b.items}
@@ -772,7 +835,13 @@ function BlockFields({
     case 'faq':
       return (
         <>
-          {text(L('หัวข้อ', 'Heading'), b.heading, (heading) => onChange({ ...b, heading }), false, L('คำถามที่พบบ่อย', 'FAQ'))}
+          {text(
+            L('หัวข้อ', 'Heading'),
+            b.heading,
+            (heading) => onChange({ ...b, heading }),
+            false,
+            L('คำถามที่พบบ่อย', 'FAQ'),
+          )}
           <Rows
             lang={lang}
             items={b.items}
@@ -807,7 +876,9 @@ function BlockFields({
               {L('ลิงก์นี้ไม่ใช่วิดีโอ YouTube หรือ Vimeo', 'This is not a YouTube or Vimeo link')}
             </p>
           )}
-          {text(L('คำบรรยาย (ไม่ใส่ก็ได้)', 'Caption (optional)'), b.caption, (caption) => onChange({ ...b, caption }))}
+          {text(L('คำบรรยาย (ไม่ใส่ก็ได้)', 'Caption (optional)'), b.caption, (caption) =>
+            onChange({ ...b, caption }),
+          )}
         </>
       )
     }
@@ -847,7 +918,13 @@ function Rows<T extends { key: string }>({
           <div className="pbrh">
             <b>#{i + 1}</b>
             <span className="blact">
-              <button type="button" className="ibtn" disabled={i === 0} aria-label={L('ย้ายขึ้น', 'Move up')} onClick={() => move(i, -1)}>
+              <button
+                type="button"
+                className="ibtn"
+                disabled={i === 0}
+                aria-label={L('ย้ายขึ้น', 'Move up')}
+                onClick={() => move(i, -1)}
+              >
                 <Icon name="back" className="up" />
               </button>
               <button

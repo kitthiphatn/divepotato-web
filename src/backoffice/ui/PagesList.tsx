@@ -50,7 +50,10 @@ export function PagesList({ lang, pages }: { lang: Lang; pages: PageRow[] }) {
           </div>
           {pages.length === 0 && (
             <div className="empty">
-              {L('ยังไม่มีหน้าที่สร้างเอง · กด "สร้างหน้าใหม่"', 'No custom pages yet · press "New page"')}
+              {L(
+                'ยังไม่มีหน้าที่สร้างเอง · กด "สร้างหน้าใหม่"',
+                'No custom pages yet · press "New page"',
+              )}
             </div>
           )}
           {pages.map((p) => (

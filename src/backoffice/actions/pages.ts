@@ -127,7 +127,10 @@ function problem(v: PageInput, L: (th: string, en: string) => string): string | 
     if (v.seoTitle[loc].length > LIMITS.seoTitle)
       return L('หัวข้อบน Google ยาวเกิน 70 ตัวอักษร', 'Search title is over 70 characters')
     if (v.seoDescription[loc].length > LIMITS.seoDescription)
-      return L('คำอธิบายบน Google ยาวเกิน 170 ตัวอักษร', 'Search description is over 170 characters')
+      return L(
+        'คำอธิบายบน Google ยาวเกิน 170 ตัวอักษร',
+        'Search description is over 170 characters',
+      )
     if (v.navLabel[loc].length > LIMITS.navLabel)
       return L('ชื่อในเมนูยาวเกิน 30 ตัวอักษร', 'Menu label is over 30 characters')
   }
@@ -146,7 +149,10 @@ function problem(v: PageInput, L: (th: string, en: string) => string): string | 
       : true,
   )
   if (!hasContent)
-    return L('เพิ่มเนื้อหาอย่างน้อยหนึ่งบล็อกก่อนเผยแพร่', 'Add at least one block before publishing')
+    return L(
+      'เพิ่มเนื้อหาอย่างน้อยหนึ่งบล็อกก่อนเผยแพร่',
+      'Add at least one block before publishing',
+    )
   return null
 }
 
@@ -156,7 +162,11 @@ export async function savePageAction(v: PageInput): Promise<ActionResult> {
   const { L } = s
   const titleTh = v.title.th.trim() || v.title.en.trim()
   if (!titleTh) return { ok: false, message: L('ใส่ชื่อหน้า', 'Enter a page title') }
-  const slug = (v.slug.trim() || slugify(v.title.en) || `page-${Date.now().toString(36)}`).toLowerCase()
+  const slug = (
+    v.slug.trim() ||
+    slugify(v.title.en) ||
+    `page-${Date.now().toString(36)}`
+  ).toLowerCase()
   if (!PAGE_SLUG_RE.test(slug))
     return {
       ok: false,
@@ -249,7 +259,13 @@ export async function savePageAction(v: PageInput): Promise<ActionResult> {
         title: v.title.en.trim() || titleTh,
         navLabel: t(v.navLabel.en),
         layout: v.blocks.map((b, i) => {
-          const row = rows[i] as { id?: string | null; items?: { id?: string | null }[]; buttons?: { id?: string | null }[] } | undefined
+          const row = rows[i] as
+            | {
+                id?: string | null
+                items?: { id?: string | null }[]
+                buttons?: { id?: string | null }[]
+              }
+            | undefined
           const sub = (row?.items ?? row?.buttons ?? []).map((r) => r.id)
           return blockData(b, 'en', { id: row?.id, sub })
         }),

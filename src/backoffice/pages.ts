@@ -21,24 +21,80 @@ export type PageBlockType = (typeof PAGE_BLOCK_TYPES)[number]
 
 // [Thai, English, icon, one-line hint]
 export const PAGE_BLOCK_LABEL: Record<PageBlockType, [string, string, string, string, string]> = {
-  hero: ['แบนเนอร์ใหญ่', 'Hero banner', 'image', 'รูปเต็มจอพร้อมหัวข้อและปุ่ม', 'Full-width photo with a title and button'],
-  richText: ['ข้อความ', 'Text', 'edit', 'ย่อหน้า หัวข้อ รายการ และรูปในเนื้อหา', 'Paragraphs, headings, lists and photos'],
-  imageText: ['รูปคู่ข้อความ', 'Image + text', 'grid', 'รูปด้านหนึ่ง ข้อความอีกด้าน', 'A photo beside some text'],
+  hero: [
+    'แบนเนอร์ใหญ่',
+    'Hero banner',
+    'image',
+    'รูปเต็มจอพร้อมหัวข้อและปุ่ม',
+    'Full-width photo with a title and button',
+  ],
+  richText: [
+    'ข้อความ',
+    'Text',
+    'edit',
+    'ย่อหน้า หัวข้อ รายการ และรูปในเนื้อหา',
+    'Paragraphs, headings, lists and photos',
+  ],
+  imageText: [
+    'รูปคู่ข้อความ',
+    'Image + text',
+    'grid',
+    'รูปด้านหนึ่ง ข้อความอีกด้าน',
+    'A photo beside some text',
+  ],
   gallery: ['แกลเลอรีรูป', 'Gallery', 'image', 'ตารางรูปหลายรูป', 'A grid of photos'],
-  cards: ['การ์ดลิงก์', 'Link cards', 'link', 'การ์ดมีรูป หัวข้อ และลิงก์', 'Cards with a photo, title and link'],
-  cta: ['ปุ่มจอง/ติดต่อ', 'Book / contact', 'phone', 'กล่องเด่นพร้อมปุ่มจอง LINE หรือโทร', 'A highlighted box with book, LINE or call buttons'],
-  faq: ['คำถามที่พบบ่อย', 'FAQ', 'chat', 'คำถาม-คำตอบ แบบกดเปิดปิด', 'Questions and answers that fold open'],
+  cards: [
+    'การ์ดลิงก์',
+    'Link cards',
+    'link',
+    'การ์ดมีรูป หัวข้อ และลิงก์',
+    'Cards with a photo, title and link',
+  ],
+  cta: [
+    'ปุ่มจอง/ติดต่อ',
+    'Book / contact',
+    'phone',
+    'กล่องเด่นพร้อมปุ่มจอง LINE หรือโทร',
+    'A highlighted box with book, LINE or call buttons',
+  ],
+  faq: [
+    'คำถามที่พบบ่อย',
+    'FAQ',
+    'chat',
+    'คำถาม-คำตอบ แบบกดเปิดปิด',
+    'Questions and answers that fold open',
+  ],
   video: ['วิดีโอ', 'Video', 'play', 'วิดีโอจาก YouTube หรือ Vimeo', 'A YouTube or Vimeo video'],
 }
 
-export type CardItem = { key: string; id: string | null; image: number | null; title: Pair; text: Pair; link: string }
-export type CtaButton = { key: string; id: string | null; kind: 'link' | 'line' | 'phone'; label: Pair; link: string }
+export type CardItem = {
+  key: string
+  id: string | null
+  image: number | null
+  title: Pair
+  text: Pair
+  link: string
+}
+export type CtaButton = {
+  key: string
+  id: string | null
+  kind: 'link' | 'line' | 'phone'
+  label: Pair
+  link: string
+}
 export type FaqItem = { key: string; id: string | null; question: Pair; answer: Pair }
 
 type Base = { key: string; id: string | null }
 export type PageBlock = Base &
   (
-    | { type: 'hero'; image: number | null; title: Pair; subtitle: Pair; buttonLabel: Pair; buttonLink: string }
+    | {
+        type: 'hero'
+        image: number | null
+        title: Pair
+        subtitle: Pair
+        buttonLabel: Pair
+        buttonLink: string
+      }
     | { type: 'richText'; content: { th: Block[]; en: Block[] } }
     | {
         type: 'imageText'
@@ -74,7 +130,14 @@ export type PageInput = {
 }
 
 const empty = (): Pair => ({ th: '', en: '' })
-export const newCard = (): CardItem => ({ key: blockKey(), id: null, image: null, title: empty(), text: empty(), link: '' })
+export const newCard = (): CardItem => ({
+  key: blockKey(),
+  id: null,
+  image: null,
+  title: empty(),
+  text: empty(),
+  link: '',
+})
 export const newButton = (kind: CtaButton['kind'] = 'link'): CtaButton => ({
   key: blockKey(),
   id: null,
@@ -82,13 +145,26 @@ export const newButton = (kind: CtaButton['kind'] = 'link'): CtaButton => ({
   label: empty(),
   link: '',
 })
-export const newFaq = (): FaqItem => ({ key: blockKey(), id: null, question: empty(), answer: empty() })
+export const newFaq = (): FaqItem => ({
+  key: blockKey(),
+  id: null,
+  question: empty(),
+  answer: empty(),
+})
 
 export function newPageBlock(type: PageBlockType): PageBlock {
   const b = { key: blockKey(), id: null }
   switch (type) {
     case 'hero':
-      return { ...b, type, image: null, title: empty(), subtitle: empty(), buttonLabel: empty(), buttonLink: '' }
+      return {
+        ...b,
+        type,
+        image: null,
+        title: empty(),
+        subtitle: empty(),
+        buttonLabel: empty(),
+        buttonLink: '',
+      }
     case 'richText':
       return { ...b, type, content: { th: [newBlock('p')], en: [newBlock('p')] } }
     case 'imageText':
@@ -107,7 +183,13 @@ export function newPageBlock(type: PageBlockType): PageBlock {
     case 'cards':
       return { ...b, type, heading: empty(), items: [newCard(), newCard(), newCard()] }
     case 'cta':
-      return { ...b, type, heading: empty(), text: empty(), buttons: [newButton('link'), newButton('line')] }
+      return {
+        ...b,
+        type,
+        heading: empty(),
+        text: empty(),
+        buttons: [newButton('link'), newButton('line')],
+      }
     case 'faq':
       return { ...b, type, heading: empty(), items: [newFaq()] }
     case 'video':
@@ -132,7 +214,11 @@ export const emptyPage = (): PageInput => ({
 })
 
 const rel = (v: unknown): number | null =>
-  typeof v === 'number' ? v : v && typeof v === 'object' && 'id' in v ? Number((v as { id: number }).id) : null
+  typeof v === 'number'
+    ? v
+    : v && typeof v === 'object' && 'id' in v
+      ? Number((v as { id: number }).id)
+      : null
 
 type Layout = NonNullable<Page['layout']>
 type Row = Layout[number]
@@ -141,7 +227,10 @@ type Row = Layout[number]
 // languages share ids (the list is not localized), so EN text is matched by id.
 export function pageToInput(th: Page, en: Page): PageInput {
   const enById = new Map<string, Row>((en.layout ?? []).map((r) => [r.id ?? '', r]))
-  const sub = <T extends { id?: string | null }>(list: T[] | null | undefined, other: T[] | null | undefined) => {
+  const sub = <T extends { id?: string | null }>(
+    list: T[] | null | undefined,
+    other: T[] | null | undefined,
+  ) => {
     const m = new Map((other ?? []).map((r) => [r.id ?? '', r]))
     return (list ?? []).map((r) => [r, m.get(r.id ?? '')] as const)
   }

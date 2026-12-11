@@ -7,7 +7,11 @@ import { pageFaqs } from '@/site/components/PageBlocks'
 import { absUrl, pageMeta } from '@/site/seo'
 
 // Metadata of a free page: its SEO fields, canonical + hreflang, and noindex when asked
-export function freePageMeta(locale: Locale, page: Page, opts: { noindex?: boolean } = {}): Metadata {
+export function freePageMeta(
+  locale: Locale,
+  page: Page,
+  opts: { noindex?: boolean } = {},
+): Metadata {
   const firstHero = (page.layout ?? []).find((b) => b.blockType === 'hero')
   const meta = pageMeta({
     locale,
