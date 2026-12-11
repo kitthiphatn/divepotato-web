@@ -85,6 +85,8 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
     if (!open) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    // Lets CSS hide floating buttons (LINE chat) that would cover the menu
+    document.body.classList.add('menu-open')
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close(true)
     const mq = window.matchMedia('(min-width: 861px)')
     const onMq = () => mq.matches && close()
@@ -92,6 +94,7 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
     mq.addEventListener('change', onMq)
     return () => {
       document.body.style.overflow = prev
+      document.body.classList.remove('menu-open')
       window.removeEventListener('keydown', onKey)
       mq.removeEventListener('change', onMq)
     }

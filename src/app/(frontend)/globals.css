@@ -4424,33 +4424,176 @@ textarea.inp {
   color: #0b6b34;
 }
 
-/* ---------- floating LINE chat (phones only) ---------- */
-.lfloat {
+/* ---------- floating contact button (phones only) ---------- */
+.cfab {
   display: none;
 }
 @media (max-width: 720px) {
-  .lfloat {
+  .cfab {
     position: fixed;
     right: 16px;
     bottom: calc(18px + env(safe-area-inset-bottom));
     z-index: 60;
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    background: #06c755;
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
     transition: bottom 0.25s;
   }
-  .lfloat svg {
-    width: 30px;
-    height: 30px;
-  }
   /* Sit above the booking bar on pages that have one */
-  body.has-mbar .lfloat {
+  body.has-mbar .cfab {
     bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  /* The open mobile menu has its own contact rows; don't cover them */
+  body.menu-open .cfab {
+    display: none;
+  }
+  .cfab-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    border: 0;
+    background: rgba(0, 0, 0, 0.35);
+    animation: cfab-fade 0.2s ease-out;
+  }
+  .cfab-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffc20e;
+    color: #111;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition:
+      transform 0.25s,
+      background 0.2s;
+  }
+  .cfab-btn svg {
+    width: 26px;
+    height: 26px;
+    transition: transform 0.25s;
+  }
+  .cfab.open .cfab-btn {
+    background: #111;
+    color: #fff;
+  }
+  .cfab.open .cfab-btn svg {
+    transform: rotate(90deg);
+  }
+  /* Soft ring that pulses now and then so the button gets noticed */
+  .cfab:not(.open) .cfab-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid #ffc20e;
+    animation: cfab-ping 3.2s ease-out infinite;
+    pointer-events: none;
+  }
+  .cfab-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cfab-list li {
+    animation: cfab-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .cfab-list a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cfab-label {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    white-space: nowrap;
+  }
+  .cfab-ico {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #111;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  }
+  .cfab-ico svg {
+    width: 24px;
+    height: 24px;
+  }
+  .cfab-ico.line {
+    background: #06c755;
+  }
+  .cfab-ico.phone {
+    background: #ffc20e;
+    color: #111;
+  }
+  .cfab-ico.whatsapp {
+    background: #25d366;
+  }
+  .cfab-ico.facebook {
+    background: #1877f2;
+  }
+  .cfab-ico.instagram {
+    background: radial-gradient(
+      circle at 30% 110%,
+      #fdcb52 0%,
+      #fd5949 45%,
+      #d6249f 60%,
+      #285aeb 90%
+    );
+  }
+  .cfab-ico.email {
+    background: #3a3a3c;
+  }
+}
+@keyframes cfab-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cfab-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cfab-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  45%,
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfab-btn::after,
+  .cfab-list li,
+  .cfab-scrim {
+    animation: none !important;
   }
 }
 

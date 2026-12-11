@@ -124,7 +124,10 @@ export const SiteSettings: GlobalConfig = {
     },
     {
       name: 'lineFloat',
-      label: { th: 'ปุ่มแชท LINE ลอยบนมือถือ', en: 'Floating LINE chat button on phones' },
+      label: {
+        th: 'ปุ่มติดต่อลอยบนมือถือ (LINE, โทร ฯลฯ)',
+        en: 'Floating contact button on phones (LINE, call, ...)',
+      },
       type: 'checkbox',
       defaultValue: true,
     },
