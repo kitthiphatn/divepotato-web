@@ -6505,3 +6505,153 @@ textarea.inp.mono {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Website › Floating contact button ---------- */
+.fabg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+.fabf {
+  display: grid;
+  gap: 16px;
+}
+.fabw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+}
+.fabh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fabh b {
+  flex: 1;
+}
+.fabr .cfab-ico,
+.fabpv .cfab-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff;
+  flex: none;
+}
+.fabpv .cfab-ico {
+  width: 42px;
+  height: 42px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.fabr .cfab-ico svg,
+.fabpv .cfab-ico svg {
+  width: 60%;
+  height: 60%;
+}
+.cfab-ico.line {
+  background: #06c755;
+}
+.cfab-ico.phone {
+  background: #ffc20e;
+  color: #111;
+}
+.cfab-ico.whatsapp {
+  background: #25d366;
+}
+.cfab-ico.messenger {
+  background: linear-gradient(135deg, #00b2ff, #006aff 55%, #a033ff);
+}
+.cfab-ico.facebook {
+  background: #1877f2;
+}
+.cfab-ico.instagram {
+  background: radial-gradient(
+    circle at 30% 110%,
+    #fdcb52 0%,
+    #fd5949 45%,
+    #d6249f 65%,
+    #285aeb 100%
+  );
+}
+.cfab-ico.email {
+  background: #3a3a3c;
+}
+.cfab-ico.link {
+  background: #111;
+}
+.fabwarn {
+  color: var(--red);
+}
+.fabpv {
+  position: sticky;
+  top: 16px;
+  padding: 0;
+  overflow: hidden;
+}
+.fabpv .site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 8px 14px;
+  font-size: 12px;
+  color: var(--mu);
+  border-bottom: 1px solid var(--ln);
+}
+.fabpv .seg button {
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.fabscr {
+  min-height: 360px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 16px;
+  background: linear-gradient(180deg, #5a6b7a, #22303c);
+}
+.fabscr ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  justify-items: end;
+}
+.fabscr li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fabscr .cfab-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.fabscr .fabbtn {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+}
+.fabscr p {
+  color: #fff;
+  margin: auto;
+}
+@media (max-width: 1000px) {
+  .fabg {
+    grid-template-columns: 1fr;
+  }
+  .fabpv {
+    position: static;
+  }
+}

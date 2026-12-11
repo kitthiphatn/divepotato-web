@@ -159,6 +159,7 @@ const WEB_TAB_LABEL: Record<WebTab, [string, string, string]> = {
   policies: ['หน้านโยบาย', 'Policies', 'shield'],
   cookie: ['แบนเนอร์คุกกี้', 'Cookie banner', 'alert'],
   site: ['ข้อมูลร้าน', 'Shop info', 'sliders'],
+  fab: ['ปุ่มติดต่อลอย', 'Floating contact button', 'chat'],
   media: ['คลังรูป', 'Media', 'image'],
 }
 

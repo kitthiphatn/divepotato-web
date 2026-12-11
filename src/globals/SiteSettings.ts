@@ -125,11 +125,19 @@ export const SiteSettings: GlobalConfig = {
     {
       name: 'lineFloat',
       label: {
-        th: 'ปุ่มติดต่อลอยบนมือถือ (LINE, โทร ฯลฯ)',
-        en: 'Floating contact button on phones (LINE, call, ...)',
+        th: 'แสดงปุ่มติดต่อลอย (LINE, โทร ฯลฯ)',
+        en: 'Show the floating contact button (LINE, call, ...)',
       },
       type: 'checkbox',
       defaultValue: true,
+    },
+    {
+      // Floating contact button: phone/desktop, channels in order with TH/EN labels, edited in
+      // the backoffice (Website › Floating contact button); see src/site/contactFab.ts
+      name: 'contactFab',
+      label: { th: 'ปุ่มติดต่อลอย', en: 'Floating contact button' },
+      type: 'json',
+      admin: { hidden: true },
     },
     {
       // Top menu order, hidden items and TH/EN names, edited in the backoffice (Website › Top

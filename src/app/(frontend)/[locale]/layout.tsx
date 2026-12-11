@@ -15,6 +15,7 @@ import { CookieConsent } from '@/site/components/CookieConsent'
 import { Footer } from '@/site/components/Footer'
 import { Header } from '@/site/components/Header'
 import { PopupSlides, type PopupSlide } from '@/site/components/PopupSlides'
+import { fabHref, fabLabel, readFab } from '@/site/contactFab'
 import { cleanContact, featuredCourse, localHref, telHref } from '@/site/format'
 import { getDict } from '@/site/i18n'
 import { navItems } from '@/site/nav'
@@ -89,32 +90,23 @@ export default async function LocaleLayout({
   const ow = featuredCourse(courses)
   const bookHref = ow ? `/${locale}/courses/${ow.slug}#schedule` : `/${locale}/courses`
   const phone = cleanContact(s?.contact?.phone)
-  const lineUrl =
-    s?.contact?.lineUrl && /^https?:\/\//i.test(s.contact.lineUrl) ? s.contact.lineUrl : null
-  const web = (u?: string | null) => (u && /^https?:\/\//i.test(u) ? u : null)
-  const email = cleanContact(s?.contact?.email)
-  const contactItems = (
-    [
-      lineUrl && { kind: 'line', href: lineUrl, label: t.common.askLine },
-      phone && { kind: 'phone', href: telHref(phone), label: t.common.call },
-      web(s?.contact?.whatsappUrl) && {
-        kind: 'whatsapp',
-        href: web(s?.contact?.whatsappUrl),
-        label: 'WhatsApp',
-      },
-      web(s?.contact?.facebookUrl) && {
-        kind: 'facebook',
-        href: web(s?.contact?.facebookUrl),
-        label: 'Facebook',
-      },
-      web(s?.contact?.instagramUrl) && {
-        kind: 'instagram',
-        href: web(s?.contact?.instagramUrl),
-        label: 'Instagram',
-      },
-      email && { kind: 'email', href: `mailto:${email}`, label: t.common.emailUs },
-    ] as (ContactItem | null | '' | undefined)[]
-  ).filter((x): x is ContactItem => !!x)
+  // Floating contact button: channels, order and labels from the backoffice; links left empty
+  // there come from Shop info
+  const fab = readFab(s?.contactFab)
+  const shop: Record<string, string> = {
+    lineUrl: s?.contact?.lineUrl ?? '',
+    phone,
+    whatsappUrl: s?.contact?.whatsappUrl ?? '',
+    facebookUrl: s?.contact?.facebookUrl ?? '',
+    instagramUrl: s?.contact?.instagramUrl ?? '',
+    email: cleanContact(s?.contact?.email),
+  }
+  const contactItems: ContactItem[] = fab.channels.flatMap((c) => {
+    if (!c.on) return []
+    const href = fabHref(c, shop)
+    if (!href) return []
+    return [{ kind: c.kind, href, label: fabLabel(c, locale) }]
+  })
 
   const ann = site?.announcement
   const popup = site?.popup
@@ -179,6 +171,8 @@ export default async function LocaleLayout({
         {s?.lineFloat !== false && (
           <ContactFab
             items={contactItems}
+            mobile={fab.mobile}
+            desktop={fab.desktop}
             labels={{ open: t.common.contactUs, close: t.common.contactClose }}
           />
         )}

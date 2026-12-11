@@ -122,6 +122,7 @@ export const WEB_TABS = [
   'policies',
   'cookie',
   'site',
+  'fab',
   'media',
 ] as const
 export type WebTab = (typeof WEB_TABS)[number]
@@ -135,7 +136,7 @@ export const WEB_GROUPS: readonly WebGroup[] = [
   { key: 'content', th: 'เนื้อหา', en: 'Content', tabs: ['articles', 'about', 'faq', 'reviews'] },
   { key: 'notices', th: 'ประกาศบนเว็บ', en: 'Site notices', tabs: ['ann', 'popup', 'cookie'] },
   { key: 'policies', th: 'นโยบาย', en: 'Policies', tabs: ['policies'] },
-  { key: 'shop', th: 'ร้านและรูปภาพ', en: 'Shop & media', tabs: ['site', 'media'] },
+  { key: 'shop', th: 'ร้านและรูปภาพ', en: 'Shop & media', tabs: ['site', 'fab', 'media'] },
 ]
 
 export const navFor = (s: Can) => NAV.filter((n) => meets(s, n.need))

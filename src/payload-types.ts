@@ -1790,6 +1790,15 @@ export interface SiteSetting {
   metaPixelId?: string | null;
   googleReviewsUrl?: string | null;
   lineFloat?: boolean | null;
+  contactFab?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   menu?:
     | {
         [k: string]: unknown;
@@ -2044,6 +2053,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   metaPixelId?: T;
   googleReviewsUrl?: T;
   lineFloat?: T;
+  contactFab?: T;
   menu?: T;
   analyticsId?: T;
   updatedAt?: T;
