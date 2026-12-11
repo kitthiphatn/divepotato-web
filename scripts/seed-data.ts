@@ -264,13 +264,13 @@ export const TRIPS: {
   },
   {
     slug: 'koh-lipe-dive-set',
-    type: 'daytrip',
+    type: 'liveaboard',
     price: 9900,
     level: 'ow',
     title: { th: 'ดำน้ำเกาะหลีเป๊ะ 3 วัน', en: 'Koh Lipe 3-Day Dive Set' },
     summary: {
-      th: 'ดำน้ำ 6 ไดฟ์รอบหมู่เกาะอาดัง-ราวี ปะการังอ่อนสีสวยที่สุดฝั่งอันดามันใต้',
-      en: '6 dives around the Adang-Rawi islands, home to the best soft corals of the southern Andaman.',
+      th: 'ดำน้ำ 6 ไดฟ์รอบหมู่เกาะอาดัง-ราวี ปะการังอ่อนสีสวยที่สุดฝั่งอันดามันใต้ พักบนเรือ 2 คืน',
+      en: '6 dives around the Adang-Rawi islands, home to the best soft corals of the southern Andaman, with 2 nights on board.',
     },
     itinerary: [
       {
@@ -289,8 +289,11 @@ export const TRIPS: {
         text: { th: '2 ไดฟ์ กองหินสโตนเฮนจ์', en: '2 dives at Stonehenge' },
       },
     ],
-    includes: [{ th: 'ถัง น้ำหนัก ไกด์ และเรือ', en: 'Tanks, weights, guide and boat' }],
-    excludes: [{ th: 'ที่พักบนเกาะ', en: 'Island accommodation' }],
+    includes: [
+      { th: 'ถัง น้ำหนัก ไกด์ และเรือ', en: 'Tanks, weights, guide and boat' },
+      { th: 'ห้องพักบนเรือและอาหารทุกมื้อ', en: 'Cabin on board and all meals' },
+    ],
+    excludes: [{ th: 'อุปกรณ์เช่า', en: 'Rental gear' }],
     sites: [],
     photos: ['islands-speedboat.webp'],
   },
