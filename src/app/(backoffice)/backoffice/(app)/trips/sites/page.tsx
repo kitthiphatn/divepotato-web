@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 
 import { mediaLibrary, relId } from '@/backoffice/data'
-import { BO } from '@/backoffice/nav'
 import { requireUser } from '@/backoffice/server'
 import { DiveSitesManager, type DiveSiteRow } from '@/backoffice/ui/DiveSites'
-import { SubTabs } from '@/backoffice/ui/fields'
+import { TripsTabs } from '@/backoffice/ui/TripsTabs'
 
 export const metadata: Metadata = { title: 'จุดดำน้ำ · Dive sites' }
 
@@ -56,17 +55,7 @@ export default async function DiveSitesPage() {
           </p>
         </div>
       </div>
-      <SubTabs
-        items={[
-          {
-            href: `${BO}/trips`,
-            label: L('ทริปและคอร์ส', 'Trips & courses'),
-            icon: 'map',
-            on: false,
-          },
-          { href: `${BO}/trips/sites`, label: L('จุดดำน้ำ', 'Dive sites'), icon: 'mask', on: true },
-        ]}
-      />
+      <TripsTabs L={L} on="sites" />
       <DiveSitesManager
         key={th.docs.map((d) => `${d.id}:${d.updatedAt}`).join('|')}
         lang={s.lang}
