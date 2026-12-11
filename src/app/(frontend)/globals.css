@@ -4991,6 +4991,8 @@ textarea.inp {
   font-size: 14px;
   font-weight: 600;
   padding: 8px 16px;
+}
+
 /* Booking voucher and receipt (/pay/<code>/voucher, /pay/<code>/receipt): a white A4 sheet in
    every theme, printed on its own with the site chrome hidden */
 .bdoc-links {
