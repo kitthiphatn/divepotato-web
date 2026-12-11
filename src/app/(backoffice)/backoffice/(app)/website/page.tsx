@@ -16,6 +16,7 @@ import { ReviewsManager, type ReviewRow } from '@/backoffice/ui/Reviews'
 import { DEFAULT_POLICY } from '@/site/policies'
 import { HomeSectionsForm } from '@/backoffice/ui/HomeSections'
 import { SiteInfoForm } from '@/backoffice/ui/SiteInfo'
+import { WebsiteFrame } from '@/backoffice/ui/fields'
 import { FAQ_CATS, SERVICE_ICON_KEYS } from '@/backoffice/website'
 import { WebsiteEditor, type ArticleRow } from '@/backoffice/ui/Website'
 import { DEFAULT_FONT, isSiteFont } from '@/site/fonts'
@@ -33,7 +34,14 @@ export default async function WebsitePage({
   const s = await requireUser('website')
   const sp = await searchParams
   const tab: WebTab = WEB_TABS.find((t) => t === sp.tab) ?? 'slides'
+  return (
+    <WebsiteFrame lang={s.lang} tab={tab}>
+      <TabScreen s={s} tab={tab} />
+    </WebsiteFrame>
+  )
+}
 
+function TabScreen({ s, tab }: { s: Session; tab: WebTab }) {
   switch (tab) {
     case 'site':
       return <SiteTab s={s} />
