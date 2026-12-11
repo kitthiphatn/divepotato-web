@@ -20,7 +20,7 @@ const link = (name = 'link'): Field => ({
   name,
   label: { th: 'ลิงก์', en: 'Link' },
   type: 'text',
-  admin: { placeholder: '/th/trips หรือ https://…' },
+  admin: { placeholder: '/trips หรือ https://…' },
 })
 const image = (name = 'image', required = false): Field => ({
   name,

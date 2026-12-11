@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import '../globals.css'
 
 import { isLocale } from '@/i18n/config'
-import { getSite, listCourses, mediaOf } from '@/lib/content'
+import { getSite, listCourses, listNavPages, mediaOf } from '@/lib/content'
 import { fontStack } from '@/site/fonts'
 import { Analytics } from '@/site/components/Analytics'
 import { LineFloat } from '@/site/components/LineFloat'
@@ -77,11 +77,15 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const t = getDict(locale)
-  const [site, courses] = await Promise.all([getSite(locale), listCourses(locale)])
+  const [site, courses, navPages] = await Promise.all([
+    getSite(locale),
+    listCourses(locale),
+    listNavPages(locale),
+  ])
   const s = site?.settings
   const siteName = s?.siteName || 'Dive Potato Scuba Diving'
   const logo = mediaOf(s?.logo)?.url ?? '/site/logo.webp'
-  const items = navItems(locale)
+  const items = navItems(locale, navPages)
   const ow = featuredCourse(courses)
   const bookHref = ow ? `/${locale}/courses/${ow.slug}#schedule` : `/${locale}/courses`
   const phone = cleanContact(s?.contact?.phone)

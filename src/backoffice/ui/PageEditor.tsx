@@ -572,7 +572,7 @@ function BlockFields({
       <input
         className="inp"
         value={val}
-        placeholder="/th/trips · https://…"
+        placeholder="/trips · https://…"
         onChange={(e) => set(e.target.value)}
       />
     </label>

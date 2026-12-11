@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 // Every public page in both languages, each with its hreflang alternates
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
-  const { trips, courses, posts, products, boats } = await sitemapEntries()
+  const { trips, courses, posts, products, boats, pages } = await sitemapEntries()
   const page = (
     path: string,
     priority: number,
@@ -36,5 +36,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...boats.map((b) => page(`/boats/${b.slug}`, 0.5, b.updatedAt)),
     ...posts.map((p) => page(`/articles/${p.slug}`, 0.5, p.updatedAt)),
     ...products.map((p) => page(`/equipment/${p.slug}`, 0.4, p.updatedAt)),
+    ...pages.map((p) => page(`/${p.slug}`, 0.5, p.updatedAt)),
   ]
 }
