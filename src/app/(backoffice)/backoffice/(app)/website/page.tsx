@@ -17,6 +17,7 @@ import { DEFAULT_POLICY } from '@/site/policies'
 import { HomeSectionsForm } from '@/backoffice/ui/HomeSections'
 import { SiteInfoForm } from '@/backoffice/ui/SiteInfo'
 import { WebsiteFrame } from '@/backoffice/ui/fields'
+import { PagesList, type PageRow } from '@/backoffice/ui/PagesList'
 import { FAQ_CATS, SERVICE_ICON_KEYS } from '@/backoffice/website'
 import { WebsiteEditor, type ArticleRow } from '@/backoffice/ui/Website'
 import { DEFAULT_FONT, isSiteFont } from '@/site/fonts'
@@ -43,6 +44,8 @@ export default async function WebsitePage({
 
 function TabScreen({ s, tab }: { s: Session; tab: WebTab }) {
   switch (tab) {
+    case 'pages':
+      return <PagesTab s={s} />
     case 'site':
       return <SiteTab s={s} />
     case 'home':
@@ -121,6 +124,29 @@ async function SlidesTab({ s, tab }: { s: Session; tab: 'slides' | 'articles' | 
       library={library}
     />
   )
+}
+
+async function PagesTab({ s }: { s: Session }) {
+  const res = await s.payload.find({
+    collection: 'pages',
+    draft: true,
+    sort: 'title',
+    pagination: false,
+    depth: 0,
+    locale: s.lang,
+    ...s.as,
+  })
+  const pages: PageRow[] = res.docs.map((p) => ({
+    id: p.id,
+    title: p.title ?? '',
+    slug: p.slug ?? '',
+    published: p._status === 'published',
+    noindex: Boolean(p.noindex),
+    showInNav: Boolean(p.showInNav),
+    blocks: p.layout?.length ?? 0,
+    updated: p.updatedAt ? ymd(p.updatedAt) : '',
+  }))
+  return <PagesList lang={s.lang} pages={pages} />
 }
 
 async function SiteTab({ s }: { s: Session }) {

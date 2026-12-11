@@ -42,3 +42,14 @@ export const isReservedPageSlug = (slug: string) =>
 
 // Search snippet lengths the editor counts against (Google cuts longer text)
 export const PAGE_SEO_LIMITS = { title: 60, description: 160 } as const
+
+// A YouTube or Vimeo link as an embeddable player URL (null when it isn't one)
+export function videoEmbed(url: string): string | null {
+  const u = url.trim()
+  const yt =
+    u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i)?.[1] ?? null
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt}`
+  const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/i)?.[1]
+  if (vm) return `https://player.vimeo.com/video/${vm}`
+  return null
+}
