@@ -4467,6 +4467,10 @@ textarea.inp {
   body.has-mbar .cfab {
     bottom: calc(86px + env(safe-area-inset-bottom));
   }
+  /* Room under the footer so the button never sits on its last links */
+  body:has(.cfab) .ftr {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
   /* The open mobile menu has its own contact rows; don't cover them */
   body.menu-open .cfab {
     display: none;
