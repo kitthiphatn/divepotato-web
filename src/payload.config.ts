@@ -8,6 +8,7 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { AuditLogs } from './collections/AuditLogs'
+import { Boats } from './collections/Boats'
 import { Bookings } from './collections/Bookings'
 import { DiscountCodes } from './collections/DiscountCodes'
 import { Reviews } from './collections/Reviews'
@@ -88,6 +89,7 @@ export default buildConfig({
     Trips,
     Courses,
     DiveSites,
+    Boats,
     Products,
     ProductVariants,
     Orders,

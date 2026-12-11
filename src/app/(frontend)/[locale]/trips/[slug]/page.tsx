@@ -9,6 +9,7 @@ import {
   firstImage,
   getSite,
   getTrip,
+  listBoats,
   listDepartures,
   mediaOf,
   seatsLeft,
@@ -16,6 +17,7 @@ import {
 } from '@/lib/content'
 import type { DiveSite, Media } from '@/payload-types'
 import { bookingContact } from '@/site/booking'
+import { BoatCard } from '@/site/components/BoatCard'
 import { BookTrip, type BookCtx } from '@/site/components/cards'
 import { MobileBar } from '@/site/components/MobileBar'
 import { Schedule } from '@/site/components/Schedule'
@@ -49,10 +51,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TripPage({ params }: Props) {
   const { locale, slug } = await params
   if (!isLocale(locale)) notFound()
-  const [trip, site, all] = await Promise.all([
+  const [trip, site, all, boats] = await Promise.all([
     getTrip(locale, slug),
     getSite(locale),
     listDepartures('trip'),
+    listBoats(locale),
   ])
   if (!trip) notFound()
   const t = getDict(locale)
@@ -69,6 +72,11 @@ export default async function TripPage({ params }: Props) {
   const hero = gallery[0]
   const sites = (trip.diveSites ?? []).filter((s): s is DiveSite => typeof s === 'object' && !!s)
   const lineUrl = ctx.contact.lineUrl
+  // Boats and resorts this trip's open departures use, in the shop's boat order
+  const boatIds = new Set(
+    deps.map((d) => (d.boat && typeof d.boat === 'object' ? d.boat.id : d.boat)).filter(Boolean),
+  )
+  const tripBoats = boats.filter((b) => boatIds.has(b.id))
 
   const ld = {
     '@context': 'https://schema.org',
@@ -242,6 +250,17 @@ export default async function TripPage({ params }: Props) {
                       </div>
                     )
                   })}
+                </div>
+              </div>
+            )}
+
+            {tripBoats.length > 0 && (
+              <div className="block">
+                <h2>{t.boats.onTrip}</h2>
+                <div className="tg two">
+                  {tripBoats.map((b) => (
+                    <BoatCard key={b.id} locale={locale} boat={b} />
+                  ))}
                 </div>
               </div>
             )}

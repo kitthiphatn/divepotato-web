@@ -4,6 +4,7 @@ import { cache } from 'react'
 
 import type { Locale } from '@/i18n/config'
 import type {
+  Boat,
   Course,
   Departure,
   Faq,
@@ -223,6 +224,43 @@ export function departuresFor(all: Departure[], kind: 'trip' | 'course', id: num
   return all.filter((d) => d.kind === kind && relIdOf(kind === 'course' ? d.course : d.trip) === id)
 }
 
+// ---------- boats & resorts ----------
+
+const shownBoats: Where = { published: { equals: true } }
+
+export const listBoats = cache(async (locale: Locale) =>
+  safe([] as Boat[], async (payload) => {
+    const res = await payload.find({
+      collection: 'boats',
+      locale,
+      where: shownBoats,
+      sort: 'sortOrder',
+      limit: 100,
+      depth: 1,
+      ...publicRead,
+    })
+    return res.docs
+  }),
+)
+
+export const getBoat = cache(async (locale: Locale, slug: string) =>
+  safe(null, async (payload) => {
+    const res = await payload.find({
+      collection: 'boats',
+      locale,
+      where: { and: [shownBoats, { slug: { equals: slug } }] },
+      limit: 1,
+      depth: 1,
+      ...publicRead,
+    })
+    return res.docs[0] ?? null
+  }),
+)
+
+// Open departures on one boat (listDepartures reads the boat as an id)
+export const departuresOnBoat = (all: Departure[], boatId: number) =>
+  all.filter((d) => relIdOf(d.boat) === boatId)
+
 // ---------- articles ----------
 
 export const POSTS_PER_PAGE = 9
@@ -349,13 +387,13 @@ export const getProduct = cache(async (locale: Locale, slug: string) =>
 
 export const sitemapEntries = async () =>
   safe(
-    { trips: [], courses: [], posts: [], products: [] } as Record<
-      'trips' | 'courses' | 'posts' | 'products',
+    { trips: [], courses: [], posts: [], products: [], boats: [] } as Record<
+      'trips' | 'courses' | 'posts' | 'products' | 'boats',
       { slug: string; updatedAt: string }[]
     >,
     async (payload) => {
       const pick = { slug: true, updatedAt: true } as const
-      const [trips, courses, posts, products] = await Promise.all([
+      const [trips, courses, posts, products, boats] = await Promise.all([
         payload.find({
           collection: 'trips',
           where: published,
@@ -378,6 +416,13 @@ export const sitemapEntries = async () =>
           ...publicRead,
         }),
         payload.find({ collection: 'products', select: pick, pagination: false }),
+        payload.find({
+          collection: 'boats',
+          where: shownBoats,
+          select: pick,
+          pagination: false,
+          ...publicRead,
+        }),
       ])
       const rows = (docs: { slug?: string | null; updatedAt?: string | null }[]) =>
         docs.flatMap((d) => (d.slug ? [{ slug: d.slug, updatedAt: d.updatedAt ?? '' }] : []))
@@ -386,6 +431,7 @@ export const sitemapEntries = async () =>
         courses: rows(courses.docs),
         posts: rows(posts.docs),
         products: rows(products.docs),
+        boats: rows(boats.docs),
       }
     },
   )

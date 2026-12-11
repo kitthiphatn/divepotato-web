@@ -3,6 +3,7 @@
 import type { Where } from 'payload'
 
 import type {
+  Boat,
   Booking,
   Course,
   Customer,
@@ -41,6 +42,7 @@ export type DepartureVM = {
   capacity: number
   booked: number
   held: number
+  boatId: number | null
   boat: string
   status: string
   notes: string
@@ -65,7 +67,8 @@ export function departureVM(d: Departure): DepartureVM {
     capacity: d.capacity ?? 0,
     booked: d.seatsBooked ?? 0,
     held: d.seatsHeld ?? 0,
-    boat: d.boat ?? '',
+    boatId: relId(d.boat),
+    boat: obj<Boat>(d.boat)?.name ?? '',
     status: d.status ?? 'open',
     notes: d.notes ?? '',
     photo: mediaUrl(gallery[0] as Rel<Media>),

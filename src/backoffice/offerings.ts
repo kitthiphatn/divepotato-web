@@ -1,4 +1,4 @@
-import type { OfferingOption } from './ui/DepartureForm'
+import type { BoatOption, OfferingOption } from './ui/DepartureForm'
 import type { Session } from './server'
 
 // Trips and courses (drafts included) for the departure form
@@ -37,4 +37,18 @@ export async function offeringOptions(s: Session): Promise<OfferingOption[]> {
       days: c.days ?? 1,
     })),
   ]
+}
+
+// Boats and resorts for the departure form (hidden ones too: staff may still sail on them)
+export async function boatOptions(s: Session): Promise<BoatOption[]> {
+  const res = await s.payload.find({
+    collection: 'boats',
+    pagination: false,
+    depth: 0,
+    locale: s.lang,
+    sort: 'sortOrder',
+    select: { name: true, type: true },
+    ...s.as,
+  })
+  return res.docs.map((b) => ({ id: b.id, name: b.name, type: b.type }))
 }

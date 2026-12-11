@@ -88,10 +88,11 @@ export async function ManifestView(props: AdminViewServerProps) {
 
   let departure
   try {
-    departure = await payload.findByID({ collection: 'departures', id, depth: 0 })
+    departure = await payload.findByID({ collection: 'departures', id, depth: 1, locale: lang })
   } catch {
     notFound()
   }
+  const boatName = typeof departure.boat === 'object' ? (departure.boat?.name ?? '') : ''
   const { docs: bookings } = await payload.find({
     collection: 'bookings',
     where: {
@@ -120,7 +121,7 @@ export async function ManifestView(props: AdminViewServerProps) {
           <p>
             {formatDate(departure.startDate, lang)}
             {departure.endDate ? ` – ${formatDate(departure.endDate, lang)}` : ''}
-            {departure.boat ? ` · ${t.boat}: ${departure.boat}` : ''} · {t.seats}:{' '}
+            {boatName ? ` · ${t.boat}: ${boatName}` : ''} · {t.seats}:{' '}
             {departure.seatsBooked ?? 0}/{departure.capacity}
           </p>
         </header>

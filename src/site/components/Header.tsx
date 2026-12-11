@@ -32,7 +32,7 @@ type Props = {
 }
 
 // Pages that open with a full-bleed photo: the header sits on the photo until the page scrolls
-const OVERLAY = /^\/(th|en)(\/(trips|courses)\/[^/]+|\/about)?\/?$/
+const OVERLAY = /^\/(th|en)(\/(trips|courses|boats)\/[^/]+|\/about)?\/?$/
 
 // Same page in the other language (slugs are shared by both languages)
 const swapLocale = (path: string, to: Locale) => path.replace(/^\/(th|en)(?=\/|$)/, `/${to}`)

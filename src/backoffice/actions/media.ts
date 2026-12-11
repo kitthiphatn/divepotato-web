@@ -116,7 +116,7 @@ export async function mediaUsageAction(id: number): Promise<UsageResult> {
   const BO = '/backoffice'
   const opts = { depth: 0, limit: 20, pagination: false as const, locale: s.lang, ...s.as }
   try {
-    const [trips, courses, posts, products, sites, payments] = await Promise.all([
+    const [trips, courses, posts, products, sites, boats, payments] = await Promise.all([
       s.payload.find({
         collection: 'trips',
         draft: true,
@@ -152,6 +152,12 @@ export async function mediaUsageAction(id: number): Promise<UsageResult> {
         ...opts,
       }),
       s.payload.find({
+        collection: 'boats',
+        where: { or: [{ gallery: { in: [id] } }, { cabinPlan: { equals: id } }] },
+        select: { name: true },
+        ...opts,
+      }),
+      s.payload.find({
         collection: 'payments',
         where: { slip: { equals: id } },
         select: { booking: true, ref: true },
@@ -174,6 +180,11 @@ export async function mediaUsageAction(id: number): Promise<UsageResult> {
       uses.push({ where: `${L('สินค้า', 'Product')}: ${d.title}`, href: `${BO}/shop/${d.id}` })
     for (const d of sites.docs)
       uses.push({ where: `${L('จุดดำน้ำ', 'Dive site')}: ${d.name}`, href: `${BO}/trips/sites` })
+    for (const d of boats.docs)
+      uses.push({
+        where: `${L('เรือ/รีสอร์ต', 'Boat/resort')}: ${d.name}`,
+        href: `${BO}/trips/boats/${d.id}`,
+      })
     for (const d of payments.docs)
       uses.push({
         where: `${L('สลิปการชำระเงิน', 'Payment slip')} #${d.id}`,
