@@ -316,45 +316,44 @@ export function BoatEditor({
             </div>
           </section>
 
-          <div className="savebar">
-            {v.id &&
-              canDelete &&
-              (confirmDel ? (
-                <button
-                  className="btn red"
-                  type="button"
-                  disabled={pending}
-                  onClick={remove}
-                  style={{ marginRight: 'auto' }}
-                >
+          {v.id && canDelete && (
+            <section className="card fsec">
+              <h3>{L('ลบเรือ/รีสอร์ตนี้', 'Delete this boat or resort')}</h3>
+              <p className="hint">
+                {L(
+                  'รอบออกเดินทางและการจองยังอยู่ครบ แค่จะไม่มีชื่อเรือนี้อีก',
+                  'Departures and bookings stay; they just no longer name this boat',
+                )}
+              </p>
+              {confirmDel && departures.length > 0 && (
+                <p className="banner red small">
+                  <Icon name="alert" />
+                  {L(
+                    `รอบออกเดินทาง ${departures.length} รอบจะไม่มีชื่อเรือนี้อีก`,
+                    `${departures.length} departure(s) will no longer name this boat`,
+                  )}
+                </p>
+              )}
+              {confirmDel ? (
+                <button className="btn red" type="button" disabled={pending} onClick={remove}>
                   <Icon name="trash" />
                   {L('ยืนยันลบ', 'Confirm delete')}
                 </button>
               ) : (
-                <button
-                  className="btn t"
-                  type="button"
-                  onClick={() => setConfirmDel(true)}
-                  style={{ marginRight: 'auto' }}
-                >
+                <button className="btn t" type="button" onClick={() => setConfirmDel(true)}>
                   <Icon name="trash" />
                   {L('ลบ', 'Delete')}
                 </button>
-              ))}
+              )}
+            </section>
+          )}
+
+          <div className="savebar">
             <button className="btn y lg" type="button" disabled={pending} onClick={save}>
               <Icon name="check" />
               {saveLabel}
             </button>
           </div>
-          {confirmDel && departures.length > 0 && (
-            <p className="banner red small">
-              <Icon name="alert" />
-              {L(
-                `รอบออกเดินทาง ${departures.length} รอบจะไม่มีชื่อเรือนี้อีก (การจองยังอยู่ครบ)`,
-                `${departures.length} departure(s) will no longer name this boat (bookings stay)`,
-              )}
-            </p>
-          )}
         </div>
 
         <aside className="prev">
