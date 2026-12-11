@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { addDays, todayYmd } from '@/backoffice/format'
 import { Icon } from '@/backoffice/icons'
 import { BO } from '@/backoffice/nav'
-import { offeringOptions } from '@/backoffice/offerings'
+import { boatOptions, offeringOptions } from '@/backoffice/offerings'
 import { requireUser } from '@/backoffice/server'
 import { DepartureForm } from '@/backoffice/ui/DepartureForm'
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'เพิ่มรอบใหม่
 export default async function NewDeparturePage() {
   const s = await requireUser('departures.create')
   const { L } = s
-  const offerings = await offeringOptions(s)
+  const [offerings, boats] = await Promise.all([offeringOptions(s), boatOptions(s)])
   const start = addDays(todayYmd(), 7)
   return (
     <>
@@ -32,13 +32,14 @@ export default async function NewDeparturePage() {
       <DepartureForm
         lang={s.lang}
         offerings={offerings}
+        boats={boats}
         value={{
           kind: 'trip',
           offeringId: 0,
           start,
           end: start,
           capacity: 12,
-          boat: '',
+          boat: null,
           status: 'open',
           notes: '',
         }}

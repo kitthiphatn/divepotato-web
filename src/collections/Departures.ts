@@ -48,7 +48,7 @@ export const Departures: CollectionConfig = {
     useAsTitle: 'title',
     group: GROUPS.bookings,
     defaultColumns: ['title', 'startDate', 'seatsBooked', 'capacity', 'status'],
-    listSearchableFields: ['title', 'boat'],
+    listSearchableFields: ['title'],
   },
   access: {
     read: allow('bookings.view', 'bookings.manage', 'departures.edit'),
@@ -161,8 +161,10 @@ export const Departures: CollectionConfig = {
     },
     {
       name: 'boat',
-      label: { th: 'เรือ', en: 'Boat' },
-      type: 'text',
+      label: { th: 'เรือ/รีสอร์ต', en: 'Boat or resort' },
+      type: 'relationship',
+      relationTo: 'boats',
+      index: true,
     },
     {
       name: 'status',

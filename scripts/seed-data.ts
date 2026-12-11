@@ -512,6 +512,86 @@ export const COMPANIONS = [
   'Noah Smith',
 ]
 
+// Boats and resorts (sample data until the shop enters its own). `name` must match the
+// departures' `boat` below.
+export const BOATS: {
+  slug: string
+  name: string
+  type: 'boat' | 'resort'
+  location: L
+  summary: L
+  description: L
+  length?: string
+  cabins?: number
+  guests?: number
+  facilities: L[]
+  photos: string[]
+}[] = [
+  {
+    slug: 'potato-explorer',
+    name: 'Potato Explorer',
+    type: 'boat',
+    location: { th: 'ทับละมุ พังงา', en: 'Thap Lamu, Phang Nga' },
+    summary: {
+      th: 'เรือค้างคืนสำหรับทริปสิมิลันและริเชลิว ห้องแอร์ ดาดฟ้าอาบแดด',
+      en: 'Our liveaboard for Similan and Richelieu trips, air-conditioned cabins and a sun deck',
+    },
+    description: {
+      th: 'เรือไม้ขนาด 28 เมตร ออกแบบมาเพื่อการดำน้ำโดยเฉพาะ มีพื้นที่เตรียมอุปกรณ์กว้าง ห้องน้ำในตัวทุกห้อง และทีมงานดูแลตลอดทริป',
+      en: 'A 28-metre wooden dive boat with a wide gear deck, en-suite cabins and a crew that looks after you for the whole trip.',
+    },
+    length: '28 m',
+    cabins: 10,
+    guests: 20,
+    facilities: [
+      { th: 'ห้องแอร์และห้องน้ำในตัว', en: 'Air-con, en-suite cabins' },
+      { th: 'ปั๊มไนตรอกซ์', en: 'Nitrox on board' },
+      { th: 'ดาดฟ้าอาบแดด', en: 'Sun deck' },
+      { th: 'อาหารไทยและนานาชาติ', en: 'Thai and international food' },
+    ],
+    photos: ['islands-speedboat.webp'],
+  },
+  {
+    slug: 'potato-one',
+    name: 'Potato One',
+    type: 'boat',
+    location: { th: 'ทับละมุ พังงา', en: 'Thap Lamu, Phang Nga' },
+    summary: {
+      th: 'เรือเร็วสำหรับทริปไปเช้าเย็นกลับ ถึงจุดดำน้ำเร็ว',
+      en: 'Speedboat for day trips, quick to the dive sites',
+    },
+    description: {
+      th: 'เรือเร็วสองเครื่องยนต์ รับนักดำน้ำได้ 16 คน มีหลังคากันแดดและน้ำจืดล้างตัว',
+      en: 'A twin-engine speedboat for 16 divers, with a sun roof and a freshwater rinse.',
+    },
+    length: '14 m',
+    guests: 16,
+    facilities: [
+      { th: 'หลังคากันแดด', en: 'Sun roof' },
+      { th: 'น้ำจืดล้างตัว', en: 'Freshwater rinse' },
+      { th: 'อาหารว่างและผลไม้', en: 'Snacks and fruit' },
+    ],
+    photos: [],
+  },
+  {
+    slug: 'lipe-longtail',
+    name: 'Lipe Longtail',
+    type: 'boat',
+    location: { th: 'เกาะหลีเป๊ะ สตูล', en: 'Koh Lipe, Satun' },
+    summary: {
+      th: 'เรือหางยาวพาชมเกาะรอบหลีเป๊ะ',
+      en: 'Longtail boat for island hopping around Koh Lipe',
+    },
+    description: {
+      th: 'เรือหางยาวท้องถิ่นสำหรับทริปดำน้ำตื้นและชมเกาะ',
+      en: 'A local longtail boat for snorkelling and island trips.',
+    },
+    guests: 8,
+    facilities: [{ th: 'เสื้อชูชีพทุกที่นั่ง', en: 'Life jackets for everyone' }],
+    photos: [],
+  },
+]
+
 // Departures: days from today, what they are for, capacity and boat
 export const DEPARTURES: {
   key: string

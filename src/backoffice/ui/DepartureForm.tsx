@@ -11,14 +11,17 @@ import { BO } from '../nav'
 import { useToast } from './Toast'
 
 export type OfferingOption = { id: number; kind: 'trip' | 'course'; name: string; days: number }
+export type BoatOption = { id: number; name: string; type: 'boat' | 'resort' }
 
 export function DepartureForm({
   lang,
   offerings,
+  boats,
   value,
 }: {
   lang: Lang
   offerings: OfferingOption[]
+  boats: BoatOption[]
   value: DepartureInput
 }) {
   const L = translator(lang)
@@ -127,8 +130,25 @@ export function DepartureForm({
               </div>
             </label>
             <label className="field">
-              <span>{L('เรือ / สถานที่', 'Boat / venue')}</span>
-              <input className="inp" value={v.boat} onChange={(e) => set('boat', e.target.value)} />
+              <span>{L('เรือ / รีสอร์ต', 'Boat / resort')}</span>
+              <select
+                className="inp"
+                value={v.boat ?? ''}
+                onChange={(e) => set('boat', e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">{L('— ไม่ระบุ —', '— None —')}</option>
+                {boats.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                    {b.type === 'resort' ? L(' (รีสอร์ต)', ' (resort)') : ''}
+                  </option>
+                ))}
+              </select>
+              <small className="hint">
+                <Link href={`${BO}/trips/boats`}>
+                  {L('จัดการรายชื่อเรือและรีสอร์ต', 'Manage boats & resorts')}
+                </Link>
+              </small>
             </label>
             <label className="field">
               <span>{L('สถานะ', 'Status')}</span>

@@ -75,6 +75,7 @@ export interface Config {
     trips: Trip;
     courses: Course;
     'dive-sites': DiveSite;
+    boats: Boat;
     products: Product;
     'product-variants': ProductVariant;
     orders: Order;
@@ -105,6 +106,7 @@ export interface Config {
     trips: TripsSelect<false> | TripsSelect<true>;
     courses: CoursesSelect<false> | CoursesSelect<true>;
     'dive-sites': DiveSitesSelect<false> | DiveSitesSelect<true>;
+    boats: BoatsSelect<false> | BoatsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
@@ -273,7 +275,7 @@ export interface Departure {
    * Counted from bookings that are paid or completed
    */
   seatsBooked?: number | null;
-  boat?: string | null;
+  boat?: (number | null) | Boat;
   status: 'open' | 'full' | 'closed';
   notes?: string | null;
   updatedAt: string;
@@ -429,6 +431,37 @@ export interface Course {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "boats".
+ */
+export interface Boat {
+  id: number;
+  name: string;
+  /**
+   * Lowercase letters, numbers and dashes, e.g. similan-liveaboard-4d3n
+   */
+  slug: string;
+  type: 'boat' | 'resort';
+  published?: boolean | null;
+  sortOrder?: number | null;
+  location?: string | null;
+  summary?: string | null;
+  description?: string | null;
+  length?: string | null;
+  cabins?: number | null;
+  guests?: number | null;
+  facilities?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  gallery?: (number | Media)[] | null;
+  cabinPlan?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -818,6 +851,10 @@ export interface PayloadLockedDocument {
         value: number | DiveSite;
       } | null)
     | ({
+        relationTo: 'boats';
+        value: number | Boat;
+      } | null)
+    | ({
         relationTo: 'products';
         value: number | Product;
       } | null)
@@ -1117,6 +1154,33 @@ export interface DiveSitesSelect<T extends boolean = true> {
   region?: T;
   description?: T;
   image?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "boats_select".
+ */
+export interface BoatsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  type?: T;
+  published?: T;
+  sortOrder?: T;
+  location?: T;
+  summary?: T;
+  description?: T;
+  length?: T;
+  cabins?: T;
+  guests?: T;
+  facilities?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  gallery?: T;
+  cabinPlan?: T;
   updatedAt?: T;
   createdAt?: T;
 }

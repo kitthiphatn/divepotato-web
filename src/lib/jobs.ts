@@ -71,7 +71,8 @@ async function departuresOn(payload: BasePayload, ymd: string): Promise<Row[]> {
     where: { and: [{ startDate: { greater_than_equal: from } }, { startDate: { less_than: to } }] },
     sort: 'startDate',
     pagination: false,
-    depth: 0,
+    depth: 1,
+    locale: 'th',
     overrideAccess: true,
   })
   const rows: Row[] = []
@@ -99,7 +100,7 @@ export async function buildDailySummary(payload: BasePayload, ymd: string) {
     const pax = bookings.reduce((n, b) => n + (b.participants?.length ?? 0), 0)
     out.push(
       '',
-      `🚤 ${dep.title ?? ''}${dep.boat ? ` · ${dep.boat}` : ''} (${pax}/${dep.capacity ?? '-'} คน)`,
+      `🚤 ${dep.title ?? ''}${typeof dep.boat === 'object' && dep.boat ? ` · ${dep.boat.name}` : ''} (${pax}/${dep.capacity ?? '-'} คน)`,
     )
     for (const b of bookings) {
       const c = typeof b.customer === 'object' ? (b.customer as Customer) : null

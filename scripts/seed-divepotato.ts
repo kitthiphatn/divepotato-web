@@ -17,6 +17,7 @@ import { addDays, shopDay } from '../src/lib/dates'
 import config from '../src/payload.config'
 import type { User } from '../src/payload-types'
 import {
+  BOATS,
   BOOKINGS,
   COMPANIONS,
   COURSES,
@@ -77,7 +78,7 @@ function log(line: string) {
 
 async function findOne(
   payload: Payload,
-  collection: 'trips' | 'courses' | 'dive-sites' | 'posts' | 'products',
+  collection: 'trips' | 'courses' | 'dive-sites' | 'posts' | 'products' | 'boats',
   field: string,
   value: string,
 ) {
@@ -311,6 +312,51 @@ async function seedCatalog(payload: Payload, photos: Map<string, number>) {
   return offerings
 }
 
+// Boats and resorts; returns name -> id for the departures
+async function seedBoats(payload: Payload, photos: Map<string, number>) {
+  const ids = new Map<string, number>()
+  for (const [i, b] of BOATS.entries()) {
+    let doc = await findOne(payload, 'boats', 'slug', b.slug)
+    if (!doc) {
+      const created = await payload.create({
+        collection: 'boats',
+        locale: 'th',
+        data: {
+          slug: b.slug,
+          name: b.name,
+          type: b.type,
+          published: true,
+          sortOrder: i + 1,
+          location: b.location.th,
+          summary: b.summary.th,
+          description: b.description.th,
+          length: b.length,
+          cabins: b.cabins,
+          guests: b.guests,
+          facilities: lines(b.facilities, 'th'),
+          gallery: b.photos.map((f) => photos.get(f)).filter((x): x is number => Boolean(x)),
+        },
+      })
+      await payload.update({
+        collection: 'boats',
+        id: created.id,
+        locale: 'en',
+        data: {
+          name: b.name,
+          location: b.location.en,
+          summary: b.summary.en,
+          description: b.description.en,
+          facilities: lines(b.facilities, 'en'),
+        },
+      })
+      doc = created
+    }
+    ids.set(b.name, doc.id)
+  }
+  log(`Boats: ${ids.size}`)
+  return ids
+}
+
 async function seedShop(payload: Payload) {
   const rentals = new Map<string, number>()
   for (const r of RENTAL_ITEMS) {
@@ -379,6 +425,7 @@ async function seedBookings(
   admin: User,
   offerings: Map<string, number>,
   rentals: Map<string, number>,
+  boats: Map<string, number>,
 ) {
   if ((await payload.count({ collection: 'bookings' })).totalDocs > 0) {
     log('Bookings: already there, skipping departures, customers, bookings and payments')
@@ -397,7 +444,7 @@ async function seedBookings(
         startDate: day(d.offset),
         endDate: day(d.offset + d.length - 1),
         capacity: d.capacity,
-        boat: d.boat,
+        boat: d.boat ? (boats.get(d.boat) ?? null) : null,
         status: d.status ?? 'open',
         notes: SAMPLE_NOTE.th,
       },
@@ -743,9 +790,10 @@ const payload = await getPayload({ config })
 const admin = await seedUsers(payload)
 const photos = await seedPhotos(payload)
 const offerings = await seedCatalog(payload, photos)
+const boats = await seedBoats(payload, photos)
 const rentals = await seedShop(payload)
 await seedGlobals(payload, photos)
 await seedContent(payload, photos)
-await seedBookings(payload, admin, offerings, rentals)
+await seedBookings(payload, admin, offerings, rentals, boats)
 log('Done. Sign in at /admin with the demo accounts listed in README.md.')
 process.exit(0)

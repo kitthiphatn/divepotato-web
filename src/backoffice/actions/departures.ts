@@ -12,7 +12,7 @@ export type DepartureInput = {
   start: string
   end: string
   capacity: number
-  boat: string
+  boat: number | null
   status: 'open' | 'full' | 'closed'
   notes: string
 }
@@ -40,7 +40,7 @@ export async function saveDepartureAction(input: DepartureInput): Promise<Action
     startDate: at9(input.start),
     endDate: at9(end),
     capacity,
-    boat: input.boat.trim(),
+    boat: input.boat || null,
     status: input.status,
     notes: input.notes.trim(),
   }

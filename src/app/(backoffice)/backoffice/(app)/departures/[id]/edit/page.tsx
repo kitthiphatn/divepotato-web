@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import { findDepartures } from '@/backoffice/data'
 import { Icon } from '@/backoffice/icons'
 import { BO } from '@/backoffice/nav'
-import { offeringOptions } from '@/backoffice/offerings'
+import { boatOptions, offeringOptions } from '@/backoffice/offerings'
 import { requireUser } from '@/backoffice/server'
 import { DepartureForm } from '@/backoffice/ui/DepartureForm'
 
@@ -18,7 +18,7 @@ export default async function EditDeparturePage({ params }: { params: Promise<{ 
   if (!/^\d+$/.test(id)) notFound()
   const [d] = await findDepartures(s, { id: { equals: Number(id) } }, 1)
   if (!d) notFound()
-  const offerings = await offeringOptions(s)
+  const [offerings, boats] = await Promise.all([offeringOptions(s), boatOptions(s)])
   return (
     <>
       <Link className="back" href={`${BO}/departures/${d.id}`}>
@@ -39,6 +39,7 @@ export default async function EditDeparturePage({ params }: { params: Promise<{ 
       <DepartureForm
         lang={s.lang}
         offerings={offerings}
+        boats={boats}
         value={{
           id: d.id,
           kind: d.kind,
@@ -46,7 +47,7 @@ export default async function EditDeparturePage({ params }: { params: Promise<{ 
           start: d.start,
           end: d.end,
           capacity: d.capacity,
-          boat: d.boat,
+          boat: d.boatId,
           status: d.status as 'open' | 'full' | 'closed',
           notes: d.notes,
         }}
