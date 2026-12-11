@@ -20,7 +20,6 @@ import { useToast } from './Toast'
 
 type Loc = 'th' | 'en'
 type Tab = 'slides' | 'articles' | 'ann'
-const LOCAL = ['slides', 'articles', 'ann'] as const
 export type ArticleRow = {
   id: number
   title: string
@@ -41,7 +40,7 @@ const blank = (): SlideInput => ({
 
 export function WebsiteEditor({
   lang,
-  tab: initialTab,
+  tab,
   slides: initialSlides,
   announcement,
   articles,
@@ -57,7 +56,6 @@ export function WebsiteEditor({
   const L = translator(lang)
   const toast = useToast()
   const [pending, start] = useTransition()
-  const [tab, setTab] = useState<Tab>(initialTab)
   const [slides, setSlides] = useState(initialSlides)
   const [cur, setCur] = useState(0)
   const [tl, setTl] = useState<Loc>(lang)
@@ -73,12 +71,6 @@ export function WebsiteEditor({
     ...media.lib.filter((m) => m.id !== current?.id),
   ].slice(0, 9)
 
-  const go = (t: Tab) => {
-    setTab(t)
-    const u = new URL(window.location.href)
-    u.searchParams.set('tab', t)
-    window.history.replaceState(null, '', u)
-  }
   const patch = (p: Partial<SlideInput>) =>
     setSlides((xs) => xs.map((x, i) => (i === cur ? { ...x, ...p } : x)))
   const patchLoc = (k: 'title' | 'subtitle' | 'buttonLabel', value: string) =>
@@ -98,8 +90,6 @@ export function WebsiteEditor({
       <WebsiteHead
         lang={lang}
         tab={tab}
-        local={LOCAL}
-        onLocal={(t) => go(t as Tab)}
         lede={L(
           'แก้ไขสิ่งที่ลูกค้าเห็นบนหน้าแรกของเว็บไซต์',
           'Edit what customers see on the home page',

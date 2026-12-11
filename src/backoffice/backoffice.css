@@ -5954,3 +5954,108 @@ textarea.inp.mono {
   font-size: 14px;
   line-height: 1.6;
 }
+
+/* ===== website section: grouped left sidebar (dropdown on narrow screens) ===== */
+.wlay {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.wnav {
+  position: sticky;
+  top: 84px;
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.wg .wgh {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mu2);
+}
+.wg .wgh:hover {
+  color: var(--ink);
+}
+.wg .wgh svg.i {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s;
+}
+.wg.open .wgh svg.i {
+  transform: rotate(90deg);
+}
+.wgl {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.wgl a {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--mu);
+}
+.wgl a svg.i {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.wgl a:hover {
+  background: var(--card);
+  color: var(--ink);
+}
+.wgl a[aria-current='page'] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--y);
+}
+.wsel {
+  display: none;
+}
+@media (max-width: 960px) {
+  .wlay {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .wnav {
+    display: none;
+  }
+  .wsel {
+    display: block;
+    margin-top: 12px;
+  }
+  .wsel select {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--ln);
+    border-radius: var(--rs);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+.wg .wgh:disabled {
+  cursor: default;
+  color: var(--mu2);
+}

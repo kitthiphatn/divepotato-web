@@ -124,6 +124,17 @@ export const WEB_TABS = [
 ] as const
 export type WebTab = (typeof WEB_TABS)[number]
 
+// Left sidebar of the Website section: tabs grouped by what they change on the site.
+// Add a group here (e.g. a future "Pages" group) and the sidebar and mobile dropdown pick it up.
+export type WebGroup = { key: string; th: string; en: string; tabs: readonly WebTab[] }
+export const WEB_GROUPS: readonly WebGroup[] = [
+  { key: 'home', th: 'หน้าแรก', en: 'Home', tabs: ['slides', 'home'] },
+  { key: 'content', th: 'เนื้อหา', en: 'Content', tabs: ['articles', 'about', 'faq', 'reviews'] },
+  { key: 'notices', th: 'ประกาศบนเว็บ', en: 'Site notices', tabs: ['ann', 'popup', 'cookie'] },
+  { key: 'policies', th: 'นโยบาย', en: 'Policies', tabs: ['policies'] },
+  { key: 'shop', th: 'ร้านและรูปภาพ', en: 'Shop & media', tabs: ['site', 'media'] },
+]
+
 export const navFor = (s: Can) => NAV.filter((n) => meets(s, n.need))
 
 // Where a role lands after signing in: Today when it can see bookings, else its first screen.
