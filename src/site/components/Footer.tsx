@@ -9,6 +9,7 @@ import { SocialIcon } from '@/site/icons'
 
 import { CookieSettingsLink } from './CookieConsent'
 import type { NavItem } from './Header'
+import { PayLogos } from './PayLogos'
 import { ShopMap } from './ShopMap'
 
 export function socialsOf(contact: Site['settings']['contact']) {
@@ -149,11 +150,7 @@ export function Footer({
             {(site?.payMethods?.length ?? 0) > 0 && (
               <>
                 <h3 style={{ marginTop: 28 }}>{t.footer.payment}</h3>
-                <ul className="fpay">
-                  {site!.payMethods.map((m) => (
-                    <li key={m}>{t.footer.pay[m] ?? m}</li>
-                  ))}
-                </ul>
+                <PayLogos methods={site!.payMethods} labels={t.footer.pay} />
               </>
             )}
           </div>

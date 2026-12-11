@@ -567,6 +567,7 @@ const th = {
       card: 'บัตรเครดิต/เดบิต',
       promptpay: 'QR พร้อมเพย์',
       transfer: 'โอนผ่านธนาคาร',
+      transferShort: 'โอนธนาคาร',
     } as Record<string, string>,
   },
   cookie: {
@@ -1146,7 +1147,12 @@ const en: Dict = {
     cookies: 'Cookie settings',
     booking: 'Booking info',
     payment: 'Payment methods',
-    pay: { card: 'Credit/debit card', promptpay: 'PromptPay QR', transfer: 'Bank transfer' },
+    pay: {
+      card: 'Credit/debit card',
+      promptpay: 'PromptPay QR',
+      transfer: 'Bank transfer',
+      transferShort: 'Bank transfer',
+    },
   },
   cookie: {
     message: 'This site uses cookies to work better.',
