@@ -8,7 +8,7 @@ import { isLocale } from '@/i18n/config'
 import { getSite, listCourses, mediaOf } from '@/lib/content'
 import { fontStack } from '@/site/fonts'
 import { Analytics } from '@/site/components/Analytics'
-import { LineFloat } from '@/site/components/LineFloat'
+import { ContactFab, type ContactItem } from '@/site/components/ContactFab'
 import { MetaPixel } from '@/site/components/MetaPixel'
 import { AnnouncementBar } from '@/site/components/AnnouncementBar'
 import { CookieConsent } from '@/site/components/CookieConsent'
@@ -87,6 +87,30 @@ export default async function LocaleLayout({
   const phone = cleanContact(s?.contact?.phone)
   const lineUrl =
     s?.contact?.lineUrl && /^https?:\/\//i.test(s.contact.lineUrl) ? s.contact.lineUrl : null
+  const web = (u?: string | null) => (u && /^https?:\/\//i.test(u) ? u : null)
+  const email = cleanContact(s?.contact?.email)
+  const contactItems = (
+    [
+      lineUrl && { kind: 'line', href: lineUrl, label: t.common.askLine },
+      phone && { kind: 'phone', href: telHref(phone), label: t.common.call },
+      web(s?.contact?.whatsappUrl) && {
+        kind: 'whatsapp',
+        href: web(s?.contact?.whatsappUrl),
+        label: 'WhatsApp',
+      },
+      web(s?.contact?.facebookUrl) && {
+        kind: 'facebook',
+        href: web(s?.contact?.facebookUrl),
+        label: 'Facebook',
+      },
+      web(s?.contact?.instagramUrl) && {
+        kind: 'instagram',
+        href: web(s?.contact?.instagramUrl),
+        label: 'Instagram',
+      },
+      email && { kind: 'email', href: `mailto:${email}`, label: t.common.emailUs },
+    ] as (ContactItem | null | '' | undefined)[]
+  ).filter((x): x is ContactItem => !!x)
 
   const ann = site?.announcement
   const popup = site?.popup
@@ -148,7 +172,12 @@ export default async function LocaleLayout({
         />
         {s?.analyticsId && <Analytics id={s.analyticsId.trim()} />}
         {s?.metaPixelId && <MetaPixel id={s.metaPixelId.trim()} />}
-        {s?.lineFloat !== false && lineUrl && <LineFloat href={lineUrl} label={t.common.askLine} />}
+        {s?.lineFloat !== false && (
+          <ContactFab
+            items={contactItems}
+            labels={{ open: t.common.contactUs, close: t.common.contactClose }}
+          />
+        )}
       </body>
     </html>
   )
