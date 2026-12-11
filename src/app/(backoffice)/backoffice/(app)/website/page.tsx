@@ -19,9 +19,11 @@ import { SiteInfoForm } from '@/backoffice/ui/SiteInfo'
 import { WebsiteFrame } from '@/backoffice/ui/fields'
 import { PagesList, type PageRow } from '@/backoffice/ui/PagesList'
 import { MenuEditor, type MenuItem } from '@/backoffice/ui/MenuEditor'
+import { ContactFabForm } from '@/backoffice/ui/ContactFabForm'
 import { FAQ_CATS, SERVICE_ICON_KEYS } from '@/backoffice/website'
 import { WebsiteEditor, type ArticleRow } from '@/backoffice/ui/Website'
 import { DEFAULT_FONT, isSiteFont } from '@/site/fonts'
+import { readFab } from '@/site/contactFab'
 import { getDict } from '@/site/i18n'
 import { MENU_PAGES, orderMenu, pageKey, readMenu } from '@/site/menu'
 
@@ -51,6 +53,8 @@ function TabScreen({ s, tab }: { s: Session; tab: WebTab }) {
       return <PagesTab s={s} />
     case 'menu':
       return <MenuTab s={s} />
+    case 'fab':
+      return <FabTab s={s} />
     case 'site':
       return <SiteTab s={s} />
     case 'home':
@@ -205,6 +209,26 @@ async function MenuTab({ s }: { s: Session }) {
   )
 }
 
+async function FabTab({ s }: { s: Session }) {
+  const th = await s.payload.findGlobal({ slug: 'site-settings', ...loc('th'), ...s.as })
+  const c = th.contact ?? {}
+  return (
+    <ContactFabForm
+      lang={s.lang}
+      enabled={th.lineFloat !== false}
+      value={readFab(th.contactFab)}
+      shop={{
+        lineUrl: c.lineUrl ?? '',
+        phone: c.phone ?? '',
+        whatsappUrl: c.whatsappUrl ?? '',
+        facebookUrl: c.facebookUrl ?? '',
+        instagramUrl: c.instagramUrl ?? '',
+        email: c.email ?? '',
+      }}
+    />
+  )
+}
+
 async function SiteTab({ s }: { s: Session }) {
   const [th, en, library] = await Promise.all([
     s.payload.findGlobal({ slug: 'site-settings', ...loc('th'), ...s.as }),
@@ -244,7 +268,6 @@ async function SiteTab({ s }: { s: Session }) {
         analyticsId: th.analyticsId ?? '',
         metaPixelId: th.metaPixelId ?? '',
         googleReviewsUrl: th.googleReviewsUrl ?? '',
-        lineFloat: th.lineFloat !== false,
         font: isSiteFont(th.font) ? th.font : DEFAULT_FONT,
       }}
     />

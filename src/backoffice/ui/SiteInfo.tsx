@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useTransition } from 'react'
 
 import { SITE_FONTS, SITE_FONT_KEYS } from '@/site/fonts'
@@ -8,6 +9,7 @@ import { saveSiteSettingsAction, type SiteSettingsInput } from '../actions/site'
 import type { MediaItem } from '../data'
 import { translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
+import { BO } from '../nav'
 import { LocTabs, PhotoField, Section, WebsiteHead, type Loc } from './fields'
 import { useLibrary } from './MediaPicker'
 import { useToast } from './Toast'
@@ -315,16 +317,15 @@ export function SiteInfoForm({
                 )}
               </small>
             </label>
-            <label className="chk">
-              <input
-                type="checkbox"
-                checked={v.lineFloat}
-                onChange={(e) => setV((o) => ({ ...o, lineFloat: e.target.checked }))}
-              />
-              <span>
-                {L('แสดงปุ่มแชท LINE ลอยบนมือถือ', 'Show the floating LINE chat button on phones')}
-              </span>
-            </label>
+            <p className="hint">
+              {L(
+                'ปุ่มติดต่อลอย (LINE, โทร ฯลฯ) ตั้งค่าได้ที่',
+                'Set up the floating contact button in',
+              )}{' '}
+              <Link href={`${BO}/website?tab=fab`}>
+                {L('ปุ่มติดต่อลอย', 'Floating contact button')}
+              </Link>
+            </p>
           </Section>
 
           <Section

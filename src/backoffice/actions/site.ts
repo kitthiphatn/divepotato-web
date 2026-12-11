@@ -6,6 +6,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { latLng } from '@/site/format'
+import { readFab, type FabSettings } from '@/site/contactFab'
 import { readMenu, type MenuEntry } from '@/site/menu'
 import { isSiteFont, type SiteFont } from '@/site/fonts'
 
@@ -50,7 +51,6 @@ export type SiteSettingsInput = {
   analyticsId: string
   metaPixelId: string
   googleReviewsUrl: string
-  lineFloat: boolean
 }
 
 const URL_KEYS = [
@@ -140,7 +140,6 @@ export async function saveSiteSettingsAction(v: SiteSettingsInput): Promise<Acti
         analyticsId: ga || null,
         metaPixelId: pixel || null,
         googleReviewsUrl: reviewsUrl || null,
-        lineFloat: v.lineFloat !== false,
       },
       ...s.as,
     })
@@ -459,6 +458,42 @@ export async function saveMenuAction(rows: MenuEntry[]): Promise<ActionResult> {
       ...s.as,
     })
     return done(L('บันทึกเมนูแล้ว', 'Menu saved'))
+  } catch (err) {
+    return { ok: false, message: errorMessage(err, L) }
+  }
+}
+
+// ---------- floating contact button ----------
+
+export async function saveContactFabAction(
+  enabled: boolean,
+  v: FabSettings,
+): Promise<ActionResult> {
+  const s = await actionUser(CONTENT)
+  if (!isSession(s)) return s
+  const { L } = s
+  const fab = readFab(v)
+  const bad = fab.channels.find(
+    (c) => c.on && c.kind === 'link' && (!/^https?:\/\//i.test(c.value) || !c.th),
+  )
+  if (bad) {
+    return {
+      ok: false,
+      message: L(
+        'ลิงก์อื่นต้องมีลิงก์ที่ขึ้นต้นด้วย https:// และชื่อปุ่มภาษาไทย',
+        'A custom link needs an https:// link and a Thai label',
+      ),
+    }
+  }
+  try {
+    await s.payload.updateGlobal({
+      slug: 'site-settings',
+      locale: 'th',
+      depth: 0,
+      data: { lineFloat: enabled, contactFab: fab },
+      ...s.as,
+    })
+    return done(L('บันทึกปุ่มติดต่อลอยแล้ว', 'Floating contact button saved'))
   } catch (err) {
     return { ok: false, message: errorMessage(err, L) }
   }
