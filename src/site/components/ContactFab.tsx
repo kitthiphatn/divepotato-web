@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import { MailIcon, PhoneIcon, SocialIcon } from '@/site/icons'
@@ -13,6 +14,8 @@ const SOCIAL: Partial<Record<ContactKind, string>> = {
   facebook: 'Facebook',
   instagram: 'Instagram',
 }
+
+const HIDE_ON = /^\/(th|en)\/(cart|checkout|pay)(\/|$)/
 
 function Icon({ kind }: { kind: ContactKind }) {
   if (kind === 'phone') return <PhoneIcon />
@@ -30,6 +33,7 @@ export function ContactFab({
   labels: { open: string; close: string }
 }) {
   const [open, setOpen] = useState(false)
+  const pathname = usePathname() ?? ''
 
   useEffect(() => {
     if (!open) return
@@ -38,7 +42,9 @@ export function ContactFab({
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  if (items.length === 0) return null
+  // Cart, checkout and payment pages end in buttons and form fields at the bottom of the screen;
+  // the button would cover them, and the shopper is already busy paying
+  if (items.length === 0 || HIDE_ON.test(pathname)) return null
 
   return (
     <div className={`cfab${open ? ' open' : ''}`}>
