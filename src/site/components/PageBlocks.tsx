@@ -169,7 +169,8 @@ export function PageBlocks({ locale, page, site }: { locale: Locale; page: Page;
             )
           }
           case 'cards': {
-            const items = b.items ?? []
+            // Cards left empty in the editor are skipped
+            const items = (b.items ?? []).filter((c) => c.title || c.text || mediaOf(c.image))
             if (!items.length) return null
             return (
               <section key={key} className={sec()}>

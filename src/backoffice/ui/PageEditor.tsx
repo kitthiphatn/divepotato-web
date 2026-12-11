@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition, type ReactNode } from 'react'
+import { useRef, useState, useTransition, type ReactNode } from 'react'
 
 import { isReservedPageSlug, PAGE_SEO_LIMITS, videoEmbed } from '@/lib/pageSlugs'
 
@@ -54,6 +54,9 @@ export function PageEditor({
   const [slugAuto, setSlugAuto] = useState(!value.id && !value.slug)
   const [folded, setFolded] = useState<string[]>([])
   const [drag, setDrag] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+  // The dragged block's index, read in the drop handler (state may not have re-rendered yet)
+  const dragRef = useRef<number | null>(null)
   const [dirty, setDirty] = useState(false)
   const media = useLibrary(library)
 
@@ -326,18 +329,22 @@ export function PageEditor({
                   <div
                     key={b.key}
                     id={`pb-${b.key}`}
-                    className={`pb${drag === i ? ' drag' : ''}`}
+                    className={`pb${drag === i ? ' drag' : ''}${
+                      over === i && drag !== null && drag !== i ? (drag < i ? ' dropb' : ' dropa') : ''
+                    }`}
                     onDragOver={(e) => {
-                      if (drag === null) return
+                      if (dragRef.current === null) return
                       e.preventDefault()
-                      if (drag !== i) {
-                        moveTo(drag, i)
-                        setDrag(i)
-                      }
+                      e.dataTransfer.dropEffect = 'move'
+                      if (over !== i) setOver(i)
                     }}
                     onDrop={(e) => {
                       e.preventDefault()
+                      const from = dragRef.current
+                      if (from !== null) moveTo(from, i)
+                      dragRef.current = null
                       setDrag(null)
+                      setOver(null)
                     }}
                   >
                     <div
@@ -346,9 +353,14 @@ export function PageEditor({
                       onDragStart={(e) => {
                         e.dataTransfer.effectAllowed = 'move'
                         e.dataTransfer.setData('text/plain', String(i))
+                        dragRef.current = i
                         setDrag(i)
                       }}
-                      onDragEnd={() => setDrag(null)}
+                      onDragEnd={() => {
+                        dragRef.current = null
+                        setDrag(null)
+                        setOver(null)
+                      }}
                     >
                       <span className="grip" aria-hidden="true">
                         ⋮⋮

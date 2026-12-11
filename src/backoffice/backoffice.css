@@ -6351,3 +6351,9 @@ textarea.inp.mono {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.pb.dropa {
+  box-shadow: 0 -3px 0 var(--y);
+}
+.pb.dropb {
+  box-shadow: 0 3px 0 var(--y);
+}
