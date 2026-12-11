@@ -4898,6 +4898,101 @@ textarea.inp {
   }
 }
 
+/* ---------- free pages built in the backoffice (src/site/components/PageBlocks.tsx) ---------- */
+.pgh .ttl {
+  max-width: 18ch;
+}
+.pgc {
+  text-align: center;
+}
+.pgtx {
+  font-size: 18px;
+  color: var(--mu);
+  white-space: pre-line;
+  margin-top: 12px;
+}
+.pgit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.pgit.r .pgim {
+  order: 2;
+}
+.pgim {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--gr);
+}
+.pggal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 36px;
+}
+.pgc + .pggal {
+  margin-top: 36px;
+}
+.w > .pggal:first-child {
+  margin-top: 0;
+}
+.pggi {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--gr);
+}
+.pggi img {
+  transition: transform 0.4s;
+}
+.pggi:hover img {
+  transform: scale(1.03);
+}
+.pgvid {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #000;
+}
+.pgvid iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pgcap {
+  text-align: center;
+  color: var(--mu);
+  font-size: 14px;
+  margin-top: 12px;
+}
+@media (max-width: 860px) {
+  .pgit {
+    grid-template-columns: 1fr;
+  }
+  .pgit.r .pgim {
+    order: 0;
+  }
+  .pggal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+.pgpvbar {
+  background: var(--y);
+  color: #111;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 16px;
+}
+
 /* Booking voucher and receipt (/pay/<code>/voucher, /pay/<code>/receipt): a white A4 sheet in
    every theme, printed on its own with the site chrome hidden */
 .bdoc-links {

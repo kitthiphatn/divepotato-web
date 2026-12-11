@@ -9,6 +9,7 @@ import type {
   Departure,
   Faq,
   Media,
+  Page,
   Post,
   Product,
   ProductVariant,
@@ -383,17 +384,67 @@ export const getProduct = cache(async (locale: Locale, slug: string) =>
   }),
 )
 
+// ---------- free pages (built in the backoffice) ----------
+
+export const getPage = cache(async (locale: Locale, slug: string) =>
+  safe(null as Page | null, async (payload) => {
+    const res = await payload.find({
+      collection: 'pages',
+      locale,
+      where: { and: [published, { slug: { equals: slug } }] },
+      limit: 1,
+      depth: 2,
+      ...publicRead,
+    })
+    return res.docs[0] ?? null
+  }),
+)
+
+// The current slug of a published page that used to live at `slug` (for redirects)
+export const pageMovedFrom = cache(async (slug: string) =>
+  safe(null as string | null, async (payload) => {
+    const res = await payload.find({
+      collection: 'pages',
+      where: { and: [published, { 'oldSlugs.slug': { equals: slug } }] },
+      limit: 1,
+      depth: 0,
+      select: { slug: true },
+      ...publicRead,
+    })
+    return res.docs[0]?.slug ?? null
+  }),
+)
+
+// Published pages the shop chose to show in the menu, in their menu order
+export const listNavPages = cache(async (locale: Locale) =>
+  safe([] as { slug: string; label: string }[], async (payload) => {
+    const res = await payload.find({
+      collection: 'pages',
+      locale,
+      where: { and: [published, { showInNav: { equals: true } }] },
+      sort: ['navOrder', 'title'],
+      limit: 20,
+      depth: 0,
+      select: { slug: true, title: true, navLabel: true },
+      ...publicRead,
+    })
+    return res.docs.flatMap((p) =>
+      p.slug ? [{ slug: p.slug, label: p.navLabel || p.title || p.slug }] : [],
+    )
+  }),
+)
+
 // ---------- sitemap ----------
 
 export const sitemapEntries = async () =>
   safe(
-    { trips: [], courses: [], posts: [], products: [], boats: [] } as Record<
-      'trips' | 'courses' | 'posts' | 'products' | 'boats',
+    { trips: [], courses: [], posts: [], products: [], boats: [], pages: [] } as Record<
+      'trips' | 'courses' | 'posts' | 'products' | 'boats' | 'pages',
       { slug: string; updatedAt: string }[]
     >,
     async (payload) => {
       const pick = { slug: true, updatedAt: true } as const
-      const [trips, courses, posts, products, boats] = await Promise.all([
+      const [trips, courses, posts, products, boats, pages] = await Promise.all([
         payload.find({
           collection: 'trips',
           where: published,
@@ -423,6 +474,19 @@ export const sitemapEntries = async () =>
           pagination: false,
           ...publicRead,
         }),
+        // Pages marked noindex stay out of the sitemap
+        payload.find({
+          collection: 'pages',
+          where: {
+            and: [
+              published,
+              { or: [{ noindex: { equals: false } }, { noindex: { exists: false } }] },
+            ],
+          },
+          select: pick,
+          pagination: false,
+          ...publicRead,
+        }),
       ])
       const rows = (docs: { slug?: string | null; updatedAt?: string | null }[]) =>
         docs.flatMap((d) => (d.slug ? [{ slug: d.slug, updatedAt: d.updatedAt ?? '' }] : []))
@@ -432,6 +496,7 @@ export const sitemapEntries = async () =>
         posts: rows(posts.docs),
         products: rows(products.docs),
         boats: rows(boats.docs),
+        pages: rows(pages.docs),
       }
     },
   )
