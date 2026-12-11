@@ -1862,6 +1862,29 @@ button {
 .phero h1.ttl {
   max-width: 18ch;
 }
+/* Phones held sideways (and other short screens): the 480px minimum pushed the title and
+   price below the fold, so only the photo and breadcrumb showed. Fit the hero to the screen
+   and keep the title inside it. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .phero.short {
+    height: 86svh;
+    min-height: 280px;
+  }
+  .phero .stx {
+    bottom: 20px;
+  }
+  .phero h1.ttl {
+    font-size: clamp(26px, 4.6vw, 40px);
+  }
+  .phero .stx .sub {
+    margin-top: 8px;
+    font-size: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
 .facts {
   display: grid;
   grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
