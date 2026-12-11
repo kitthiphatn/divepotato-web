@@ -85,7 +85,7 @@ export default async function LocaleLayout({
   const s = site?.settings
   const siteName = s?.siteName || 'Dive Potato Scuba Diving'
   const logo = mediaOf(s?.logo)?.url ?? '/site/logo.webp'
-  const items = navItems(locale, navPages)
+  const items = navItems(locale, navPages, s?.menu)
   const ow = featuredCourse(courses)
   const bookHref = ow ? `/${locale}/courses/${ow.slug}#schedule` : `/${locale}/courses`
   const phone = cleanContact(s?.contact?.phone)

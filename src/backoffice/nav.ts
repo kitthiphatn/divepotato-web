@@ -112,6 +112,7 @@ export const WEB_TABS = [
   'slides',
   'home',
   'pages',
+  'menu',
   'articles',
   'ann',
   'popup',
@@ -130,7 +131,7 @@ export type WebTab = (typeof WEB_TABS)[number]
 export type WebGroup = { key: string; th: string; en: string; tabs: readonly WebTab[] }
 export const WEB_GROUPS: readonly WebGroup[] = [
   { key: 'home', th: 'หน้าแรก', en: 'Home', tabs: ['slides', 'home'] },
-  { key: 'pages', th: 'หน้าเว็บ', en: 'Pages', tabs: ['pages'] },
+  { key: 'pages', th: 'หน้าเว็บ', en: 'Pages', tabs: ['pages', 'menu'] },
   { key: 'content', th: 'เนื้อหา', en: 'Content', tabs: ['articles', 'about', 'faq', 'reviews'] },
   { key: 'notices', th: 'ประกาศบนเว็บ', en: 'Site notices', tabs: ['ann', 'popup', 'cookie'] },
   { key: 'policies', th: 'นโยบาย', en: 'Policies', tabs: ['policies'] },
