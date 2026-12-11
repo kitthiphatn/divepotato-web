@@ -6,6 +6,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { latLng } from '@/site/format'
+import { readMenu, type MenuEntry } from '@/site/menu'
 import { isSiteFont, type SiteFont } from '@/site/fonts'
 
 import { blocksToLexical, type Block } from '../blocks'
@@ -434,6 +435,30 @@ export async function saveCookieAction(v: CookieInput): Promise<ActionResult> {
       ...s.as,
     })
     return done(L('บันทึกแบนเนอร์คุกกี้แล้ว', 'Cookie banner saved'))
+  } catch (err) {
+    return { ok: false, message: errorMessage(err, L) }
+  }
+}
+
+// ---------- top menu ----------
+
+export async function saveMenuAction(rows: MenuEntry[]): Promise<ActionResult> {
+  const s = await actionUser(CONTENT)
+  if (!isSession(s)) return s
+  const { L } = s
+  const menu = readMenu(rows)
+  if (!menu.some((r) => !r.hidden)) {
+    return { ok: false, message: L('ต้องแสดงอย่างน้อย 1 เมนู', 'Show at least one menu item') }
+  }
+  try {
+    await s.payload.updateGlobal({
+      slug: 'site-settings',
+      locale: 'th',
+      depth: 0,
+      data: { menu },
+      ...s.as,
+    })
+    return done(L('บันทึกเมนูแล้ว', 'Menu saved'))
   } catch (err) {
     return { ok: false, message: errorMessage(err, L) }
   }

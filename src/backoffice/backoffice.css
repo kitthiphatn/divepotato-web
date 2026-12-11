@@ -6418,3 +6418,90 @@ textarea.inp.mono {
 .pb.dropb {
   box-shadow: 0 3px 0 var(--y);
 }
+
+/* ---------- Website › Top menu ---------- */
+.mnupv {
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.mnupv .site {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 6px 14px;
+  font-size: 12px;
+  color: var(--mu);
+  border-bottom: 1px solid var(--ln);
+}
+.mnupv .seg button {
+  padding: 2px 10px;
+  font-size: 12px;
+}
+.mnupv nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 14px 16px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+.mnul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mnur {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 0;
+}
+.mnur .grip {
+  color: var(--mu2);
+  letter-spacing: -3px;
+  font-size: 14px;
+  padding: 10px 6px 10px 12px;
+  cursor: grab;
+  user-select: none;
+}
+.mnuw {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.mnuw b small {
+  font-weight: 400;
+}
+.mnun {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.mnur.off .mnuw {
+  opacity: 0.45;
+}
+.mnur .ibtn[aria-pressed='false'] {
+  color: var(--mu2);
+  position: relative;
+}
+.mnur .ibtn[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-40deg);
+}
+@media (max-width: 640px) {
+  .mnun {
+    grid-template-columns: 1fr;
+  }
+}

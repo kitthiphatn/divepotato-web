@@ -11,6 +11,7 @@ import * as migration_20261129_072513_site_font from './20261129_072513_site_fon
 import * as migration_20261129_140646_growth_features from './20261129_140646_growth_features';
 import * as migration_20261211_093340_boats from './20261211_093340_boats';
 import * as migration_20261211_184651_pages from './20261211_184651_pages';
+import * as migration_20261211_194158_top_menu from './20261211_194158_top_menu';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261211_184651_pages.up,
     down: migration_20261211_184651_pages.down,
-    name: '20261211_184651_pages'
+    name: '20261211_184651_pages',
+  },
+  {
+    up: migration_20261211_194158_top_menu.up,
+    down: migration_20261211_194158_top_menu.down,
+    name: '20261211_194158_top_menu'
   },
 ];

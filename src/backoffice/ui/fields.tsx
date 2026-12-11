@@ -149,6 +149,7 @@ const WEB_TAB_LABEL: Record<WebTab, [string, string, string]> = {
   slides: ['สไลด์หน้าแรก', 'Home slides', 'image'],
   home: ['หน้าแรก', 'Home page', 'globe'],
   pages: ['หน้าที่สร้างเอง', 'Custom pages', 'file'],
+  menu: ['เมนูด้านบน', 'Top menu', 'list'],
   articles: ['News', 'News', 'edit'],
   ann: ['แถบประกาศ', 'Announcement', 'mega'],
   popup: ['ป๊อปอัป', 'Popup', 'sparkle'],

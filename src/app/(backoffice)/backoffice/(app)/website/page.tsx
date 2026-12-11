@@ -18,9 +18,12 @@ import { HomeSectionsForm } from '@/backoffice/ui/HomeSections'
 import { SiteInfoForm } from '@/backoffice/ui/SiteInfo'
 import { WebsiteFrame } from '@/backoffice/ui/fields'
 import { PagesList, type PageRow } from '@/backoffice/ui/PagesList'
+import { MenuEditor, type MenuItem } from '@/backoffice/ui/MenuEditor'
 import { FAQ_CATS, SERVICE_ICON_KEYS } from '@/backoffice/website'
 import { WebsiteEditor, type ArticleRow } from '@/backoffice/ui/Website'
 import { DEFAULT_FONT, isSiteFont } from '@/site/fonts'
+import { getDict } from '@/site/i18n'
+import { MENU_PAGES, orderMenu, pageKey, readMenu } from '@/site/menu'
 
 export const metadata: Metadata = { title: 'หน้าเว็บไซต์ · Website' }
 
@@ -46,6 +49,8 @@ function TabScreen({ s, tab }: { s: Session; tab: WebTab }) {
   switch (tab) {
     case 'pages':
       return <PagesTab s={s} />
+    case 'menu':
+      return <MenuTab s={s} />
     case 'site':
       return <SiteTab s={s} />
     case 'home':
@@ -147,6 +152,57 @@ async function PagesTab({ s }: { s: Session }) {
     updated: p.updatedAt ? ymd(p.updatedAt) : '',
   }))
   return <PagesList lang={s.lang} pages={pages} />
+}
+
+// Top menu: the site's pages plus published custom pages ticked "show in menu", in the saved order
+async function MenuTab({ s }: { s: Session }) {
+  const pageOpts = {
+    collection: 'pages' as const,
+    where: { showInNav: { equals: true }, _status: { equals: 'published' } },
+    sort: ['navOrder', 'title'],
+    pagination: false as const,
+    depth: 0,
+    ...s.as,
+  }
+  const [settings, pagesTh, pagesEn] = await Promise.all([
+    s.payload.findGlobal({ slug: 'site-settings', ...loc('th'), ...s.as }),
+    s.payload.find({ ...pageOpts, ...loc('th') }),
+    s.payload.find({ ...pageOpts, ...loc('en') }),
+  ])
+  const th = getDict('th').nav
+  const en = getDict('en').nav
+  const enById = new Map(pagesEn.docs.map((p) => [p.id, p]))
+  const site: MenuItem[] = MENU_PAGES.map((k) => ({
+    key: k,
+    kind: 'site',
+    name: { th: th[k], en: en[k] },
+    path: k === 'home' ? '/' : `/${k}`,
+  }))
+  const pages: MenuItem[] = pagesTh.docs.flatMap((p) => {
+    if (!p.slug) return []
+    const e = enById.get(p.id)
+    return [
+      {
+        key: pageKey(p.id),
+        kind: 'page',
+        name: {
+          th: p.navLabel || p.title || p.slug,
+          en: e?.navLabel || e?.title || p.navLabel || p.title || p.slug,
+        },
+        path: `/${p.slug}`,
+      },
+    ]
+  })
+  const saved = readMenu(settings.menu)
+  const items = orderMenu([...site.slice(0, -1), ...pages, site[site.length - 1]], saved)
+  const byKey = new Map(saved.map((r) => [r.key, r]))
+  return (
+    <MenuEditor
+      lang={s.lang}
+      items={items}
+      rows={items.map((it) => byKey.get(it.key) ?? { key: it.key, hidden: false, th: '', en: '' })}
+    />
+  )
 }
 
 async function SiteTab({ s }: { s: Session }) {

@@ -417,7 +417,7 @@ export const pageMovedFrom = cache(async (slug: string) =>
 
 // Published pages the shop chose to show in the menu, in their menu order
 export const listNavPages = cache(async (locale: Locale) =>
-  safe([] as { slug: string; label: string }[], async (payload) => {
+  safe([] as { id: number; slug: string; label: string }[], async (payload) => {
     const res = await payload.find({
       collection: 'pages',
       locale,
@@ -429,7 +429,7 @@ export const listNavPages = cache(async (locale: Locale) =>
       ...publicRead,
     })
     return res.docs.flatMap((p) =>
-      p.slug ? [{ slug: p.slug, label: p.navLabel || p.title || p.slug }] : [],
+      p.slug ? [{ id: p.id, slug: p.slug, label: p.navLabel || p.title || p.slug }] : [],
     )
   }),
 )

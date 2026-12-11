@@ -132,6 +132,14 @@ export const SiteSettings: GlobalConfig = {
       defaultValue: true,
     },
     {
+      // Top menu order, hidden items and TH/EN names, edited in the backoffice (Website › Top
+      // menu). Rows: { key, hidden, th, en }; see src/site/menu.ts
+      name: 'menu',
+      label: { th: 'เมนูด้านบน', en: 'Top menu' },
+      type: 'json',
+      admin: { hidden: true },
+    },
+    {
       name: 'analyticsId',
       label: { th: 'รหัส Google Analytics', en: 'Google Analytics ID' },
       type: 'text',
