@@ -4452,6 +4452,10 @@ textarea.inp {
   body.has-mbar .lfloat {
     bottom: calc(86px + env(safe-area-inset-bottom));
   }
+  /* The open mobile menu has its own contact rows; don't cover them */
+  body.menu-open .lfloat {
+    display: none;
+  }
 }
 
 /* ---------- footer payment list, policy pages, guest form ---------- */
