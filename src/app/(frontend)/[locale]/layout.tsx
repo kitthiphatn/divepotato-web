@@ -9,6 +9,7 @@ import { getSite, listCourses, listNavPages, mediaOf } from '@/lib/content'
 import { fontStack } from '@/site/fonts'
 import { Analytics } from '@/site/components/Analytics'
 import { ContactFab, type ContactItem } from '@/site/components/ContactFab'
+import { THEME_SCRIPT } from '@/site/theme'
 import { MetaPixel } from '@/site/components/MetaPixel'
 import { AnnouncementBar } from '@/site/components/AnnouncementBar'
 import { CookieConsent } from '@/site/components/CookieConsent'
@@ -126,7 +127,15 @@ export default async function LocaleLayout({
   })
 
   return (
-    <html lang={locale} style={{ ['--f' as string]: fontStack(s?.font) }}>
+    <html
+      lang={locale}
+      style={{ ['--f' as string]: fontStack(s?.font) }}
+      // THEME_SCRIPT sets data-theme before React loads
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <a className="skip" href="#main">
           {t.nav.skip}
