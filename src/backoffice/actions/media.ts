@@ -253,7 +253,9 @@ export async function deleteMediaAction(id: number): Promise<ActionResult> {
 // The icon of a website (its favicon), saved to Media for a custom link on the floating contact
 // button. Fails with a message when the site has no usable icon; the button then keeps the
 // plain link icon.
-export async function fetchLinkIconAction(link: string): Promise<UploadResult> {
+export async function fetchLinkIconAction(
+  link: string,
+): Promise<UploadResult & { fill?: boolean }> {
   const s = await actionUser('website')
   if (!isSession(s)) return s
   const { L } = s
@@ -306,6 +308,7 @@ export async function fetchLinkIconAction(link: string): Promise<UploadResult> {
       ok: true,
       id: doc.id,
       message: L('ดึงไอคอนจากเว็บแล้ว', 'Icon fetched from the site'),
+      fill: true,
       item: { id: doc.id, url: mediaUrl(doc) ?? '', alt, filename: doc.filename ?? '' },
     }
   } catch (err) {

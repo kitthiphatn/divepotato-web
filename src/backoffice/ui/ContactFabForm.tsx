@@ -116,7 +116,7 @@ export function ContactFabForm({
       setCh((xs) =>
         xs.map((x) =>
           x.kind === 'link' && x.value.trim() === url
-            ? { ...x, icon: { id: item.id, url: item.url } }
+            ? { ...x, icon: { id: item.id, url: item.url, fill: true } }
             : x,
         ),
       )
@@ -250,7 +250,7 @@ export function ContactFabForm({
                     </span>
                     <div className="mnuw">
                       <div className="fabh">
-                        <FabBadge kind={c.kind} src={c.icon?.url} />
+                        <FabBadge kind={c.kind} src={c.icon?.url} fill={c.icon?.fill} />
                         <b>{L(...KIND_NAME[c.kind])}</b>
                         <label className="switch sm">
                           <input
@@ -281,7 +281,6 @@ export function ContactFabForm({
                       />
                       {c.kind === 'link' && (
                         <div className="fabicon">
-                          <span>{L('ไอคอน', 'Icon')}:</span>
                           <button
                             type="button"
                             className="btn o sm"
@@ -295,16 +294,17 @@ export function ContactFabForm({
                           </button>
                           <button type="button" className="btn o sm" onClick={() => setPicking(i)}>
                             <Icon name="image" />
-                            {L('เลือก/อัปโหลดเอง', 'Pick or upload')}
+                            {L('อัปโหลดเอง', 'Upload')}
                           </button>
                           {c.icon && (
                             <button
                               type="button"
-                              className="btn t sm"
+                              className="ibtn"
+                              title={L('ใช้ไอคอนลิงก์ปกติ', 'Use the plain link icon')}
+                              aria-label={L('ใช้ไอคอนลิงก์ปกติ', 'Use the plain link icon')}
                               onClick={() => patch(i, { icon: null })}
                             >
                               <Icon name="x" />
-                              {L('ใช้ไอคอนลิงก์ปกติ', 'Use the plain link icon')}
                             </button>
                           )}
                         </div>
@@ -401,7 +401,7 @@ export function ContactFabForm({
                 {live.map((c, i) => (
                   <li key={`${c.kind}${i}`}>
                     <span className="cfab-label">{fabLabel(c, pv)}</span>
-                    <FabBadge kind={c.kind} src={c.icon?.url} />
+                    <FabBadge kind={c.kind} src={c.icon?.url} fill={c.icon?.fill} />
                   </li>
                 ))}
                 <li>

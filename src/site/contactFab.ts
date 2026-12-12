@@ -16,7 +16,9 @@ export type FabKind = (typeof FAB_KINDS)[number]
 
 // A custom link's own icon: a photo in Media, fetched from the link's website (its favicon) or
 // picked by the shop. The URL is kept too so the site needs no extra lookup.
-export type FabIconRef = { id: number; url: string }
+// `fill`: a fetched icon, already laid out for the round button (own background, padding);
+// an uploaded picture is shown smaller on white.
+export type FabIconRef = { id: number; url: string; fill?: boolean }
 
 // One channel. `value` is the link, number or address; empty = take it from Shop info.
 // Empty labels use the default label of the channel. `icon` is only used by custom links.
@@ -76,7 +78,7 @@ function readIcon(v: unknown): FabIconRef | null {
   if (!Number.isInteger(id) || id <= 0) return null
   // Media URLs are site paths (or https when Media lives on a CDN)
   if (!/^(\/(?!\/)|https:\/\/)\S{1,500}$/.test(url)) return null
-  return { id, url }
+  return o.fill === true ? { id, url, fill: true } : { id, url }
 }
 
 // Cleans whatever is stored (or sent from the browser). Custom links may repeat; other

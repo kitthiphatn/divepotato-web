@@ -9,7 +9,13 @@ import type { FabKind } from '@/site/contactFab'
 
 export type ContactKind = FabKind
 // `icon`: a custom link's own icon (its website's favicon or one the shop uploaded)
-export type ContactItem = { kind: ContactKind; href: string; label: string; icon?: string }
+export type ContactItem = {
+  kind: ContactKind
+  href: string
+  label: string
+  icon?: string
+  iconFill?: boolean
+}
 
 const SOCIAL: Partial<Record<ContactKind, string>> = {
   line: 'LINE',
@@ -22,11 +28,19 @@ const HIDE_ON = /^\/(th|en)\/(cart|checkout|pay)(\/|$)/
 
 // The round icon of a channel. A custom link with its own icon shows that picture on white; if
 // the picture fails to load it falls back to the plain link icon.
-export function FabBadge({ kind, src }: { kind: ContactKind; src?: string | null }) {
+export function FabBadge({
+  kind,
+  src,
+  fill,
+}: {
+  kind: ContactKind
+  src?: string | null
+  fill?: boolean
+}) {
   const [broken, setBroken] = useState<string | null>(null)
   const pic = kind === 'link' && src && broken !== src ? src : null
   return (
-    <span className={`cfab-ico ${kind}${pic ? ' pic' : ''}`}>
+    <span className={`cfab-ico ${kind}${pic ? ' pic' : ''}${pic && fill ? ' fill' : ''}`}>
       {pic ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={pic} alt="" loading="lazy" onError={() => setBroken(pic)} />
@@ -106,7 +120,7 @@ export function ContactFab({
               onClick={() => setOpen(false)}
             >
               <span className="cfab-label">{it.label}</span>
-              <FabBadge kind={it.kind} src={it.icon} />
+              <FabBadge kind={it.kind} src={it.icon} fill={it.iconFill} />
             </a>
           </li>
         ))}
