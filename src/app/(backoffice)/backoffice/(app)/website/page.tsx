@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import type { SlideInput } from '@/backoffice/actions/website'
 import { mediaLibrary, mediaUrl, relId } from '@/backoffice/data'
 import { ymd } from '@/backoffice/format'
-import { WEB_TABS, type WebTab } from '@/backoffice/nav'
+import { BO, WEB_TABS, type WebTab } from '@/backoffice/nav'
 import { requireUser, type Session } from '@/backoffice/server'
 import { lexicalToBlocks, newBlock } from '@/backoffice/blocks'
 import { AboutEditor } from '@/backoffice/ui/AboutEditor'
@@ -17,7 +17,7 @@ import { DEFAULT_POLICY } from '@/site/policies'
 import { HomeSectionsForm } from '@/backoffice/ui/HomeSections'
 import { SiteInfoForm } from '@/backoffice/ui/SiteInfo'
 import { WebsiteFrame } from '@/backoffice/ui/fields'
-import { PagesList, type PageRow } from '@/backoffice/ui/PagesList'
+import { PagesList, type BuiltinRow, type PageRow } from '@/backoffice/ui/PagesList'
 import { MenuEditor, type MenuItem } from '@/backoffice/ui/MenuEditor'
 import { ContactFabForm } from '@/backoffice/ui/ContactFabForm'
 import { FAQ_CATS, SERVICE_ICON_KEYS } from '@/backoffice/website'
@@ -135,7 +135,63 @@ async function SlidesTab({ s, tab }: { s: Session; tab: 'slides' | 'articles' | 
   )
 }
 
+// Where each page the site always has is edited (they show data from the booking system, so they
+// have their own screens rather than blocks)
+const BUILTIN_EDIT: Record<(typeof MENU_PAGES)[number], { href: string; th: string; en: string }> =
+  {
+    home: {
+      href: `${BO}/website?tab=slides`,
+      th: 'สไลด์หน้าแรก',
+      en: 'Home slides',
+    },
+    courses: { href: `${BO}/trips`, th: 'ทริปและคอร์ส', en: 'Trips & courses' },
+    trips: { href: `${BO}/trips`, th: 'ทริปและคอร์ส', en: 'Trips & courses' },
+    boats: { href: `${BO}/trips/boats`, th: 'เรือและรีสอร์ต', en: 'Boats & resorts' },
+    equipment: { href: `${BO}/shop`, th: 'ร้านค้า', en: 'Shop' },
+    about: { href: `${BO}/website?tab=about`, th: 'เกี่ยวกับเรา', en: 'About page' },
+    articles: { href: `${BO}/website?tab=articles`, th: 'บทความ News', en: 'News articles' },
+    contact: {
+      href: `${BO}/website?tab=site`,
+      th: 'ข้อมูลร้าน',
+      en: 'Shop info',
+    },
+  }
+
 async function PagesTab({ s }: { s: Session }) {
+  const site = await s.payload.findGlobal({ slug: 'site-settings', ...loc('th'), ...s.as })
+  const saved = new Map(readMenu(site.menu).map((e) => [e.key, e]))
+  const names = getDict(s.lang).nav
+  const PATHS: Record<(typeof MENU_PAGES)[number], string> = {
+    home: '/',
+    courses: '/courses',
+    trips: '/trips',
+    boats: '/boats',
+    equipment: '/equipment',
+    about: '/about',
+    articles: '/articles',
+    contact: '/contact',
+  }
+  const builtins: BuiltinRow[] = [
+    ...MENU_PAGES.map((k) => {
+      const e = saved.get(k)
+      return {
+        key: k as string,
+        title: e?.[s.lang] || names[k],
+        path: PATHS[k],
+        inMenu: !e?.hidden,
+        edit: BUILTIN_EDIT[k].href,
+        editLabel: s.lang === 'en' ? BUILTIN_EDIT[k].en : BUILTIN_EDIT[k].th,
+      }
+    }),
+    {
+      key: 'policy',
+      title: s.lang === 'en' ? 'Policies' : 'นโยบาย',
+      path: '/policy/…',
+      inMenu: false,
+      edit: `${BO}/website?tab=policies`,
+      editLabel: s.lang === 'en' ? 'Policies' : 'หน้านโยบาย',
+    },
+  ]
   const res = await s.payload.find({
     collection: 'pages',
     draft: true,
@@ -155,7 +211,7 @@ async function PagesTab({ s }: { s: Session }) {
     blocks: p.layout?.length ?? 0,
     updated: p.updatedAt ? ymd(p.updatedAt) : '',
   }))
-  return <PagesList lang={s.lang} pages={pages} />
+  return <PagesList lang={s.lang} pages={pages} builtins={builtins} />
 }
 
 // Top menu: the site's pages plus published custom pages ticked "show in menu", in the saved order

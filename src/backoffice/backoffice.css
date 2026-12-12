@@ -6528,6 +6528,22 @@ textarea.inp.mono {
   align-items: center;
   gap: 10px;
 }
+/* Website › All pages: group headings */
+.pgh {
+  font-size: 15px;
+  margin: 22px 0 10px;
+}
+.pgh:first-of-type {
+  margin-top: 4px;
+}
+.row .show-m {
+  display: none;
+}
+@media (max-width: 760px) {
+  .row .show-m {
+    display: inline;
+  }
+}
 .fabh b {
   flex: 1;
 }
