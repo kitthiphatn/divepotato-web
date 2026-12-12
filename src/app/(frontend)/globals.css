@@ -4619,6 +4619,15 @@ body.menu-open .cfab {
 .cfab-ico.link {
   background: #111;
 }
+.cfab-ico.pic {
+  background: #fff;
+  overflow: hidden;
+}
+.cfab-ico.pic img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
 @keyframes cfab-in {
   from {
     opacity: 0;

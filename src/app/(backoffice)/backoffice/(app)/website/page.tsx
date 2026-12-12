@@ -210,11 +210,15 @@ async function MenuTab({ s }: { s: Session }) {
 }
 
 async function FabTab({ s }: { s: Session }) {
-  const th = await s.payload.findGlobal({ slug: 'site-settings', ...loc('th'), ...s.as })
+  const [th, library] = await Promise.all([
+    s.payload.findGlobal({ slug: 'site-settings', ...loc('th'), ...s.as }),
+    mediaLibrary(s),
+  ])
   const c = th.contact ?? {}
   return (
     <ContactFabForm
       lang={s.lang}
+      library={library}
       enabled={th.lineFloat !== false}
       value={readFab(th.contactFab)}
       shop={{

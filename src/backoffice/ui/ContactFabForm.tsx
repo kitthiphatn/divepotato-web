@@ -12,13 +12,16 @@ import {
   type FabKind,
   type FabSettings,
 } from '@/site/contactFab'
-import { FabIcon } from '@/site/components/ContactFab'
+import { FabBadge } from '@/site/components/ContactFab'
 
+import { fetchLinkIconAction } from '../actions/media'
 import { saveContactFabAction } from '../actions/site'
+import type { MediaItem } from '../data'
 import { translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
 import { BO } from '../nav'
 import { WebsiteHead } from './fields'
+import { MediaPicker, useLibrary } from './MediaPicker'
 import { useToast } from './Toast'
 
 const KIND_NAME: Record<FabKind, [string, string]> = {
@@ -53,11 +56,13 @@ export function ContactFabForm({
   enabled: initialEnabled,
   value,
   shop: rawShop,
+  library,
 }: {
   lang: Lang
   enabled: boolean
   value: FabSettings
   shop: Record<string, string>
+  library: MediaItem[]
 }) {
   const L = translator(lang)
   const toast = useToast()
@@ -68,6 +73,12 @@ export function ContactFabForm({
   const [drag, setDrag] = useState<number | null>(null)
   const [over, setOver] = useState<number | null>(null)
   const dragRef = useRef<number | null>(null)
+  const media = useLibrary(library)
+  // Row whose icon picker is open, and rows fetching their icon (keyed by the link fetched)
+  const [picking, setPicking] = useState<number | null>(null)
+  const [fetching, setFetching] = useState<Record<string, boolean>>({})
+  // Links already tried automatically, so leaving the field again doesn't retry a site that failed
+  const tried = useRef(new Set<string>())
   const shop = Object.fromEntries(Object.entries(rawShop).map(([k, x]) => [k, clean(x)]))
 
   const setCh = (fn: (xs: FabChannel[]) => FabChannel[]) =>
@@ -83,8 +94,35 @@ export function ContactFabForm({
       return next
     })
   const addLink = () =>
-    setCh((xs) => [...xs, { kind: 'link', on: true, value: '', th: '', en: '' }])
+    setCh((xs) => [...xs, { kind: 'link', on: true, value: '', th: '', en: '', icon: null }])
   const remove = (i: number) => setCh((xs) => xs.filter((_, k) => k !== i))
+
+  // Fetch the favicon of a custom link and set it on the row that still has that link.
+  // `auto`: after leaving the link field; stays quiet when the site has no icon.
+  const fetchIcon = async (link: string, auto: boolean) => {
+    const url = link.trim()
+    if (!/^https?:\/\/\S+$/i.test(url)) {
+      if (!auto)
+        toast(L('ใส่ลิงก์ที่ขึ้นต้นด้วย https:// ก่อน', 'Enter an https:// link first'), false)
+      return
+    }
+    tried.current.add(url)
+    setFetching((f) => ({ ...f, [url]: true }))
+    const r = await fetchLinkIconAction(url)
+    setFetching((f) => ({ ...f, [url]: false }))
+    if (r.ok && r.item) {
+      const item = r.item
+      media.add(item)
+      setCh((xs) =>
+        xs.map((x) =>
+          x.kind === 'link' && x.value.trim() === url
+            ? { ...x, icon: { id: item.id, url: item.url } }
+            : x,
+        ),
+      )
+    }
+    if (!auto || r.ok) toast(r.message, r.ok)
+  }
 
   const save = () =>
     start(async () => {
@@ -212,9 +250,7 @@ export function ContactFabForm({
                     </span>
                     <div className="mnuw">
                       <div className="fabh">
-                        <span className={`cfab-ico ${c.kind}`}>
-                          <FabIcon kind={c.kind} />
-                        </span>
+                        <FabBadge kind={c.kind} src={c.icon?.url} />
                         <b>{L(...KIND_NAME[c.kind])}</b>
                         <label className="switch sm">
                           <input
@@ -237,7 +273,42 @@ export function ContactFabForm({
                         spellCheck={false}
                         value={c.value}
                         onChange={(e) => patch(i, { value: e.target.value })}
+                        onBlur={(e) => {
+                          const url = e.target.value.trim()
+                          if (c.kind === 'link' && !c.icon && url && !tried.current.has(url))
+                            void fetchIcon(url, true)
+                        }}
                       />
+                      {c.kind === 'link' && (
+                        <div className="fabicon">
+                          <span>{L('ไอคอน', 'Icon')}:</span>
+                          <button
+                            type="button"
+                            className="btn o sm"
+                            disabled={!!fetching[c.value.trim()]}
+                            onClick={() => void fetchIcon(c.value, false)}
+                          >
+                            <Icon name="download" />
+                            {fetching[c.value.trim()]
+                              ? L('กำลังดึง…', 'Fetching…')
+                              : L('ดึงจากเว็บ', 'Fetch from site')}
+                          </button>
+                          <button type="button" className="btn o sm" onClick={() => setPicking(i)}>
+                            <Icon name="image" />
+                            {L('เลือก/อัปโหลดเอง', 'Pick or upload')}
+                          </button>
+                          {c.icon && (
+                            <button
+                              type="button"
+                              className="btn t sm"
+                              onClick={() => patch(i, { icon: null })}
+                            >
+                              <Icon name="x" />
+                              {L('ใช้ไอคอนลิงก์ปกติ', 'Use the plain link icon')}
+                            </button>
+                          )}
+                        </div>
+                      )}
                       <div className="mnun">
                         <input
                           className="inp"
@@ -330,9 +401,7 @@ export function ContactFabForm({
                 {live.map((c, i) => (
                   <li key={`${c.kind}${i}`}>
                     <span className="cfab-label">{fabLabel(c, pv)}</span>
-                    <span className={`cfab-ico ${c.kind}`}>
-                      <FabIcon kind={c.kind} />
-                    </span>
+                    <FabBadge kind={c.kind} src={c.icon?.url} />
                   </li>
                 ))}
                 <li>
@@ -351,6 +420,25 @@ export function ContactFabForm({
           </div>
         </aside>
       </div>
+      {picking !== null && v.channels[picking] && (
+        <MediaPicker
+          lang={lang}
+          library={media.lib}
+          onUploaded={media.add}
+          selected={v.channels[picking].icon ? [v.channels[picking].icon!.id] : []}
+          onChange={(ids) => {
+            const m = ids[0] ? media.byId.get(ids[0]) : undefined
+            patch(picking, { icon: m ? { id: m.id, url: m.url } : null })
+          }}
+          onClose={() => setPicking(null)}
+          title={L('ไอคอนของลิงก์', 'Link icon')}
+          hint={L(
+            'รูปสี่เหลี่ยมจัตุรัส พื้นใสหรือพื้นขาว จะแสดงในวงกลมสีขาว',
+            'A square picture, transparent or white background. It shows in a white circle',
+          )}
+          size="128 × 128"
+        />
+      )}
     </>
   )
 }

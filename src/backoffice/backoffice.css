@@ -6582,6 +6582,27 @@ textarea.inp.mono {
 .cfab-ico.link {
   background: #111;
 }
+.cfab-ico.pic {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  overflow: hidden;
+}
+.cfab-ico.pic img {
+  width: 64%;
+  height: 64%;
+  object-fit: contain;
+}
+.fabicon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fabicon > span {
+  font-size: 12.5px;
+  color: #6b6b6b;
+  margin-right: 2px;
+}
 .fabwarn {
   color: var(--red);
 }
