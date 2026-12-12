@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Locale } from '@/i18n/config'
+import { ThemeToggle } from './ThemeToggle'
 import { CartDrawer } from './CartDrawer'
 import { CartToast } from './CartToast'
 import { cartCount, onCartAdded, openCartDrawer, useCart } from '@/site/cart'
@@ -148,6 +149,7 @@ export function Header({ locale, siteName, logo, items, bookHref, phone, labels 
             <div className="lang" role="group" aria-label={labels.language}>
               {langLinks}
             </div>
+            <ThemeToggle locale={locale} />
             <Link
               key={`cart-${bump}`}
               className={`cartb${bump ? ' bump' : ''}`}
