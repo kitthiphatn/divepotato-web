@@ -14,9 +14,20 @@ export const FAB_KINDS = [
 ] as const
 export type FabKind = (typeof FAB_KINDS)[number]
 
+// A custom link's own icon: a photo in Media, fetched from the link's website (its favicon) or
+// picked by the shop. The URL is kept too so the site needs no extra lookup.
+export type FabIconRef = { id: number; url: string }
+
 // One channel. `value` is the link, number or address; empty = take it from Shop info.
-// Empty labels use the default label of the channel.
-export type FabChannel = { kind: FabKind; on: boolean; value: string; th: string; en: string }
+// Empty labels use the default label of the channel. `icon` is only used by custom links.
+export type FabChannel = {
+  kind: FabKind
+  on: boolean
+  value: string
+  th: string
+  en: string
+  icon: FabIconRef | null
+}
 export type FabSettings = { mobile: boolean; desktop: boolean; channels: FabChannel[] }
 
 // The labels a channel gets when the shop leaves its own empty
@@ -53,8 +64,20 @@ export const defaultFab = (): FabSettings => ({
     value: '',
     th: '',
     en: '',
+    icon: null,
   })),
 })
+
+function readIcon(v: unknown): FabIconRef | null {
+  if (!v || typeof v !== 'object') return null
+  const o = v as Record<string, unknown>
+  const id = Number(o.id)
+  const url = typeof o.url === 'string' ? o.url.trim() : ''
+  if (!Number.isInteger(id) || id <= 0) return null
+  // Media URLs are site paths (or https when Media lives on a CDN)
+  if (!/^(\/(?!\/)|https:\/\/)\S{1,500}$/.test(url)) return null
+  return { id, url }
+}
 
 // Cleans whatever is stored (or sent from the browser). Custom links may repeat; other
 // channels appear once. Missing channels are added at the end, switched off.
@@ -75,12 +98,13 @@ export function readFab(raw: unknown): FabSettings {
       value: txt(c.value, 300),
       th: txt(c.th, 40),
       en: txt(c.en, 40),
+      icon: c.kind === 'link' ? readIcon(c.icon) : null,
     })
     if (channels.length >= 20) break
   }
   for (const kind of FAB_KINDS) {
     if (kind !== 'link' && !seen.has(kind))
-      channels.push({ kind, on: false, value: '', th: '', en: '' })
+      channels.push({ kind, on: false, value: '', th: '', en: '', icon: null })
   }
   return { mobile: o.mobile !== false, desktop: o.desktop === true, channels }
 }

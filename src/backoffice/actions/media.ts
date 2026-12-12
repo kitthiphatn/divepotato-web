@@ -4,6 +4,9 @@
 // signed-in user, so the Media collection's own config (storage folder, MEDIA_DIR, sharp) applies.
 import type { MediaItem } from '../data'
 import { mediaUrl } from '../data'
+import { readFab } from '@/site/contactFab'
+
+import { fetchSiteIcon, IconError } from '../favicon'
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, UPLOAD_EXTS, UPLOAD_TYPES } from '../uploads'
 import { actionUser, deleteDenied, errorMessage, isSession, type ActionResult } from '../server'
 
@@ -222,6 +225,11 @@ export async function mediaUsageAction(id: number): Promise<UsageResult> {
       )
     )
       uses.push({ where: L('ป๊อปอัป', 'Popup'), href: web('popup') })
+    if (readFab(site.contactFab).channels.some((c) => c.icon?.id === id))
+      uses.push({
+        where: L('ไอคอนในปุ่มติดต่อลอย', 'Floating contact button icon'),
+        href: web('fab'),
+      })
     return { ok: true, message: '', uses }
   } catch (err) {
     return { ok: false, message: errorMessage(err, L) }
@@ -239,5 +247,68 @@ export async function deleteMediaAction(id: number): Promise<ActionResult> {
     return { ok: true, id, message: s.L('ลบรูปแล้ว', 'Photo deleted') }
   } catch (err) {
     return { ok: false, message: errorMessage(err, s.L) }
+  }
+}
+
+// The icon of a website (its favicon), saved to Media for a custom link on the floating contact
+// button. Fails with a message when the site has no usable icon; the button then keeps the
+// plain link icon.
+export async function fetchLinkIconAction(link: string): Promise<UploadResult> {
+  const s = await actionUser('website')
+  if (!isSession(s)) return s
+  const { L } = s
+  if (!/^https?:\/\/\S+$/i.test(link.trim()))
+    return {
+      ok: false,
+      message: L('ใส่ลิงก์ที่ขึ้นต้นด้วย https:// ก่อน', 'Enter an https:// link first'),
+    }
+  let icon: Awaited<ReturnType<typeof fetchSiteIcon>>
+  try {
+    icon = await fetchSiteIcon(link)
+  } catch (err) {
+    const code = err instanceof IconError ? err.code : 'unreachable'
+    const msg = {
+      url: L('ลิงก์นี้ใช้ไม่ได้', 'This link is not valid'),
+      blocked: L('ดึงไอคอนจากลิงก์นี้ไม่ได้', 'Icons can’t be fetched from this link'),
+      unreachable: L(
+        'เปิดเว็บนี้ไม่ได้ ลองใหม่หรืออัปโหลดไอคอนเอง',
+        'Couldn’t reach this site. Try again or upload an icon',
+      ),
+      none: L(
+        'เว็บนี้ไม่มีไอคอนที่ใช้ได้ ใช้ไอคอนลิงก์ปกติแทน หรืออัปโหลดเอง',
+        'This site has no usable icon. The plain link icon stays, or upload one',
+      ),
+    }[code]
+    return { ok: false, message: msg }
+  }
+  const alt = `${icon.host} icon`
+  try {
+    const doc = await s.payload.create({
+      collection: 'media',
+      locale: 'th',
+      data: { alt },
+      file: {
+        data: icon.png,
+        mimetype: 'image/png',
+        name: `icon-${icon.host.replace(/[^a-z0-9.-]/gi, '')}.png`,
+        size: icon.png.length,
+      },
+      ...s.as,
+    })
+    await s.payload.update({
+      collection: 'media',
+      id: doc.id,
+      locale: 'en',
+      data: { alt },
+      ...s.as,
+    })
+    return {
+      ok: true,
+      id: doc.id,
+      message: L('ดึงไอคอนจากเว็บแล้ว', 'Icon fetched from the site'),
+      item: { id: doc.id, url: mediaUrl(doc) ?? '', alt, filename: doc.filename ?? '' },
+    }
+  } catch (err) {
+    return { ok: false, message: errorMessage(err, L) }
   }
 }
