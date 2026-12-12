@@ -6592,6 +6592,10 @@ textarea.inp.mono {
   height: 64%;
   object-fit: contain;
 }
+.cfab-ico.pic.fill img {
+  width: 100%;
+  height: 100%;
+}
 .fabicon {
   display: flex;
   flex-wrap: wrap;

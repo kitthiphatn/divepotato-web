@@ -216,7 +216,50 @@ function fromIco(buf: Buffer): { png?: Buffer; raw?: { data: Buffer; w: number; 
 const isIco = (b: Buffer, type: string) =>
   /icon/i.test(type) || (b.length > 4 && b.readUInt32LE(0) === 0x00010000)
 
-// Any icon file → square PNG, or null when it is not an image we can read or is too small
+const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 }
+
+// Turns an icon into the picture for a round button: the mark trimmed, centred and given room
+// around it. An icon drawn on a solid square (X, Tripadvisor, most touch icons) keeps that colour
+// as the whole background, so the button becomes a circle of the brand colour; an icon on
+// transparent stays transparent (the button shows it on white).
+async function compose(img: Sharp): Promise<Buffer> {
+  const { data, info } = await img
+    .ensureAlpha()
+    .resize(256, 256, { fit: 'inside' })
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const { width: w, height: h } = info
+  const px = (x: number, y: number) => {
+    const o = (y * w + x) * 4
+    return [data[o], data[o + 1], data[o + 2], data[o + 3]]
+  }
+  const corners = [px(0, 0), px(w - 1, 0), px(0, h - 1), px(w - 1, h - 1)]
+  const solid =
+    corners.every((c) => c[3] >= 250) &&
+    [0, 1, 2].every(
+      (k) => Math.max(...corners.map((c) => c[k])) - Math.min(...corners.map((c) => c[k])) < 24,
+    )
+  const bg = solid ? { r: corners[0][0], g: corners[0][1], b: corners[0][2], alpha: 1 } : CLEAR
+  const raw = { raw: { width: w, height: h, channels: 4 as const } }
+  let mark: Buffer
+  try {
+    mark = await sharp(data, raw).trim({ background: bg, threshold: 20 }).png().toBuffer()
+  } catch {
+    // Nothing to trim (or the whole picture is one colour)
+    mark = await sharp(data, raw).png().toBuffer()
+  }
+  const size = Math.round(OUT * (solid ? 0.56 : 0.72))
+  const fitted = await sharp(mark)
+    .resize(size, size, { fit: 'contain', background: bg })
+    .png()
+    .toBuffer()
+  return sharp({ create: { width: OUT, height: OUT, channels: 4, background: bg } })
+    .composite([{ input: fitted, gravity: 'center' }])
+    .png()
+    .toBuffer()
+}
+
+// Any icon file → button picture (PNG), or null when it is not an image we can read or is too small
 async function toPng(body: Buffer, type: string): Promise<Buffer | null> {
   try {
     let img: Sharp
@@ -227,16 +270,13 @@ async function toPng(body: Buffer, type: string): Promise<Buffer | null> {
         img = sharp(ico.raw.data, { raw: { width: ico.raw.w, height: ico.raw.h, channels: 4 } })
       else return null
     } else {
-      // SVG is drawn at the output size; everything else keeps its own pixels
+      // SVG is drawn large enough to stay sharp; everything else keeps its own pixels
       img = sharp(body, { density: 300, limitInputPixels: 4096 * 4096 })
     }
     const meta = await img.metadata()
     const isSvg = meta.format === 'svg'
     if (!isSvg && Math.min(meta.width ?? 0, meta.height ?? 0) < MIN_SIZE) return null
-    return await img
-      .resize(OUT, OUT, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-      .png()
-      .toBuffer()
+    return await compose(img)
   } catch {
     return null
   }

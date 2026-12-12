@@ -105,7 +105,9 @@ export default async function LocaleLayout({
     if (!c.on) return []
     const href = fabHref(c, shop)
     if (!href) return []
-    return [{ kind: c.kind, href, label: fabLabel(c, locale), icon: c.icon?.url }]
+    return [
+      { kind: c.kind, href, label: fabLabel(c, locale), icon: c.icon?.url, iconFill: c.icon?.fill },
+    ]
   })
 
   const ann = site?.announcement
