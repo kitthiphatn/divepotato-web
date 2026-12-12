@@ -4,6 +4,8 @@
 // signed-in user, so the Media collection's own config (storage folder, MEDIA_DIR, sharp) applies.
 import type { MediaItem } from '../data'
 import { mediaUrl } from '../data'
+import { readFab } from '@/site/contactFab'
+
 import { fetchSiteIcon, IconError } from '../favicon'
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, UPLOAD_EXTS, UPLOAD_TYPES } from '../uploads'
 import { actionUser, deleteDenied, errorMessage, isSession, type ActionResult } from '../server'
@@ -223,6 +225,11 @@ export async function mediaUsageAction(id: number): Promise<UsageResult> {
       )
     )
       uses.push({ where: L('ป๊อปอัป', 'Popup'), href: web('popup') })
+    if (readFab(site.contactFab).channels.some((c) => c.icon?.id === id))
+      uses.push({
+        where: L('ไอคอนในปุ่มติดต่อลอย', 'Floating contact button icon'),
+        href: web('fab'),
+      })
     return { ok: true, message: '', uses }
   } catch (err) {
     return { ok: false, message: errorMessage(err, L) }
