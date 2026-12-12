@@ -10,6 +10,7 @@ import { THEME_COOKIE, translator, type Lang } from '../i18n'
 import { Icon } from '../icons'
 import { BO, navKeyOf, type NavItem } from '../nav'
 import { Modal } from './Modal'
+import { useScrollFade } from './ScrollFade'
 import { ToastProvider } from './Toast'
 
 type Props = {
@@ -71,6 +72,7 @@ export function Shell({ nav, counts, user, lang, theme, children }: Props) {
   const pathname = usePathname()
   const route = navKeyOf(pathname)
   const [dark, toggleDark] = useDark(theme)
+  useScrollFade(pathname)
   const [sheet, setSheet] = useState(false)
   const [menu, setMenu] = useState(false)
 
